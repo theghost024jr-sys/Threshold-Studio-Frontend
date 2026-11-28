@@ -9,9 +9,9 @@
 .lantern-navigation { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
 .lantern-return { color: #c8b997; font: .78rem system-ui, sans-serif; text-decoration: none; }
 .lantern-return:hover { color: #fff0c8; }
-.lantern-return:focus-visible, .lantern-choices button:focus-visible { outline: 2px solid #f5d490; outline-offset: 4px; }
+.lantern-return:focus-visible, .lantern-guidance summary:focus-visible, .lantern-guidance input:focus-visible { outline: 2px solid #f5d490; outline-offset: 4px; }
 .lantern-room-heading { max-width: 76rem; margin: 3rem auto 0; }
-.lantern-room-heading p, .lantern-choices > p {
+.lantern-room-heading > p:first-child {
   color: #b6a987;
   font: .68rem system-ui, sans-serif;
   letter-spacing: .2em;
@@ -23,6 +23,7 @@
   font: 400 clamp(2.5rem, 6vw, 5rem)/1 Georgia, serif;
   letter-spacing: -.03em;
 }
+.lantern-intro { color: #bcb7a4; font: 1rem/1.6 Georgia, serif; }
 .lantern-world {
   max-width: 76rem;
   height: clamp(26rem, 63vh, 47rem);
@@ -30,7 +31,7 @@
   margin: 1.3rem auto 0;
   overflow: hidden;
   border: 1px solid #d5bd8829;
-  background: radial-gradient(ellipse at 50% 60%, #8e65352e, transparent 38%), radial-gradient(ellipse at 50% 48%, #29312a, #101512 75%);
+  background: #101812;
 }
 .lantern-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 .lantern-canvas:active { cursor: grabbing; }
@@ -45,20 +46,12 @@
   color: #c2b79e;
   font: .7rem system-ui, sans-serif;
 }
-.lantern-choices { max-width: 76rem; margin: 1.5rem auto 0; }
-.lantern-choices > div { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
-.lantern-choices button {
-  min-height: 2.75rem;
-  padding: .6rem 1.2rem;
-  border: 1px solid #c9ad7450;
-  background: transparent;
-  color: #e3d6ba;
-  font: .8rem system-ui, sans-serif;
-  cursor: pointer;
-}
-.lantern-choices button:hover { border-color: #eacb87; }
-.lantern-choices button[aria-pressed="true"] { background: #d7b679; color: #19150e; border-color: #d7b679; }
-.lantern-choices small { color: #aaa18e; font: .7rem system-ui, sans-serif; }
+.lantern-guidance { max-width: 76rem; margin: 1.5rem auto 0; color: #bcb7a4; }
+.lantern-guidance > p { font: italic 1rem/1.6 Georgia, serif; }
+.lantern-guidance details { color: #b6a987; font: .8rem/1.7 system-ui, sans-serif; }
+.lantern-guidance summary { cursor: pointer; width: fit-content; }
+.lantern-guidance label { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .75rem; }
+.lantern-guidance input { width: min(18rem, 100%); accent-color: #d7b679; }
 @media (max-width: 600px) {
   .lantern-room-heading { margin-top: 2rem; }
   .lantern-world { height: min(57vh, 34rem); min-height: 22rem; }

@@ -42,6 +42,9 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("spiral-reflection", "home", "Spiral Reflection", "/spiral-reflection.html", "spiral-reflection.html", [
     "styles/spiral-reflection.css"
   ]),
+  pageEcho("lantern", "home", "Lantern", "/portal/lantern", "portal/index.html", [
+    "portal/src/App.css", "portal/src/index.css"
+  ]),
   pageEcho("conversations-with-ai", "home", "Conversations With AI", "/conversations-with-ai.html", "conversations-with-ai.html", [
     "styles/conversations-with-ai.css"
   ]),

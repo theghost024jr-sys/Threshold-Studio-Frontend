@@ -165,6 +165,18 @@
       }
     },
     {
+      "route": "/portal/lantern",
+      "layer": "portal",
+      "status": "experimental",
+      "title": "Lantern",
+      "node": "lantern",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/deep-system/engine.html",
       "layer": "configured",
       "status": "canonical",

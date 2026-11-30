@@ -47,6 +47,8 @@ python -m pytest tests/test_build_vault_data.py tools/test_threshold_paths.py
 ```
 
 Cloudflare serves the public site. Secrets and domain configuration remain managed outside this repository.
+The deployment workflow requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+repository secrets; missing credentials fail the deployment instead of reporting success.
 
 ## Spiral Reflection
 

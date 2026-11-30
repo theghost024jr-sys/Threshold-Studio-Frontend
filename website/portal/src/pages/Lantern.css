@@ -1,0 +1,59 @@
+.lantern-room {
+  min-height: 100svh;
+  padding: clamp(1.2rem, 3vw, 2.5rem) clamp(1.2rem, 5vw, 5rem) 3rem;
+  background: radial-gradient(ellipse at 50% 46%, #27302a, #101713 56%, #090e0b);
+  color: #e8dfcb;
+  text-align: left;
+  font-family: Georgia, serif;
+}
+.lantern-navigation { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+.lantern-return { color: #c8b997; font: .78rem system-ui, sans-serif; text-decoration: none; }
+.lantern-return:hover { color: #fff0c8; }
+.lantern-return:focus-visible, .lantern-guidance summary:focus-visible, .lantern-guidance input:focus-visible { outline: 2px solid #f5d490; outline-offset: 4px; }
+.lantern-room-heading { max-width: 76rem; margin: 3rem auto 0; }
+.lantern-room-heading > p:first-child {
+  color: #b6a987;
+  font: .68rem system-ui, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.lantern-room-heading h1 {
+  margin: .55rem 0 0;
+  color: #f0e2c6;
+  font: 400 clamp(2.5rem, 6vw, 5rem)/1 Georgia, serif;
+  letter-spacing: -.03em;
+}
+.lantern-intro { color: #bcb7a4; font: 1rem/1.6 Georgia, serif; }
+.lantern-world {
+  max-width: 76rem;
+  height: clamp(26rem, 63vh, 47rem);
+  position: relative;
+  margin: 1.3rem auto 0;
+  overflow: hidden;
+  border: 1px solid #d5bd8829;
+  background: #101812;
+}
+.lantern-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.lantern-canvas:active { cursor: grabbing; }
+.lantern-status { position: absolute; inset: 45% 1rem auto; text-align: center; color: #e8dfcb; font: .85rem system-ui, sans-serif; }
+.lantern-caption {
+  position: absolute;
+  inset: auto 1.4rem 1.3rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+  color: #c2b79e;
+  font: .7rem system-ui, sans-serif;
+}
+.lantern-guidance { max-width: 76rem; margin: 1.5rem auto 0; color: #bcb7a4; }
+.lantern-guidance > p { font: italic 1rem/1.6 Georgia, serif; }
+.lantern-guidance details { color: #b6a987; font: .8rem/1.7 system-ui, sans-serif; }
+.lantern-guidance summary { cursor: pointer; width: fit-content; }
+.lantern-guidance label { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .75rem; }
+.lantern-guidance input { width: min(18rem, 100%); accent-color: #d7b679; }
+@media (max-width: 600px) {
+  .lantern-room-heading { margin-top: 2rem; }
+  .lantern-world { height: min(57vh, 34rem); min-height: 22rem; }
+  .lantern-caption { flex-direction: column; gap: .35rem; }
+}

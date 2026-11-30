@@ -37,3 +37,9 @@ test("builds the Portal bundle before publishing the CI artifact", async () => {
 
   assert.match(packageJson.scripts["build:ci"], /npm --prefix website\/portal run build:site/);
 });
+
+test("fails the deployment when Cloudflare credentials are missing", async () => {
+  const workflow = await readFile(new URL(".github/workflows/deploy.yml", root), "utf8");
+
+  assert.match(workflow, /if: env\.CLOUDFLARE_API_TOKEN == '' \|\| env\.CLOUDFLARE_ACCOUNT_ID == ''\s+run: \|\s+echo "::error::[^"]+"\s+exit 1/);
+});

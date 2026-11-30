@@ -34,6 +34,7 @@ const Rohg = lazy(() => import('./pages/Rohg.jsx'))
 const SnailBand = lazy(() => import('./pages/SnailBand.jsx'))
 const CabinOfMoss = lazy(() => import('./pages/CabinOfMoss.jsx'))
 const LanternrootConservatory = lazy(() => import('./pages/LanternrootConservatory.jsx'))
+const Lantern = lazy(() => import('./pages/Lantern.jsx'))
 const OldForestTrek = lazy(() => import('./pages/OldForestTrek.jsx'))
 const WildflowerDrift = lazy(() => import('./pages/WildflowerDrift.jsx'))
 const WorldMap = lazy(() => import('../../world/WorldMap.jsx').then(({ WorldMap: Page }) => ({ default: Page })))
@@ -105,6 +106,7 @@ export default function App() {
           <Route path="/snail-band-clearing" element={<SnailBand />} />
           <Route path="/cabin-of-moss" element={<CabinOfMoss />} />
           <Route path="/lanternroot-conservatory" element={<LanternrootConservatory />} />
+          <Route path="/lantern" element={<Lantern />} />
           <Route path="/old-forest-trek" element={<OldForestTrek />} />
           <Route path="/wildflower-drift" element={<WildflowerDrift />} />
           <Route path="/rava" element={<Rava />} />

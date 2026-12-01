@@ -74,8 +74,11 @@ function forestEdge(scene) {
 export default function Lantern() {
   const canvasRef = useRef(null)
   const lightRef = useRef({ x: 0, y: 0 })
+  const turnRef = useRef(0)
+  const hitBaseRef = useRef(() => false)
   const dragRef = useRef(null)
   const [light, setLight] = useState({ x: 0, y: 0 })
+  const [turns, setTurns] = useState(0)
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
@@ -134,6 +137,24 @@ export default function Lantern() {
     tip.add(outer)
     heart.add(inner)
 
+    const lantern = new THREE.Group()
+    scene.add(lantern)
+    const baseHit = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.92, 0.92, 0.4, 16),
+      new THREE.MeshBasicMaterial(),
+    )
+    baseHit.position.y = 0.22
+    baseHit.updateMatrixWorld()
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    hitBaseRef.current = (clientX, clientY) => {
+      if (!lantern.children.length) return false
+      const bounds = canvas.getBoundingClientRect()
+      pointer.set((clientX - bounds.left) / bounds.width * 2 - 1, 1 - (clientY - bounds.top) / bounds.height * 2)
+      raycaster.setFromCamera(pointer, camera)
+      return raycaster.intersectObject(baseHit).length > 0
+    }
+
     let disposed = false
     new GLTFLoader().load(lanternModel, (gltf) => {
       if (disposed) {
@@ -143,7 +164,7 @@ export default function Lantern() {
         })
         return
       }
-      scene.add(gltf.scene)
+      lantern.add(gltf.scene)
       setStatus('ready')
     }, undefined, (error) => {
       console.error('Lantern model could not be loaded:', error)
@@ -169,10 +190,17 @@ export default function Lantern() {
       const delta = Math.min(clock.getDelta(), 0.1)
       const rate = reducedMotion.matches ? 1 : 1 - Math.exp(-delta * 3)
       const { x, y } = lightRef.current
-      clearingLight.position.lerp(lightPosition.set(x * 3.5, 4.5, -1 + y * 3), rate)
-      clearingLight.target.position.lerp(lightTarget.set(x * 3.5, 0, -1 + y * 3), rate)
+      lantern.rotation.y = reducedMotion.matches
+        ? turnRef.current
+        : Math.min(turnRef.current, lantern.rotation.y + delta * Math.PI)
+      const forestX = x * 3.5 + Math.sin(lantern.rotation.y) * 2
+      const forestZ = -1 + y * 3 - (1 - Math.cos(lantern.rotation.y)) * 1.5
+      clearingLight.position.lerp(lightPosition.set(forestX, 4.5, forestZ), rate)
+      clearingLight.target.position.lerp(lightTarget.set(forestX, 0, forestZ), rate)
       heart.rotation.z += (-x * 0.25 - heart.rotation.z) * rate
       tip.rotation.z += (-x * 0.45 - tip.rotation.z) * (reducedMotion.matches ? 1 : 1 - Math.exp(-delta * 1.3))
+      heart.rotation.x += (y * 0.2 - heart.rotation.x) * rate
+      tip.rotation.x += (y * 0.35 - tip.rotation.x) * (reducedMotion.matches ? 1 : 1 - Math.exp(-delta * 1.3))
       renderer.render(scene, camera)
       frame = requestAnimationFrame(render)
     }
@@ -180,8 +208,12 @@ export default function Lantern() {
 
     return () => {
       disposed = true
+      hitBaseRef.current = () => false
       cancelAnimationFrame(frame)
       observer.disconnect()
+      baseHit.geometry.dispose()
+      baseHit.material.dispose()
+      clearingLight.dispose()
       scene.traverse((object) => {
         object.geometry?.dispose()
         if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose())
@@ -199,19 +231,33 @@ export default function Lantern() {
   function startDrag(event) {
     if (event.button !== 0 || dragRef.current) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, light: lightRef.current }
+    dragRef.current = {
+      id: event.pointerId, x: event.clientX, y: event.clientY,
+      light: lightRef.current, base: hitBaseRef.current(event.clientX, event.clientY), moved: false,
+    }
   }
 
   function drag(event) {
     const start = dragRef.current
     if (!start || start.id !== event.pointerId) return
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 7) start.moved = true
+    if (!start.moved) return
     const bounds = event.currentTarget.getBoundingClientRect()
     moveLight(start.light.x + (event.clientX - start.x) / bounds.width * 2,
       start.light.y + (event.clientY - start.y) / bounds.height * 2)
   }
 
   function endDrag(event) {
-    if (dragRef.current?.id === event.pointerId) dragRef.current = null
+    const start = dragRef.current
+    if (!start || start.id !== event.pointerId) return
+    if (event.type === 'pointerup' && start.base && !start.moved &&
+        Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 7) turnLantern()
+    dragRef.current = null
+  }
+
+  function turnLantern() {
+    turnRef.current += Math.PI * 2.5
+    setTurns((count) => count + 1)
   }
 
   return (
@@ -230,7 +276,7 @@ export default function Lantern() {
         <canvas
           ref={canvasRef}
           className="lantern-canvas"
-          aria-label="A lantern among forest roots. Drag to move the light across the path."
+          aria-label="A lantern among forest roots. Pull around it to move the flame; click the base to turn it."
           onPointerDown={startDrag}
           onPointerMove={drag}
           onPointerUp={endDrag}
@@ -239,10 +285,14 @@ export default function Lantern() {
         />
         {status === 'loading' && <p className="lantern-status">The lantern is coming into view.</p>}
         {status === 'unavailable' && <p className="lantern-status" role="alert">The lantern could not be displayed on this device.</p>}
-        <div className="lantern-caption"><span>A flame held in the dark.</span><span>Drag to move the light</span></div>
+        <div className="lantern-caption"><span>Pull around the lantern to move the flame.</span><span>Touch its base to turn it.</span></div>
       </div>
       <section className="lantern-guidance" aria-label="Move the light">
         <p>Where the light falls, the forest answers.</p>
+        <button type="button" onClick={turnLantern} disabled={status !== 'ready'}>Turn the lantern</button>
+        <span className="lantern-sr-only" aria-live="polite">
+          {turns > 0 && `Lantern turned ${turns} ${turns === 1 ? 'time' : 'times'}.`}
+        </span>
         <details>
           <summary>Move the light without dragging</summary>
           <label>Across the path <input type="range" min="-1" max="1" step="0.02" value={light.x} onChange={(event) => moveLight(Number(event.target.value), light.y)} /></label>

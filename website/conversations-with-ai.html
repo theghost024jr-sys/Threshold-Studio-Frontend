@@ -3,30 +3,137 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efdf">
+  <meta name="theme-color" content="#061018">
   <meta name="description" content="Archive log of unsanitized exchanges with AI. Story and receipts kept side by side; where memory and record disagree, you see that too.">
   <title>Conversations With AI - Threshold</title>
   <link rel="stylesheet" href="/styles/conversations-with-ai.css">
 </head>
 <body data-archive-view="both">
-  <main class="cwa-page" aria-labelledby="cwa-title">
-    <header class="cwa-header">
-      <a class="cwa-return" href="/world-map.html">Return to the world</a>
-      <p class="cwa-eyebrow">Threshold // theghost archive</p>
-      <h1 id="cwa-title">Conversations With AI</h1>
-      <p class="cwa-subtitle">This is what happened while we were trying to build something.</p>
-      <div class="cwa-intro">
-        <p>Some conversations produced ideas.</p>
-        <p>Some produced mistakes.</p>
-        <p>Some became part of Threshold.</p>
-        <p>Some probably should have ended much earlier.</p>
-        <p>We preserve the interesting ones.</p>
-        <p>Where the record survives, you&rsquo;ll see it.</p>
-        <p>Where memory and record disagree, you&rsquo;ll see that too.</p>
-        <p class="cwa-promise">Nobody gets cleaned up for publication.</p>
-        <p class="cwa-verbatim">Recovered lines are verbatim; connective writing is marked.</p>
+  <header class="cwa-site-header">
+    <a class="cwa-brand" href="/index.html">
+      <img src="/assets/entry/threshold-logo.svg" alt="" width="42" height="42">
+      <span>Threshold Studio<small>Worlds in progress</small></span>
+    </a>
+    <nav class="cwa-site-nav" aria-label="Threshold navigation">
+      <a href="/world-map.html">World Map</a>
+      <a href="/conversations-with-ai.html" aria-current="page">Conversations</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+  </header>
+  <div class="cwa-layout">
+    <aside class="cwa-sidebar" aria-label="Archive navigation">
+      <nav>
+        <a href="/world-map.html">World Map</a>
+        <a href="#cwa-title" aria-current="page">Conversations With AI</a>
+        <a href="#kaelen-story">The Naming of Kaelen</a>
+      </nav>
+      <p>Real progress often looks like a ridiculous conversation right before it starts to make sense.</p>
+      <img src="/assets/conversations/cave-entrance.jpg" alt="">
+    </aside>
+    <main class="cwa-page" aria-labelledby="cwa-title">
+      <header class="cwa-header">
+        <div>
+          <p class="cwa-eyebrow">Threshold // theghost archive</p>
+          <h1 id="cwa-title">Conversations With AI</h1>
+          <p class="cwa-subtitle">Real dialogue. Actual process. Occasional chaos.</p>
+          <p>This is what happened while we were trying to build something. Some conversations produced ideas. Some produced mistakes. Some became part of Threshold. Some probably should have ended much earlier.</p>
+          <p>We preserve the interesting ones. Where the record survives, you&rsquo;ll see it. Where memory and record disagree, you&rsquo;ll see that too.</p>
+        </div>
+        <img src="/assets/conversations/cave.jpg" alt="">
+      </header>
+
+      <div class="cwa-archive-layout">
+        <section class="cwa-archive" aria-labelledby="cwa-archive-title">
+          <h2 class="cwa-visually-hidden" id="cwa-archive-title">The archive</h2>
+          <div class="cwa-discovery" hidden>
+            <label for="cwa-search">Search conversations</label>
+            <input id="cwa-search" type="search" placeholder="Search conversations">
+            <div class="cwa-filters" role="group" aria-label="Filter conversations">
+              <button type="button" data-archive-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-archive-filter="court" aria-pressed="false">Court</button>
+              <button type="button" data-archive-filter="characters" aria-pressed="false">Characters</button>
+              <button type="button" data-archive-filter="humor" aria-pressed="false">Humor</button>
+              <button type="button" data-archive-filter="process" aria-pressed="false">Process</button>
+              <button type="button" data-archive-filter="breakthroughs" aria-pressed="false">Breakthroughs</button>
+              <button type="button" data-archive-filter="architecture" aria-pressed="false">Architecture</button>
+              <button type="button" data-archive-filter="unresolved mistakes" aria-pressed="false">Unresolved Mistakes</button>
+            </div>
+          </div>
+          <div class="cwa-cards">
+            <article class="cwa-card" data-archive-card data-category="court">
+              <img src="/assets/conversations/court.jpg" alt="">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Court</p>
+                <h3>The Court</h3>
+                <p>Proceedings will begin when absolutely necessary, which apparently means constantly.</p>
+                <p class="cwa-card-status">Source packet &middot; Non-canonical &middot; Unpublished</p>
+                <p class="cwa-card-address">Vault address: outputs/Conversations With AI &mdash; Court Scene Packet</p>
+                <a class="cwa-card__link" href="/conversations-coming-soon.html" aria-label="The Court: story forthcoming, stay tuned">Story forthcoming &rarr;</a>
+              </div>
+            </article>
+            <article class="cwa-card" data-archive-card data-category="characters">
+              <img src="/assets/conversations/kaelen.jpg" alt="">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Characters</p>
+                <h3>The Naming of Kaelen</h3>
+                <p>Scott, Agent 8008, Agent Boob, and the name he chose.</p>
+                <a class="cwa-card__link" href="#kaelen-story" data-open-story>Read the conversation &rarr;</a>
+              </div>
+            </article>
+            <article class="cwa-card" data-archive-card data-category="humor">
+              <img src="/assets/conversations/vault.jpg" alt="">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Humor</p>
+                <h3>Doug Has Brought the Entire Vault</h3>
+                <a class="cwa-card__link" href="/conversations-coming-soon.html" aria-label="Doug Has Brought the Entire Vault: story forthcoming, stay tuned">Story forthcoming &rarr;</a>
+              </div>
+            </article>
+            <article class="cwa-card" data-archive-card data-category="process">
+              <img src="/assets/conversations/process.jpg" alt="">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Process</p>
+                <h3>Kesh Is Working. Everyone Else Has Become a Problem.</h3>
+                <a class="cwa-card__link" href="/conversations-coming-soon.html" aria-label="Kesh Is Working: story forthcoming, stay tuned">Story forthcoming &rarr;</a>
+              </div>
+            </article>
+            <article class="cwa-card" data-archive-card data-category="breakthroughs">
+              <img src="/assets/conversations/ethyl.jpg" alt="">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Breakthroughs</p>
+                <h3>The Ten-Second Visit to the Ethyl</h3>
+                <a class="cwa-card__link" href="/conversations-coming-soon.html" aria-label="The Ten-Second Visit to the Ethyl: story forthcoming, stay tuned">Story forthcoming &rarr;</a>
+              </div>
+            </article>
+            <article class="cwa-card" data-archive-card data-category="architecture">
+              <img src="/assets/conversations/architecture.jpg" alt="">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Architecture</p>
+                <h3>When a Simple Question Becomes an Architecture Problem.</h3>
+                <a class="cwa-card__link" href="/conversations-coming-soon.html" aria-label="When a Simple Question Becomes an Architecture Problem: story forthcoming, stay tuned">Story forthcoming &rarr;</a>
+              </div>
+            </article>
+            <article class="cwa-card" data-archive-card data-category="unresolved mistakes">
+              <div class="cwa-card__body">
+                <p class="cwa-card__category">Unresolved Mistakes</p>
+                <h3>Please Stop Telling Me to Click the Button</h3>
+                <p>On-screen elements that aren&rsquo;t there, repeated instructions anyway, and keeping receipts.</p>
+                <a class="cwa-card__link" href="/conversations-coming-soon.html" aria-label="Please Stop Telling Me to Click the Button: story forthcoming, stay tuned">Story forthcoming &rarr;</a>
+              </div>
+            </article>
+          </div>
+          <p class="cwa-empty" hidden>No conversations match this search.</p>
+        </section>
+
+        <aside class="cwa-about" aria-label="About this archive">
+          <h2>What this is</h2>
+          <p>This is what happened while we were trying to build something: questions, ideas, mistakes, and unexpected turns.</p>
+          <h2>Why share this?</h2>
+          <p>Where the record survives, you&rsquo;ll see it. Where memory and record disagree, you&rsquo;ll see that too.</p>
+          <h2>A note on format</h2>
+          <p class="cwa-promise">Nobody gets cleaned up for publication.</p>
+          <p class="cwa-verbatim">Recovered lines are verbatim; connective writing is marked.</p>
+        </aside>
       </div>
-    </header>
 
     <nav class="cwa-modes" aria-label="Reading mode">
       <button type="button" data-archive-mode="both" aria-pressed="true">Read both together</button>
@@ -96,27 +203,12 @@
       </section>
     </article>
 
-    <section class="cwa-coming" aria-labelledby="cwa-coming-title">
-      <h2 id="cwa-coming-title">Coming From the Archive</h2>
-      <article>
-        <p class="cwa-coming__flag">Planned entry &middot; Unpublished</p>
-        <h3>Please Stop Telling Me to Click the Button</h3>
-        <p>On-screen elements that aren&rsquo;t there, repeated instructions anyway, and keeping receipts.</p>
-      </article>
-      <article>
-        <p class="cwa-coming__flag">Court &middot; date unrecovered</p>
-        <h3>The Court</h3>
-        <p>Proceedings will begin when absolutely necessary, which apparently means constantly.</p>
-        <p class="cwa-card-status">Source packet &middot; Non-canonical &middot; Unpublished</p>
-        <p class="cwa-card-address">Vault address: outputs/Conversations With AI &mdash; Court Scene Packet</p>
-      </article>
-    </section>
-
     <footer class="cwa-footer">
       <p>Entries arrive as they are recovered. The structure grows from what the entries actually need.</p>
       <a class="cwa-return" href="/world-map.html">Return to the world</a>
     </footer>
   </main>
+  </div>
   <script src="/scripts/conversations-with-ai.js" defer></script>
 </body>
 </html>

@@ -48,6 +48,9 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("conversations-with-ai", "home", "Conversations With AI", "/conversations-with-ai.html", "conversations-with-ai.html", [
     "styles/conversations-with-ai.css"
   ]),
+  pageEcho("conversations-coming-soon", "home", "Story Forthcoming", "/conversations-coming-soon.html", "conversations-coming-soon.html", [
+    "styles/living-page.css", "styles/branch-end.css"
+  ]),
   pageEcho("legacy-index", "home", "Legacy Constructs", "/legacy/index.html", "legacy/index.html"),
   pageEcho("legacy-hub2", "home", "Legacy Hub", "/hub2.html", "hub2.html", ["styles/styles.css"]),
   pageEcho("legacy-index2", "home", "Fibonacci Flower Constellation Wheel", "/index2.html", "index2.html"),

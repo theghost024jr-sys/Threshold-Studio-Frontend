@@ -27,6 +27,10 @@
       "reason": "Static route served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
     },
     {
+      "id": "conversations-coming-soon",
+      "reason": "Static archive placeholder served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
+    },
+    {
       "id": "lantern",
       "reason": "Exploratory Portal page; canary promotion pending a ruling."
     }

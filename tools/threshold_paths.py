@@ -54,7 +54,7 @@ def load_threshold_paths(
     def configured_root(key: str) -> Path:
         value = data[key]
         configured = Path(value)
-        if configured.is_absolute() or not portable_paths:
+        if not portable_paths:
             return configured
 
         windows_path = PureWindowsPath(value)

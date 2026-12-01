@@ -165,6 +165,18 @@
       }
     },
     {
+      "route": "/conversations-coming-soon.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "Story Forthcoming",
+      "node": "conversations-coming-soon",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/portal/lantern",
       "layer": "portal",
       "status": "experimental",

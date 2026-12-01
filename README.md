@@ -49,6 +49,10 @@ python -m pytest tests/test_build_vault_data.py tools/test_threshold_paths.py
 Cloudflare serves the public site. Secrets and domain configuration remain managed outside this repository.
 The deployment workflow requires the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 repository secrets; missing credentials fail the deployment instead of reporting success.
+For an isolated CI-style build, install the root and Portal dependencies, then run
+`npm run build:ci` from the intended checkout. Its portable paths resolve
+repository-owned outputs within that checkout on Windows as well as Linux;
+external vault paths remain unchanged.
 
 ## Spiral Reflection
 

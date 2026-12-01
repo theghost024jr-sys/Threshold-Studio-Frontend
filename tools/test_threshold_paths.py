@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tools.build_page_render_jobs import build_page_render_jobs
 from tools.threshold_paths import load_threshold_paths
 
 
@@ -50,10 +51,9 @@ class ThresholdPathTests(unittest.TestCase):
         self.assertEqual(paths.threshold_root, Path(r"C:\Threshold\threshold"))
         self.assertEqual(paths.node_bundles_root, Path(r"C:\Threshold\node-bundles"))
 
-    @unittest.skipIf(os.name == "nt", "Portable Windows-path rebasing is only needed on non-Windows CI.")
     def test_rebases_repository_paths_for_portable_ci(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
-            repository_root = Path(temporary_directory)
+            repository_root = Path(temporary_directory).resolve()
             config_path = repository_root / "threshold.config.json"
             config_path.write_text(
                 json.dumps(
@@ -87,10 +87,29 @@ class ThresholdPathTests(unittest.TestCase):
 
             self.assertEqual(paths.system_root, repository_root)
             self.assertEqual(paths.website_root, repository_root / "website")
+            self.assertEqual(paths.vault_root, Path(r"C:\External\vault"))
             self.assertEqual(
                 paths.render_jobs_path,
                 repository_root / "website" / "data" / "vault-render-jobs.json",
             )
+            paths.render_jobs_path.parent.mkdir(parents=True)
+            (paths.website_root / "data" / "threshold-vault.json").write_text(
+                json.dumps({"documents": []}), encoding="utf-8"
+            )
+            paths.page_mapping_path.write_text(
+                json.dumps({"version": 1, "pages": []}), encoding="utf-8"
+            )
+            self.assertEqual(build_page_render_jobs(paths), {"version": 1, "jobs": []})
+            self.assertEqual(
+                json.loads(paths.render_jobs_path.read_text(encoding="utf-8")),
+                {"version": 1, "jobs": []},
+            )
+            configured_paths = load_threshold_paths(
+                config_path,
+                portable_paths=False,
+                require_sources=False,
+            )
+            self.assertEqual(configured_paths.website_root, Path(r"C:\Threshold\website"))
 
 
 if __name__ == "__main__":

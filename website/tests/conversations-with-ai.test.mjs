@@ -43,13 +43,33 @@ test("the archive returns to the world it is mapped in", async () => {
   assert.ok(matches.length >= 2, "return passage at both ends of the document");
 });
 
-test("the Court card is a source packet, not a destination", async () => {
+test("the Court card is an unpublished source packet, not a published story", async () => {
   const page = await read("../conversations-with-ai.html");
 
   assert.match(page, /Source packet &middot; Non-canonical &middot; Unpublished/);
   assert.match(page, /Recovered lines are verbatim; connective writing is marked\./);
 
-  const court = page.match(/<article>[\s\S]*?<h3>The Court<\/h3>[\s\S]*?<\/article>/);
+  const court = page.match(/<article class="cwa-card" data-archive-card data-category="court">[\s\S]*?<\/article>/);
   assert.ok(court, "Court card is present");
-  assert.doesNotMatch(court[0], /href=/, "no route behind the Court card");
+  assert.match(court[0], /href="\/conversations-coming-soon\.html"/);
+});
+
+test("Kaelen opens its story and unfinished cards open the shared placeholder", async () => {
+  const [page, placeholder] = await Promise.all([
+    read("../conversations-with-ai.html"),
+    read("../conversations-coming-soon.html"),
+  ]);
+  const cards = [...page.matchAll(/<article class="cwa-card" data-archive-card[\s\S]*?<\/article>/g)];
+  assert.ok(cards.length > 1);
+  const storyCards = cards.filter(([card]) => /href="#kaelen-story"/.test(card));
+  assert.equal(storyCards.length, 1);
+  for (const [card] of cards) {
+    if (!/href="#kaelen-story"/.test(card)) {
+      assert.match(card, /href="\/conversations-coming-soon\.html"/);
+      assert.match(card, /Story forthcoming/);
+    }
+  }
+  assert.match(placeholder, /Stay tuned to Threshold\. Check back later\./);
+  assert.match(placeholder, /href="\/?conversations-with-ai\.html"/);
+  assert.match(page, /data-archive-filter="unresolved mistakes"[^>]*>Unresolved Mistakes<\/button>/);
 });

@@ -89,6 +89,7 @@
       <section class="edge__underside" aria-label="Traces beneath the edge" hidden>
         <p class="edge__underside-label">Move the stones. See what remains.</p>
         <div class="edge__fragments">
+          <svg class="edge__stone-traces" aria-hidden="true" preserveAspectRatio="none"></svg>
           <div class="edge__deposit edge__deposit--one">
             <button type="button" class="edge__fragment edge__fragment--one" aria-label="Move the first stone" data-answer="A pause can hold its shape."><span aria-hidden="true"></span></button>
           </div>
@@ -131,7 +132,7 @@
 
     <footer class="edge__footer">
       <span>NO. 404 <span aria-hidden="true">—</span> AN UNFINISHED EDGE</span>
-      <span>Stay tuned to Threshold. Check back later.</span>
+      <span>The conversation is not here yet. Stay tuned to Threshold.</span>
       <span>Page made by Kesh</span>
     </footer>
     <p class="edge__sound-error" role="status" aria-live="polite"></p>
@@ -150,6 +151,26 @@
       const words = document.querySelector(".edge__words");
       const underside = document.querySelector(".edge__underside");
       const undertone = document.querySelector(".edge__undertone");
+      const fragments = document.querySelector(".edge__fragments");
+      const traceField = document.querySelector(".edge__stone-traces");
+      const stones = [...fragments.querySelectorAll(".edge__fragment")];
+      const stonePositions = stones.map(() => ({ x: 0, y: 0, revealed: false }));
+      const disturbedStones = new Set();
+      const activeStoneDrags = new Set();
+      let settlingTimer = 0;
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const paths = stones.map(() => {
+        const path = document.createElementNS(svgNamespace, "path");
+        path.classList.add("edge__stone-trace");
+        traceField.appendChild(path);
+        return path;
+      });
+      const bridges = [[0, 1], [1, 2], [0, 2]].map((pair) => {
+        const path = document.createElementNS(svgNamespace, "path");
+        path.classList.add("edge__stone-bridge");
+        traceField.appendChild(path);
+        return { pair, path };
+      });
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const drawing = canvas.getContext("2d");
       const seedDrawing = seedCanvas.getContext("2d");
@@ -422,14 +443,14 @@
         observer.observe(words);
       }
 
-      function echo() {
+      function echo(frequency = 440 + touches * 55) {
         if (!context || !master || context.state !== "running") return;
         for (let index = 0; index < 3; index += 1) {
           const start = context.currentTime + index * 0.28;
           const tone = context.createOscillator();
           const gain = context.createGain();
           tone.type = "sine";
-          tone.frequency.value = 440 + touches * 55;
+          tone.frequency.value = frequency;
           gain.gain.setValueAtTime(0.0001, start);
           gain.gain.exponentialRampToValueAtTime(0.06 / (index + 1), start + 0.04);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
@@ -464,13 +485,74 @@
         particle.addEventListener("click", () => respond(particle.dataset.answer));
       });
       underside.hidden = false;
-      underside.querySelectorAll(".edge__fragment").forEach((fragment, index) => {
+
+      function scheduleSettling() {
+        window.clearTimeout(settlingTimer);
+        settlingTimer = 0;
+        if (!disturbedStones.size || activeStoneDrags.size) return;
+        settlingTimer = window.setTimeout(() => {
+          disturbedStones.forEach((stone) => stone.classList.add("is-settled"));
+          disturbedStones.clear();
+          settlingTimer = 0;
+        }, 1800);
+      }
+
+      function disturbStone(stone) {
+        stone.classList.remove("is-settled");
+        disturbedStones.add(stone);
+        scheduleSettling();
+      }
+
+      window.addEventListener("pointermove", scheduleSettling, { passive: true });
+      window.addEventListener("keydown", scheduleSettling);
+      window.addEventListener("click", scheduleSettling);
+      window.addEventListener("scroll", scheduleSettling, { passive: true });
+
+      function drawStoneTraces() {
+        const field = fragments.getBoundingClientRect();
+        traceField.setAttribute("viewBox", `0 0 ${field.width} ${field.height}`);
+        const points = stones.map((stone, index) => {
+          const deposit = stone.closest(".edge__deposit").getBoundingClientRect();
+          const originX = deposit.left - field.left + deposit.width / 2;
+          const originY = deposit.top - field.top + deposit.height / 2;
+          const position = stonePositions[index];
+          const x = originX + position.x;
+          const y = originY + position.y;
+          const bend = 12 + index * 6;
+          paths[index].setAttribute("d", [
+            `M ${originX} ${originY} Q ${(originX + x) / 2 - bend} ${(originY + y) / 2 + bend} ${x} ${y}`,
+            `M ${originX} ${originY} Q ${originX - 18} ${originY + 36} ${originX - 55} ${originY + 55}`,
+            `M ${originX - 28} ${originY + 39} Q ${originX - 37} ${originY + 28} ${originX - 40} ${originY + 19}`
+          ].join(" "));
+          paths[index].classList.toggle("is-visible", position.revealed);
+          return { x, y };
+        });
+        bridges.forEach(({ pair, path }) => {
+          const [a, b] = pair;
+          const start = points[a];
+          const end = points[b];
+          const distance = Math.hypot(end.x - start.x, end.y - start.y);
+          const reach = Math.min(field.width * 0.48, 260);
+          const strength = stonePositions[a].revealed && stonePositions[b].revealed
+            ? Math.max(0, 1 - distance / reach)
+            : 0;
+          path.setAttribute("d", `M ${start.x} ${start.y} Q ${(start.x + end.x) / 2} ${(start.y + end.y) / 2 + 24} ${end.x} ${end.y}`);
+          path.style.opacity = String(strength * 0.8);
+        });
+        const revealed = stonePositions.filter((position) => position.revealed).length;
+        edge.style.setProperty("--trace-light", String(0.25 + revealed * 0.09));
+      }
+
+      stones.forEach((fragment, index) => {
         let drag = null;
         let moved = false;
         let x = 0;
         let y = 0;
         fragment.addEventListener("pointerdown", (event) => {
           if (event.button !== 0) return;
+          activeStoneDrags.add(fragment);
+          if (stonePositions[index].revealed) disturbStone(fragment);
+          else scheduleSettling();
           drag = {
             x: event.clientX,
             y: event.clientY,
@@ -492,13 +574,19 @@
           y = drag.rockY + Math.max(drag.field.top - drag.rock.top, Math.min(drag.field.bottom - drag.rock.bottom, dy));
           fragment.style.setProperty("--rock-x", `${x}px`);
           fragment.style.setProperty("--rock-y", `${y}px`);
+          stonePositions[index].x = x;
+          stonePositions[index].y = y;
+          drawStoneTraces();
         });
         const endDrag = () => {
           drag = null;
           fragment.classList.remove("is-dragging");
+          activeStoneDrags.delete(fragment);
+          scheduleSettling();
         };
         fragment.addEventListener("pointerup", endDrag);
         fragment.addEventListener("pointercancel", endDrag);
+        fragment.addEventListener("lostpointercapture", endDrag);
         fragment.addEventListener("click", () => {
           if (!moved) {
             x = x === 0 ? 20 : 0;
@@ -506,6 +594,9 @@
           }
           moved = false;
           fragment.closest(".edge__deposit").classList.add("is-revealed");
+          stonePositions[index] = { x, y, revealed: true };
+          disturbStone(fragment);
+          drawStoneTraces();
           const artifact = fragment.closest(".edge__deposit").querySelector("img");
           if (artifact) artifact.removeAttribute("aria-hidden");
           edge.style.setProperty("--soil-hue", `${[18, -18, 38][index]}deg`);
@@ -515,9 +606,10 @@
           undertone.classList.remove("is-revealing");
           void undertone.offsetWidth;
           undertone.classList.add("is-revealing");
-          echo();
+          echo(330 + index * 70 + Math.min(Math.hypot(x, y), 200) * 0.5);
         });
       });
+      window.addEventListener("resize", drawStoneTraces);
 
       soundButton.addEventListener("click", async () => {
         soundButton.disabled = true;

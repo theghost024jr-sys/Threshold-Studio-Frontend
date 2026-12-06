@@ -177,6 +177,18 @@
       }
     },
     {
+      "route": "/naming-of-kaelen.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "The Naming of Kaelen",
+      "node": "naming-of-kaelen",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/conversations-coming-soon.html",
       "layer": "configured",
       "status": "canonical",

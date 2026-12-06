@@ -4,9 +4,9 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("the archive keeps story and receipts as distinct registers of one document", async () => {
+test("the story page keeps story and receipts as distinct registers of one document", async () => {
   const [page, css, script] = await Promise.all([
-    read("../conversations-with-ai.html"),
+    read("../naming-of-kaelen.html"),
     read("../styles/conversations-with-ai.css"),
     read("../scripts/conversations-with-ai.js"),
   ]);
@@ -22,9 +22,12 @@ test("the archive keeps story and receipts as distinct registers of one document
 });
 
 test("the archive preserves its honesty invariants", async () => {
-  const page = await read("../conversations-with-ai.html");
+  const [archive, page] = await Promise.all([
+    read("../conversations-with-ai.html"),
+    read("../naming-of-kaelen.html"),
+  ]);
 
-  assert.match(page, /Nobody gets cleaned up for publication\./);
+  assert.match(archive, /Nobody gets cleaned up for publication\./);
   // Unrecovered lines are flagged, not laundered into transcripts.
   assert.match(page, /exact wording unrecovered/);
   assert.match(page, /none of these lines are presented here as verbatim transcripts/);
@@ -61,15 +64,18 @@ test("Kaelen opens its story and unfinished cards open the shared placeholder", 
   ]);
   const cards = [...page.matchAll(/<article class="cwa-card" data-archive-card[\s\S]*?<\/article>/g)];
   assert.ok(cards.length > 1);
-  const storyCards = cards.filter(([card]) => /href="#kaelen-story"/.test(card));
+  const storyCards = cards.filter(([card]) => /href="\/naming-of-kaelen\.html"/.test(card));
   assert.equal(storyCards.length, 1);
+  assert.match(storyCards[0][0], /<a[^>]*href="\/naming-of-kaelen\.html"[^>]*><img src="\/assets\/conversations\/kaelen\.jpg"/);
+  assert.doesNotMatch(page, /class="cwa-story"/);
+  assert.doesNotMatch(page, /class="cwa-receipts"/);
   for (const [card] of cards) {
-    if (!/href="#kaelen-story"/.test(card)) {
+    if (!/href="\/naming-of-kaelen\.html"/.test(card)) {
       assert.match(card, /href="\/conversations-coming-soon\.html"/);
       assert.match(card, /Story forthcoming/);
     }
   }
-  assert.match(placeholder, /Stay tuned to Threshold\. Check back later\./);
+  assert.match(placeholder, /The conversation is not here yet\. Stay tuned to Threshold\./);
   assert.match(placeholder, /href="\/?conversations-with-ai\.html"/);
   assert.match(page, /data-archive-filter="unresolved mistakes"[^>]*>Unresolved Mistakes<\/button>/);
 });

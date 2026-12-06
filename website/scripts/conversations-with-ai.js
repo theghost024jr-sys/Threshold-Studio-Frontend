@@ -3,7 +3,16 @@
 // JavaScript both registers remain visible.
 (() => {
   const buttons = document.querySelectorAll("[data-archive-mode]");
-  if (!buttons.length) return;
+
+  if (document.querySelector(".cwa-discovery")) {
+    const redirectLegacyStory = () => {
+      if (location.hash === "#kaelen-story" || location.hash === "#kaelen-receipts") {
+        location.replace(`/naming-of-kaelen.html${location.hash}`);
+      }
+    };
+    redirectLegacyStory();
+    window.addEventListener("hashchange", redirectLegacyStory);
+  }
 
   const setMode = (mode) => {
     document.body.dataset.archiveView = mode;

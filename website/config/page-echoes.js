@@ -51,6 +51,9 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("conversations-with-ai", "home", "Conversations With AI", "/conversations-with-ai.html", "conversations-with-ai.html", [
     "styles/conversations-with-ai.css"
   ]),
+  pageEcho("naming-of-kaelen", "home", "The Naming of Kaelen", "/naming-of-kaelen.html", "naming-of-kaelen.html", [
+    "styles/conversations-with-ai.css"
+  ]),
   pageEcho("conversations-coming-soon", "home", "Story Forthcoming", "/conversations-coming-soon.html", "conversations-coming-soon.html", [
     "styles/living-page.css", "styles/branch-end.css"
   ]),

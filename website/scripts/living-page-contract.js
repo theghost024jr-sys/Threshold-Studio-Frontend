@@ -1,8 +1,13 @@
 import { requireSupportedClaim } from "./invariant-kernel.js";
 
 export function validateLivingPagePublication({ noteId, page, note, route }) {
+  const declaredRoute = page?.route;
+  const routeMatches = declaredRoute === route
+    || (typeof declaredRoute === "string"
+      && declaredRoute.endsWith(".html")
+      && route === declaredRoute.slice(0, -5));
   requireSupportedClaim(
-    page && page.route === route,
+    page && routeMatches,
     `No declared living route resolves ${noteId}.`,
     { noteId, route }
   );

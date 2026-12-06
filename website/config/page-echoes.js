@@ -39,6 +39,9 @@ export const PAGE_ECHOES = Object.freeze([
     "styles/complexity-layers.css",
     "styles/world-map.css"
   ]),
+  pageEcho("rain-loom", "home", "Rain Loom", "/rain-loom.html", "rain-loom.html", [
+    "styles/rain-loom.css"
+  ]),
   pageEcho("spiral-reflection", "home", "Spiral Reflection", "/spiral-reflection.html", "spiral-reflection.html", [
     "styles/spiral-reflection.css"
   ]),
@@ -237,7 +240,7 @@ export const PAGE_ECHOES = Object.freeze([
     "styles/living-page.css"
   ]),
   pageEcho("learning-spring", "learningWheel", "Sprout Gallery", "/pages/learning-spring.html", "pages/learning-spring.html", [
-    "styles/living-page.css"
+    "styles/living-page.css", "styles/first-seed.css"
   ]),
   pageEcho("learning-summer", "learningWheel", "Shimmer Chamber", "/pages/learning-summer.html", "pages/learning-summer.html", [
     "styles/living-page.css"

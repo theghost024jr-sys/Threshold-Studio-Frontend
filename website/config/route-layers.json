@@ -70,6 +70,18 @@
   },
   "routes": [
     {
+      "route": "/rain-loom.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Rain Loom",
+      "node": "rain-loom",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/portal/index.html",
       "layer": "edge",
       "status": "redirect",

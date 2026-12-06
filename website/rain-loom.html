@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c1b">
+  <title>Rain Loom · Threshold</title>
+  <link rel="stylesheet" href="/styles/rain-loom.css">
+</head>
+<body>
+  <main class="loom" data-node-id="rain-loom">
+    <header class="loom__header">
+      <a href="/world-map.html">← World Map</a>
+      <span>Threshold / a place to linger</span>
+      <a href="/node-field.html">Node Field ↗</a>
+    </header>
+
+    <section class="loom__intro" aria-labelledby="loom-title">
+      <p class="loom__eyebrow">A little before the ground</p>
+      <h1 id="loom-title">Rain Loom</h1>
+      <p>The rain has caught on something here.</p>
+    </section>
+
+    <section class="loom__clearing" aria-labelledby="loom-instruction">
+      <div class="loom__rain" aria-hidden="true"></div>
+      <div class="loom__frame">
+        <div class="loom__top" aria-hidden="true"></div>
+        <div class="loom__threads" role="group" aria-label="Rain threads">
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 1" aria-pressed="false"><span></span></button>
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 2" aria-pressed="false"><span></span></button>
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 3" aria-pressed="false"><span></span></button>
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 4" aria-pressed="false"><span></span></button>
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 5" aria-pressed="false"><span></span></button>
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 6" aria-pressed="false"><span></span></button>
+          <button type="button" class="loom__thread" aria-label="Gather a drop on thread 7" aria-pressed="false"><span></span></button>
+        </div>
+        <div class="loom__pool" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="loom__invitation">
+      <div>
+        <p class="loom__eyebrow">An invitation, not a puzzle</p>
+        <h2 id="loom-instruction">Gather the rain.</h2>
+        <p>Touch a thread to hold a drop. Touch it again to let go. Leave a pattern for as long as you stay.</p>
+      </div>
+      <p class="loom__reading" aria-live="polite" data-loom-reading>No drops held yet.</p>
+    </section>
+    <footer class="loom__footer">
+      <span>The rain continues without us.</span>
+      <a href="/world-map.html">Find another place →</a>
+    </footer>
+  </main>
+  <script src="/scripts/rain-loom.js" defer></script>
+</body>
+</html>

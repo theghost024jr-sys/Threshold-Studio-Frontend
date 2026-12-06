@@ -27,6 +27,23 @@ test("[TST-004] permits a declared route backed by a published non-draft source"
   );
 });
 
+test("accepts a clean URL only for the same declared HTML destination", () => {
+  assert.doesNotThrow(() => validateLivingPagePublication({
+    noteId: "published",
+    page: publishedPage,
+    note: publishedNote,
+    route: "/pages/published"
+  }));
+  for (const route of ["/pages/other", "/pages/published/", "/pages/published.htm"]) {
+    assert.throws(() => validateLivingPagePublication({
+      noteId: "published",
+      page: publishedPage,
+      note: publishedNote,
+      route
+    }), (error) => error.code === INVARIANT_FAILURE.UNSUPPORTED_CLAIM);
+  }
+});
+
 test("[TST-005] rejects an unpublished or archival source from public routing", () => {
   for (const note of [
     { ...publishedNote, publish: false },
@@ -63,11 +80,13 @@ test("keeps every configured living route on the published vault surface", async
   ]);
   for (const page of configuration.pages) {
     const note = vault.documents.find((document) => document.id === page.noteId);
-    assert.doesNotThrow(() => validateLivingPagePublication({
-      noteId: page.noteId,
-      page,
-      note,
-      route: page.route
-    }));
+    for (const route of [page.route, page.route.slice(0, -5)]) {
+      assert.doesNotThrow(() => validateLivingPagePublication({
+        noteId: page.noteId,
+        page,
+        note,
+        route
+      }));
+    }
   }
 });

@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 const assets = new Map([
   ["/conversations-with-ai.html", "text/html"],
   ["/naming-of-kaelen.html", "text/html"],
+  ["/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem.html", "text/html"],
+  ["/Story%20CSS.css", "text/css"],
   ["/scripts/conversations-with-ai.js", "text/javascript"],
   ["/styles/conversations-with-ai.css", "text/css"],
   ["/assets/entry/threshold-logo.svg", "image/svg+xml"],
@@ -50,6 +52,21 @@ for (const width of [390, 1280]) {
     expect(await page.locator(".cwa-story-page__header img").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByRole("link", { name: "Back to Stories" }).click();
+    await expect(page).toHaveURL(`${base}/conversations-with-ai.html`);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`the Architecture thumbnail opens its styled story at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`${base}/conversations-with-ai.html`);
+    await page.getByRole("button", { name: "Architecture" }).click();
+    await page.getByRole("link", { name: "Read When a Simple Question Becomes an Architecture Problem" }).click();
+    await expect(page).toHaveURL(`${base}/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem.html`);
+    await expect(page.getByRole("heading", { name: "When a Simple Question Becomes an Architecture Problem", level: 1 })).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(9, 11, 13)");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole("link", { name: "Back to Conversations with AI" }).click();
     await expect(page).toHaveURL(`${base}/conversations-with-ai.html`);
   });
 }

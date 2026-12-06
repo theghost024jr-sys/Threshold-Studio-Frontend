@@ -189,6 +189,18 @@
       }
     },
     {
+      "route": "/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "When a Simple Question Becomes an Architecture Problem",
+      "node": "architecture-problem-story",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/conversations-coming-soon.html",
       "layer": "configured",
       "status": "canonical",

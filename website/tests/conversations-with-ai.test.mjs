@@ -57,7 +57,7 @@ test("the Court card is an unpublished source packet, not a published story", as
   assert.match(court[0], /href="\/conversations-coming-soon\.html"/);
 });
 
-test("Kaelen opens its story and unfinished cards open the shared placeholder", async () => {
+test("published stories open from their thumbnails and unfinished cards retain the placeholder", async () => {
   const [page, placeholder] = await Promise.all([
     read("../conversations-with-ai.html"),
     read("../conversations-coming-soon.html"),
@@ -67,10 +67,13 @@ test("Kaelen opens its story and unfinished cards open the shared placeholder", 
   const storyCards = cards.filter(([card]) => /href="\/naming-of-kaelen\.html"/.test(card));
   assert.equal(storyCards.length, 1);
   assert.match(storyCards[0][0], /<a[^>]*href="\/naming-of-kaelen\.html"[^>]*><img src="\/assets\/conversations\/kaelen\.jpg"/);
+  const architecture = cards.find(([card]) => /data-category="architecture"/.test(card));
+  assert.ok(architecture);
+  assert.match(architecture[0], /<a[^>]*href="\/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem\.html"[^>]*><img src="\/assets\/conversations\/architecture\.jpg"/);
   assert.doesNotMatch(page, /class="cwa-story"/);
   assert.doesNotMatch(page, /class="cwa-receipts"/);
   for (const [card] of cards) {
-    if (!/href="\/naming-of-kaelen\.html"/.test(card)) {
+    if (!/href="\/naming-of-kaelen\.html"/.test(card) && !/data-category="architecture"/.test(card)) {
       assert.match(card, /href="\/conversations-coming-soon\.html"/);
       assert.match(card, /Story forthcoming/);
     }

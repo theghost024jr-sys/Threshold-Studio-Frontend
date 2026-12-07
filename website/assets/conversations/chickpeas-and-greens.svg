@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 300">
+  <rect width="630" height="300" fill="#d4dec7"/>
+  <path d="M0 50h630M0 100h630M0 150h630M0 200h630M70 0v200M140 0v200M210 0v200M280 0v200M350 0v200M420 0v200M490 0v200M560 0v200M630 0v200" fill="none" stroke="#a9b79e" stroke-width="2"/>
+  <rect x="44" y="24" width="142" height="105" fill="#e1ead5" stroke="#f4ecd8" stroke-width="9"/>
+  <path d="M115 24v105M44 76h142" stroke="#f4ecd8" stroke-width="6"/>
+  <path d="M0 200h630v100H0z" fill="#9c704a"/>
+  <path d="M0 200h630" stroke="#d1a878" stroke-width="12"/>
+  <path d="M151 191 86 178" stroke="#383b31" stroke-width="14" stroke-linecap="round"/>
+  <path d="M152 157h282v23q0 70-141 70t-141-70z" fill="#394c33" stroke="#333830" stroke-width="8"/>
+  <path d="M160 157h266" stroke="#c4aa80" stroke-width="9"/>
+  <g fill="#769453" stroke="#b3c388" stroke-width="2">
+    <path d="M204 190q15-29 54-22-12 30-54 22z"/>
+    <path d="M251 211q24-28 60-10-24 26-60 10z"/>
+    <path d="M311 186q22-30 58-19-20 30-58 19z"/>
+    <path d="M352 218q16-26 48-18-15 26-48 18z"/>
+  </g>
+  <g fill="#d8ad4c" stroke="#a7792c" stroke-width="2">
+    <circle cx="238" cy="199" r="10"/><circle cx="325" cy="212" r="10"/><circle cx="389" cy="190" r="10"/>
+    <circle cx="220" cy="70" r="9"/><circle cx="428" cy="64" r="8"/>
+  </g>
+  <path d="M299 139q-15-20 0-40t0-38M351 138q-15-20 0-40" fill="none" stroke="#faf5e5" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <g transform="translate(485 103) rotate(6)">
+    <rect x="0" y="0" width="72" height="100" rx="14" fill="#594b39" stroke="#d1b47b" stroke-width="4"/>
+    <rect x="-4" y="-8" width="80" height="16" rx="6" fill="#a5895e" stroke="#d1b47b" stroke-width="3"/>
+    <ellipse cx="36" cy="52" rx="23" ry="17" fill="none" stroke="#d1b47b" stroke-width="3"/>
+    <ellipse cx="36" cy="52" rx="5" ry="12" fill="none" stroke="#d1b47b" stroke-width="3"/>
+  </g>
+  <g transform="translate(264 20) rotate(-5)">
+    <rect width="147" height="31" fill="#f8f0dc"/>
+    <text x="73.5" y="21" text-anchor="middle" fill="#344c32" font-family="sans-serif" font-size="12" font-weight="bold" letter-spacing="1">SOY: ACQUITTED</text>
+  </g>
+</svg>

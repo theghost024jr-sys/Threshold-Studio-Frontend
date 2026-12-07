@@ -201,6 +201,18 @@
       }
     },
     {
+      "route": "/Chickpeas%20%26%20Greens%20HTML.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "Chickpeas & Greens",
+      "node": "chickpeas-and-greens",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/conversations-coming-soon.html",
       "layer": "configured",
       "status": "canonical",

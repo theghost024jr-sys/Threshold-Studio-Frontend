@@ -7,6 +7,9 @@ const assets = new Map([
   ["/naming-of-kaelen.html", "text/html"],
   ["/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem.html", "text/html"],
   ["/Story%20CSS.css", "text/css"],
+  ["/Chickpeas%20%26%20Greens%20HTML.html", "text/html"],
+  ["/Chickpeas%20%26%20Greens%20CSS.css", "text/css"],
+  ["/assets/conversations/chickpeas-and-greens.svg", "image/svg+xml"],
   ["/scripts/conversations-with-ai.js", "text/javascript"],
   ["/styles/conversations-with-ai.css", "text/css"],
   ["/assets/entry/threshold-logo.svg", "image/svg+xml"],
@@ -40,6 +43,23 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
+
+for (const width of [390, 1280]) {
+  test(`the Chickpeas thumbnail filters, opens its story, and returns at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`${base}/conversations-with-ai.html`);
+    await page.getByRole("button", { name: "Humor" }).click();
+    const thumbnail = page.getByRole("link", { name: "Read Chickpeas & Greens" });
+    await expect(thumbnail).toBeVisible();
+    expect(await thumbnail.locator("img").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+    await thumbnail.click();
+    await expect(page).toHaveURL(`${base}/Chickpeas%20%26%20Greens%20HTML.html`);
+    await expect(page.getByRole("heading", { name: "Chickpeas & Greens", level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole("link", { name: "Back to the stories" }).click();
+    await expect(page).toHaveURL(`${base}/conversations-with-ai.html`);
+  });
+}
 
 for (const width of [390, 1280]) {
   test(`the thumbnail opens the story and returns to the collection at ${width}px`, async ({ page }) => {

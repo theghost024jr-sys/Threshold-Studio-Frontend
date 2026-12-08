@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Lighthouse That Got Tired of Being Right</title>
+    <style>
+        @property --storm-strength { syntax: "<number>"; inherits: true; initial-value: 1; }
+        :root { color-scheme: dark; --paper: #f3ead6; --gold: #f6d994; }
+        * { box-sizing: border-box; }
+        html { background: #070e13; }
+        body { margin: 0; color: var(--paper); font-family: Georgia, serif; }
+        button { font: inherit; }
+        .invitation {
+            position: relative; z-index: 4; margin: 0; padding: 1rem; color: #e8dfc7c7;
+            font: 10px/1.5 system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+            text-align: center; pointer-events: none; text-shadow: 0 2px 8px #000; background: #091117;
+        }
+        .world { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 100vh; overflow: hidden; background: #0b1417; }
+        .place { position: relative; min-height: max(410px, 50vh); overflow: hidden; isolation: isolate; background: #0b1417; }
+        .place::after {
+            content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: linear-gradient(180deg, #0b1417, transparent 10%, transparent 90%, #0b1417), radial-gradient(ellipse at center, transparent 38%, #03090e9c 100%), linear-gradient(90deg, #040b10ae, transparent 54%);
+        }
+        .art { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+        .art svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .place-name {
+            position: absolute; z-index: 2; top: 1.5rem; left: 1.6rem; margin: 0;
+            color: #e8e0ca9e; font: 10px/1.2 system-ui, sans-serif; letter-spacing: .25em; text-transform: uppercase;
+        }
+        .voice {
+            position: absolute; z-index: 3; left: clamp(24px, 5%, 60px); bottom: 10%; max-width: min(46%, 23rem);
+            margin: 0; white-space: pre-line; font-size: clamp(15px, 1.25vw, 21px); line-height: 1.48;
+            text-shadow: 0 2px 6px #000, 0 0 24px #000; opacity: 0; transform: translateY(8px);
+            transition: opacity .65s ease, transform .65s ease; pointer-events: none;
+        }
+        .place.is-open .voice, .place:has(.object:hover) .voice, .place:has(.object:focus-visible) .voice {
+            opacity: 1; transform: translateY(0);
+        }
+        .object {
+            position: absolute; z-index: 3; border: 0; background: transparent; padding: 0; cursor: pointer;
+            border-radius: 50%; touch-action: manipulation;
+        }
+        .object::before {
+            content: ""; position: absolute; inset: 15%; border: 1px solid #f6d99400; border-radius: 50%;
+            box-shadow: 0 0 0 0 #f6d99400; transition: border-color .5s, box-shadow .5s, transform .5s;
+        }
+        .object::after {
+            content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%;
+            background: #ffe8ad; box-shadow: 0 0 12px 4px #f6d99480; opacity: .7;
+            animation: glint 3s ease-in-out infinite alternate;
+        }
+        .object:hover::before, .object:focus-visible::before {
+            border-color: #f6d99499; box-shadow: 0 0 25px 3px #f6d99442, inset 0 0 25px #f6d99424; transform: scale(1.08);
+        }
+        .object:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+        .object--book { border-radius: 15%; }
+        .shared-light {
+            position: absolute; z-index: 3; left: var(--light-x); top: var(--light-y);
+            width: var(--light-length); height: calc(var(--light-length) * .4);
+            margin-top: calc(var(--light-length) * -.2); pointer-events: none;
+            transform-origin: 0 50%; mix-blend-mode: screen;
+            clip-path: polygon(0 49.8%, 100% 0, 100% 100%, 0 50.2%);
+            background: linear-gradient(90deg, #ffe5a27a, #f8d99955 35%, #e8c98c24 80%, transparent);
+            animation: sweep 17s ease-in-out infinite;
+        }
+        .gear-turn { transform-origin: 485px 205px; animation: turn 34s linear infinite; }
+        .cog-3d { position: absolute; display: none; pointer-events: none; }
+        .place--cog.has-3d .cog-3d { display: block; }
+        .place--cog.has-3d .gear-turn { visibility: hidden; }
+        .place--sailor {
+            --storm-strength: 1; --depth-x: 0px; --depth-y: 0px; --water-tilt: 0deg;
+            transition: --storm-strength 1s ease-in-out;
+        }
+        .place--sailor.is-settling { --storm-strength: .1; }
+        .depth-layer { transition: transform .3s ease-out; }
+        .depth-sky { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .08), calc(var(--depth-y) * var(--storm-strength) * .08)); }
+        .depth-horizon { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .15), calc(var(--depth-y) * var(--storm-strength) * .15)); }
+        .depth-middle { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .35), calc(var(--depth-y) * var(--storm-strength) * .35)); }
+        .depth-boat { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .55), calc(var(--depth-y) * var(--storm-strength) * .55)); }
+        .depth-foreground { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .75), calc(var(--depth-y) * var(--storm-strength) * .75)); }
+        .depth-rain { transform: translate(calc(var(--depth-x) * var(--storm-strength)), calc(var(--depth-y) * var(--storm-strength))); }
+        .swell-horizon { animation: swell-horizon 9s ease-in-out infinite alternate; }
+        .swell-middle { animation: swell-middle 6s ease-in-out infinite alternate; }
+        .swell-foreground { animation: swell-foreground 4s ease-in-out infinite alternate; }
+        .rain { animation: rain 1s linear infinite; }
+        .boat { animation: rock 5s ease-in-out infinite alternate; transform-origin: 500px 285px; }
+        .wake { transform-origin: 500px 310px; animation: wake 5s ease-in-out infinite alternate; }
+        .sailor-water {
+            position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+            mask-image: linear-gradient(transparent 46%, #000 68%, #000 100%);
+        }
+        .sailor-water canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+        .sailor-water.has-field canvas { display: block; }
+        .sailor-water.has-field .sailor-water-plane { display: none; }
+        .sailor-water-plane {
+            position: absolute; left: -55%; top: 52%; width: 210%; height: 105%;
+            transform-origin: 50% 0;
+            transform: perspective(380px) rotateX(62deg) rotateZ(calc(var(--water-tilt) * var(--storm-strength))) translate3d(calc(var(--depth-x) * var(--storm-strength)), calc(var(--depth-y) * var(--storm-strength)), 0);
+            background: repeating-linear-gradient(177deg, transparent 0 25px, #b4e1d11c 26px, transparent 29px 57px);
+            animation: water-current 7s ease-in-out infinite alternate;
+        }
+        .sailor-water-plane i {
+            position: absolute; display: block; width: 24%; height: 12%;
+            border-top: 1px solid #c6e8d85c; border-radius: 50%; transform: translateZ(8px);
+        }
+        .sailor-water-plane i:nth-child(1) { left: 18%; top: 20%; width: 13%; }
+        .sailor-water-plane i:nth-child(2) { left: 50%; top: 28%; width: 19%; }
+        .sailor-water-plane i:nth-child(3) { left: 30%; top: 42%; width: 30%; }
+        .sailor-water-plane i:nth-child(4) { left: 65%; top: 55%; width: 22%; }
+        .sailor-water-plane i:nth-child(5) { left: 12%; top: 70%; width: 32%; }
+        .signal-reflection {
+            opacity: 0; transition: opacity 1s ease; pointer-events: none;
+        }
+        .place--sailor.is-settling .signal-reflection { opacity: .65; }
+        .sea-glint { animation: glint 5s ease-in-out infinite alternate; }
+        .book-page { transform-origin: 495px 269px; transition: transform 1s ease; }
+        .place--keeper:has(.object:hover) .book-page, .place--keeper:has(.object:focus-visible) .book-page,
+        .place--keeper.is-open .book-page { transform: skewY(-3deg) translateY(-5px); }
+        .place--cog:has(.object:hover) .gear-turn, .place--cog:has(.object:focus-visible) .gear-turn { animation-duration: 12s; }
+        .world:has(.place--lighthouse[data-act="2"]) .shared-light,
+        .world:has(.place--lighthouse[data-act="4"]) .shared-light { animation-duration: 22s; }
+        .place--cog[data-act="3"] .gear-turn { animation-duration: 55s; }
+        .place--sailor[data-act="3"] .sea-glint { opacity: .75; }
+        @keyframes sweep {
+            0%, 100% { transform: rotate(var(--light-start)); opacity: .55; }
+            25%, 29% { transform: rotate(var(--light-cog)); opacity: .85; }
+            57% { transform: rotate(var(--light-sailor)); opacity: .7; }
+            78% { transform: rotate(var(--light-keeper)); opacity: .65; }
+        }
+        @keyframes turn { to { transform: rotate(360deg); } }
+        @keyframes swell-horizon { to { transform: translate(calc(1px * var(--storm-strength)), calc(-.5px * var(--storm-strength))); } }
+        @keyframes swell-middle { to { transform: translate(calc(-2px * var(--storm-strength)), calc(1px * var(--storm-strength))); } }
+        @keyframes swell-foreground { to { transform: translate(calc(3px * var(--storm-strength)), calc(-1.5px * var(--storm-strength))); } }
+        @keyframes rain { to { transform: translate(calc(-12px * var(--storm-strength)), calc(36px * var(--storm-strength))); } }
+        @keyframes rock { to { transform: translateY(calc(5px * var(--storm-strength))) rotate(calc(3deg * var(--storm-strength))); } }
+        @keyframes wake {
+            from { opacity: .2; transform: scale(calc(1 - .07 * var(--storm-strength))); }
+            to { opacity: calc(.2 + .25 * var(--storm-strength)); transform: scale(calc(1 + .12 * var(--storm-strength))); }
+        }
+        @keyframes water-current { to { background-position: calc(12px * var(--storm-strength)) calc(14px * var(--storm-strength)); } }
+        @keyframes glint { to { opacity: .35; transform: translateX(12px); } }
+        .ending {
+            position: relative; padding: clamp(4rem, 12vw, 9rem) 2rem; text-align: center;
+            background: radial-gradient(ellipse at 50% 0, #263d3d, #071017 70%);
+            font-size: clamp(20px, 2.4vw, 30px); line-height: 1.6;
+        }
+        .ending[hidden] { display: none; }
+        .ending p { max-width: 38rem; margin: auto; }
+        .ending strong { color: #f5dba5; font-weight: normal; }
+        .map-return { padding: 1.5rem; text-align: center; background: #071017; font-size: .85rem; }
+        .map-return a { color: #c9c4af; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        @media (max-width: 760px) {
+            .world { display: block; }
+            .place { min-height: 520px; min-height: max(520px, 75svh); }
+            .place-name { top: 1.2rem; left: 1.2rem; }
+            .voice { left: 6%; bottom: 8%; max-width: 58%; font-size: clamp(15px, 4vw, 18px); }
+        }
+        @media (max-width: 380px) {
+            .voice { max-width: 65%; font-size: 15px; }
+            .place { min-height: 570px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+            .shared-light { transform: rotate(var(--light-sailor)); opacity: .45; }
+            .place--sailor { --storm-strength: 0 !important; --depth-x: 0px !important; --depth-y: 0px !important; --water-tilt: 0deg !important; }
+        }
+    </style>
+</head>
+<body>
+    <p class="invitation">There is no first panel. Touch what catches your attention.</p>
+    <main class="world" id="world" aria-label="Four perspectives on a lighthouse">
+        <section class="place place--lighthouse" data-place="lighthouse">
+            <h2 class="place-name">Lighthouse</h2>
+            <div class="art" aria-hidden="true">
+                <svg viewBox="0 0 700 420" preserveAspectRatio="xMaxYMid slice">
+                    <defs>
+                        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142d39"/><stop offset=".64" stop-color="#314849"/><stop offset="1" stop-color="#0b1c25"/></linearGradient>
+                        <linearGradient id="stone" x2="1" y2=".1"><stop stop-color="#343f3b"/><stop offset=".5" stop-color="#b9b29a"/><stop offset="1" stop-color="#414e49"/></linearGradient>
+                        <radialGradient id="halo"><stop stop-color="#ffe8ac" stop-opacity=".85"/><stop offset="1" stop-color="#f8d78b" stop-opacity="0"/></radialGradient>
+                    </defs>
+                    <path fill="url(#sky)" d="M0 0h700v420H0z"/>
+                    <path fill="#bac1af" opacity=".09" d="M0 83 Q100 42 204 76 T410 67 T700 54 V125 Q590 94 470 115 T208 111 T0 119Z"/>
+                    <path fill="#122d35" d="M0 268 Q115 256 216 268 T435 263 T700 265 V420H0Z"/>
+                    <g class="sea-glint" fill="none" stroke="#a9c5b9" opacity=".3">
+                        <path d="M4 292q53-8 106 0m21 15q68-6 133 1m270-17q57-7 125 0M26 337q83-9 152-1m40 31q80-7 165 0m116-46q85-6 158 0"/>
+                        <path d="M125 382q85-7 154 0m162-29q66-6 130 1" stroke-width="2"/>
+                    </g>
+                    <path fill="#101d1c" d="M244 420l25-42 32-9 27-35 45 4 25-35 31 12 38-27 36 21 41-9 38 25 37-1 35 44 46 12v40z"/>
+                    <path fill="#273531" d="M293 389l31-31 45 7 28-29 37 10 39-35 48 17 42-9 54 46-39-8-27 18-51-12-47 20-40-7-40 27z"/>
+                    <path fill="url(#stone)" d="M451 322l18-165 52 0 25 166-47 18z"/>
+                    <path fill="#26332f" d="M451 322l18-165 7 0-5 161zM532 320l-15-163h4l25 166z"/>
+                    <path fill="none" stroke="#ded3b6" opacity=".23" d="M464 283l71 0m-68-44h62m-58-42h53m-30-31v142"/>
+                    <path fill="#1c2523" d="M469 156v-32h52v32zM462 123l33-20 33 20zM460 156h70v7h-70z"/>
+                    <path fill="#fbe4a8" d="M475 128h17v24h-17zm23 0h17v24h-17z"/>
+                    <circle cx="495" cy="139" r="77" fill="url(#halo)"/>
+                    <path fill="#0c1717" d="M0 401q70-38 141-20 63-29 129-5l44 44H0zM558 420q42-53 93-42l49-22v64z"/>
+                </svg>
+            </div>
+            <p class="voice" aria-live="polite"></p>
+            <button type="button" class="object object--lamp" aria-label="Explore the lighthouse light" aria-describedby="instruction"></button>
+        </section>
+        <section class="place place--cog" data-place="cog">
+            <h2 class="place-name">Cog</h2>
+            <div class="art" aria-hidden="true">
+                <svg viewBox="0 0 700 420" preserveAspectRatio="xMaxYMid slice">
+                    <defs>
+                        <radialGradient id="machine"><stop stop-color="#58483a"/><stop offset=".6" stop-color="#292824"/><stop offset="1" stop-color="#10181a"/></radialGradient>
+                        <linearGradient id="brass" x2="1" y2="1"><stop stop-color="#e0b683"/><stop offset=".3" stop-color="#6b4c37"/><stop offset=".65" stop-color="#c49365"/><stop offset="1" stop-color="#3c302a"/></linearGradient>
+                        <g id="tooth"><path d="M-15-131l5-25h20l5 25z" fill="url(#brass)"/></g>
+                        <g id="spoke"><path d="M-9-33L-17-107h34L9-33z" fill="url(#brass)" stroke="#d4ab7f" stroke-opacity=".3"/></g>
+                    </defs>
+                    <path fill="url(#machine)" d="M0 0h700v420H0z"/>
+                    <path fill="none" stroke="#9e8d70" opacity=".15" stroke-width="3" d="M0 95h700M0 320h700M115 0v420M645 0v420"/>
+                    <circle cx="485" cy="205" r="181" fill="#141b1a" stroke="#766954" stroke-width="8"/>
+                    <circle cx="485" cy="205" r="165" fill="none" stroke="#9b8064" opacity=".4" stroke-width="2"/>
+                    <g class="gear-turn">
+                        <circle cx="485" cy="205" r="126" fill="#352a24" stroke="url(#brass)" stroke-width="19"/>
+                        <g transform="translate(485 205)">
+                            <use href="#tooth"/><use href="#tooth" transform="rotate(30)"/><use href="#tooth" transform="rotate(60)"/><use href="#tooth" transform="rotate(90)"/><use href="#tooth" transform="rotate(120)"/><use href="#tooth" transform="rotate(150)"/><use href="#tooth" transform="rotate(180)"/><use href="#tooth" transform="rotate(210)"/><use href="#tooth" transform="rotate(240)"/><use href="#tooth" transform="rotate(270)"/><use href="#tooth" transform="rotate(300)"/>
+                            <path d="M-15-131l5-25 12 4 1 11 12 10z" transform="rotate(330)" fill="#8d6048"/>
+                            <use href="#spoke"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
+                        </g>
+                        <circle cx="485" cy="205" r="43" fill="#8b6448" stroke="#d4a778" stroke-width="4"/>
+                        <circle cx="485" cy="205" r="25" fill="#242424" stroke="#b28861" stroke-width="5"/>
+                        <circle cx="485" cy="205" r="6" fill="#d3ae86"/>
+                    </g>
+                    <path fill="none" stroke="#d7a671" opacity=".3" d="M373 284l-23 30m31-24l-11 24m224-173l19-17m-22 24l23-7"/>
+                    <circle cx="485" cy="205" r="176" fill="none" stroke="#d8b27f" opacity=".18" stroke-dasharray="2 16" stroke-width="4"/>
+                </svg>
+                <canvas class="cog-3d"></canvas>
+            </div>
+            <p class="voice" aria-live="polite"></p>
+            <button type="button" class="object object--gear" aria-label="Explore the damaged cog" aria-describedby="instruction"></button>
+        </section>
+        <section class="place place--keeper" data-place="keeper">
+            <h2 class="place-name">Lightkeeper</h2>
+            <div class="art" aria-hidden="true">
+                <svg viewBox="0 0 700 420" preserveAspectRatio="xMaxYMid slice">
+                    <defs>
+                        <linearGradient id="room" x2="0" y2="1"><stop stop-color="#283936"/><stop offset="1" stop-color="#151b1b"/></linearGradient>
+                        <radialGradient id="lamplight"><stop stop-color="#ffd895" stop-opacity=".55"/><stop offset="1" stop-color="#e6ab55" stop-opacity="0"/></radialGradient>
+                        <linearGradient id="pages" x2="0" y2="1"><stop stop-color="#e5d1a7"/><stop offset="1" stop-color="#99825f"/></linearGradient>
+                    </defs>
+                    <path fill="url(#room)" d="M0 0h700v420H0z"/>
+                    <path fill="#16292c" stroke="#5b655b" stroke-width="10" d="M377 33h177v145H377z"/>
+                    <path fill="#2f4d50" d="M383 39h165v133H383z"/>
+                    <path fill="none" stroke="#a7c3be" opacity=".25" d="M383 119q38-8 82 0t83-2m-165 18q38-5 83 0t82-3"/>
+                    <path stroke="#454b42" stroke-width="8" d="M465 39v133m-82-63h165"/>
+                    <path fill="#4a372c" d="M0 270l700-30v180H0z"/>
+                    <path stroke="#9a7652" opacity=".24" d="M0 308l700-36M0 355l700-29M40 405l650-25"/>
+                    <circle cx="610" cy="195" r="150" fill="url(#lamplight)"/>
+                    <path fill="#664b33" stroke="#b18c5a" stroke-width="3" d="M580 248h56l-8-13h-40zM597 234l3-56h16l4 56z"/>
+                    <path fill="#f7d68c" stroke="#d3a970" stroke-width="3" d="M598 178l5-28h10l6 28z"/>
+                    <path fill="#50392d" stroke="#ad8561" stroke-width="3" d="M328 295l150-42 174 38-3 81-170-25-147 30z"/>
+                    <path class="book-page" fill="url(#pages)" stroke="#5b4534" stroke-width="3" d="M338 293q75-33 142-18 77-24 158 21l-2 63q-77-34-157-13-69-16-142 18z"/>
+                    <path fill="none" stroke="#6b523d" stroke-width="3" d="M480 275v71"/>
+                    <g stroke="#795f49" opacity=".52" fill="none">
+                        <path d="M355 303q55-20 103-12m-103 20q55-20 103-12m-103 20q55-20 103-12m-103 20q55-20 103-12m-103 20q55-20 103-12"/>
+                        <path d="M499 292q55-10 117 12m-117-4q55-10 117 12m-117-4q55-10 117 12m-117-4q55-10 117 12"/>
+                    </g>
+                    <path stroke="#28221d" stroke-width="5" d="M283 325l79-53"/><path stroke="#ead2a4" stroke-width="2" d="M291 319l50-33"/>
+                </svg>
+            </div>
+            <p class="voice" aria-live="polite"></p>
+            <button type="button" class="object object--book" aria-label="Explore the lightkeeper's logbook" aria-describedby="instruction"></button>
+        </section>
+        <section class="place place--sailor" data-place="sailor">
+            <h2 class="place-name">Sailor</h2>
+            <div class="art" aria-hidden="true">
+                <svg viewBox="0 0 700 420" preserveAspectRatio="xMaxYMid slice">
+                    <defs>
+                        <linearGradient id="storm" x2="0" y2="1"><stop stop-color="#162730"/><stop offset=".6" stop-color="#35505a"/><stop offset="1" stop-color="#102b37"/></linearGradient>
+                        <linearGradient id="water" x2="0" y2="1"><stop stop-color="#3c6268"/><stop offset="1" stop-color="#081b25"/></linearGradient>
+                        <pattern id="rainlines" width="31" height="36" patternUnits="userSpaceOnUse"><path d="M26-3L11 33" stroke="#ccdfd7" stroke-opacity=".25" stroke-width="1"/></pattern>
+                    </defs>
+                    <path fill="url(#storm)" d="M0 0h700v420H0z"/>
+                    <g class="depth-layer depth-sky">
+                        <path fill="#13252c" opacity=".65" d="M0 90q77-45 155-12 68-47 147-10 76-38 153-5 94-47 245-6v74H0z"/>
+                        <path fill="#dfdec1" opacity=".35" d="M170 121l9-21 7 16 31-4-25 11 5 10z"/>
+                    </g>
+                    <g class="depth-layer depth-horizon"><g class="swell-horizon">
+                        <path fill="url(#water)" d="M0 251q96-24 180-3t165-3q84-25 170-2t185-6v183H0z"/>
+                        <path fill="none" stroke="#b8d3c8" opacity=".36" d="M0 271q90-23 180-2t165-3q84-25 170-2t185-6"/>
+                    </g></g>
+                    <g class="depth-layer depth-middle"><g class="swell-middle">
+                        <path fill="#1a3943" d="M0 301q77-32 160-5t166 0q83-30 176-3t198-3v130H0z"/>
+                        <path fill="none" stroke="#b8d3c8" opacity=".36" d="M0 315q77-32 160-5t166 0q83-30 176-3t198-3M0 368q104-22 199 3t194-4q100-24 195 2t112-2"/>
+                        <g class="signal-reflection" fill="none" stroke="#f8dca7" stroke-width="2">
+                            <path d="M514 279l18-1m-25 12l34-2m-43 14l54-3m-64 14l74-3m-87 14l96-3m-109 14l119-3m-130 14l139-3" opacity=".48"/>
+                        </g>
+                    </g></g>
+                    <g class="depth-layer depth-boat">
+                        <g class="wake" fill="none" stroke="#c1dfd0" stroke-width="1.5">
+                            <ellipse cx="500" cy="310" rx="120" ry="13"/>
+                            <ellipse cx="500" cy="310" rx="151" ry="23" opacity=".5"/>
+                        </g>
+                    </g>
+                    <g class="depth-layer depth-boat"><g class="boat">
+                            <path d="M405 285q80 15 190-5l-33 39q-53 20-119 0z" fill="#101a1d" stroke="#79918b" stroke-width="2"/>
+                            <path d="M501 284l2-110" stroke="#c1bba2" stroke-width="4"/>
+                            <path d="M503 178q31 27 52 91l-52-7z" fill="#acb5a5" opacity=".35"/>
+                            <path d="M501 182l-65 93m65-78l76 83" fill="none" stroke="#b8c5b6" stroke-width="1" opacity=".65"/>
+                            <circle cx="478" cy="275" r="6" fill="#111a1d"/><path d="M478 280l-8 18 20 1-7-19z" fill="#111a1d"/>
+                    </g></g>
+                    <g class="depth-layer depth-rain">
+                        <path class="rain" fill="url(#rainlines)" d="M-80-80h860v580H-80z"/>
+                    </g>
+                    <g class="depth-layer depth-foreground"><g class="swell-foreground">
+                        <path fill="#081820" d="M0 397q98-35 186-6t169-5q83-29 181 0t164-1v35H0z"/>
+                    </g></g>
+                </svg>
+                <div class="sailor-water"><canvas></canvas><div class="sailor-water-plane"><i></i><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <p class="voice" aria-live="polite"></p>
+            <button type="button" class="object object--boat" aria-label="Explore the sailor's boat" aria-describedby="instruction"></button>
+        </section>
+        <div class="shared-light" aria-hidden="true"></div>
+    </main>
+    <p class="sr-only" id="instruction">Activate the object repeatedly to discover its story. After the last fragment it returns to the beginning.</p>
+    <section class="ending" id="ending" hidden aria-live="polite">
+        <p>The damage did not remain.<br><br>But something I caused did.<br><br><strong>They kept the impact I made.</strong></p>
+    </section>
+    <nav class="map-return" aria-label="World navigation"><a href="/world-map.html">World Map</a></nav>
+    <script>
+        const DATA = {
+            lighthouse: { name: 'Lighthouse', acts: [`Every seventeen seconds,\nI cross the water.\n\nShore to horizon.\nHorizon to shore.\n\nAgain. Again.`, `Something changed.\n\nI began my turn.\nThe light moved across the water.\n\nThen, for half a second,\nI stayed.`, `It happened again.\n\nNot every turn.\nThen: light, movement,\nhesitation, movement.\n\nI did not know what had changed.`, `The machinery turns cleanly now.\n\nAnd sometimes,\nI hesitate.\n\nNot because I must.\nBecause someone learned I should.`] },
+            cog: { name: 'Cog', acts: [`Turn. Catch. Carry. Release.\n\nTurn. Catch. Carry. Release.\n\nI have never needed another way.`, `Something catches.\n\nI push through. Again.\n\nSomething moves that should not.`, `The others still turn.\nI make them work around me.\n\nI can keep turning. For a while.\n\nBut if I remain like this,\nthe damage will not remain mine.`, `They found me.\nThey saw what had happened.\nThey removed me.\n\nAnother turns where I once turned.\nSmoothly. Quietly.\n\nThey replaced me.`] },
+            keeper: { name: 'Lightkeeper', acts: [`I know the rhythm of this place.\n\nTonight,\nsomething took too long.`, `I cleaned the mechanism.\nChecked the bearings.\nWound it again.\n\nStill, every few hundred turns,\nthe lens hesitated.`, `Someone else noticed.\n\nNot the mechanism.\nNot the damaged tooth.\nThe pause.\n\nMy fault had become\nsomeone else's certainty.`, `I found the damaged gear.\nIt could not remain.\n\nSo I replaced it.\nThe hesitation disappeared.\n\nThen I opened the mechanism again.\nThis time, I put the hesitation back.\n\nFault corrected. Hesitation retained.`] },
+            sailor: { name: 'Sailor', acts: [`The storm had erased the horizon.\n\nSomewhere ahead was the island.\n\nI could not find it.`, `There. A light. Gone.\nAnother. Gone.\n\nLightning? Lighthouse?\n\nI waited for something\nthe storm could not imitate.`, `The light returned.\nIt began to cross the water.\n\nThen it stopped.\n\nLightning does not hesitate.\nThat did.`, `I waited for it again.\n\nLight. Darkness. Light.\nThe pause.\n\nI changed course.\n\nI thought I needed a perfect light.\nI needed one I could recognize.`] }
+        };
+        const state = Object.fromEntries(Object.keys(DATA).map(key => [key, { current: -1, seen: new Set() }]));
+        const ending = document.getElementById('ending');
+        const world = document.getElementById('world');
+        const sailor = document.querySelector('.place--sailor');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const touchNavigation = window.matchMedia('(hover: none)');
+        let settlingTimer;
+        let refreshWater = () => {};
+        function setSailorDepth(x, y) {
+            if (reducedMotion.matches) return;
+            const horizontal = Math.max(-1, Math.min(1, x));
+            sailor.style.setProperty('--depth-x', `${horizontal * 5}px`);
+            sailor.style.setProperty('--depth-y', `${Math.max(-1, Math.min(1, y)) * 3}px`);
+            sailor.style.setProperty('--water-tilt', `${horizontal * 2}deg`);
+            refreshWater();
+        }
+        sailor.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
+            const rect = sailor.getBoundingClientRect();
+            setSailorDepth((event.clientX - rect.left) / rect.width * 2 - 1, (event.clientY - rect.top) / rect.height * 2 - 1);
+        });
+        sailor.addEventListener('pointerleave', () => setSailorDepth(0, 0));
+        function updateSailorScroll() {
+            if (!touchNavigation.matches) return;
+            const rect = sailor.getBoundingClientRect();
+            setSailorDepth(0, (window.innerHeight / 2 - (rect.top + rect.height / 2)) / window.innerHeight);
+        }
+        window.addEventListener('scroll', updateSailorScroll, { passive: true });
+        updateSailorScroll();
+        const bounds = {
+            lighthouse: [455, 100, 80, 68], cog: [325, 45, 320, 320],
+            keeper: [328, 250, 325, 130], sailor: [405, 170, 190, 155]
+        };
+        function positionObjects() {
+            const worldRect = world.getBoundingClientRect();
+            const points = {};
+            const landmarks = { lighthouse: [495, 139], cog: [485, 205], keeper: [480, 300], sailor: [500, 285] };
+            document.querySelectorAll('.place').forEach(place => {
+                const [x, y, width, height] = bounds[place.dataset.place];
+                const scale = Math.max(place.clientWidth / 700, place.clientHeight / 420);
+                const offsetX = place.clientWidth - 700 * scale;
+                const offsetY = (place.clientHeight - 420 * scale) / 2;
+                const left = offsetX + x * scale;
+                const top = offsetY + y * scale;
+                const object = place.querySelector('.object');
+                object.style.left = `${left}px`;
+                object.style.top = `${top}px`;
+                object.style.width = `${width * scale}px`;
+                object.style.height = `${height * scale}px`;
+                const cogCanvas = place.querySelector('.cog-3d');
+                if (cogCanvas) {
+                    cogCanvas.style.left = `${left}px`;
+                    cogCanvas.style.top = `${top}px`;
+                    cogCanvas.style.width = `${width * scale}px`;
+                    cogCanvas.style.height = `${height * scale}px`;
+                }
+                const rect = place.getBoundingClientRect();
+                const [landmarkX, landmarkY] = landmarks[place.dataset.place];
+                points[place.dataset.place] = {
+                    x: rect.left - worldRect.left + offsetX + landmarkX * scale,
+                    y: rect.top - worldRect.top + offsetY + landmarkY * scale
+                };
+            });
+            const source = points.lighthouse;
+            const angleTo = point => Math.atan2(point.y - source.y, point.x - source.x) * 180 / Math.PI;
+            const cogAngle = angleTo(points.cog);
+            world.style.setProperty('--light-x', `${source.x}px`);
+            world.style.setProperty('--light-y', `${source.y}px`);
+            world.style.setProperty('--light-length', `${Math.hypot(world.clientWidth, world.clientHeight) * 1.2}px`);
+            world.style.setProperty('--light-start', `${cogAngle - 15}deg`);
+            world.style.setProperty('--light-cog', `${cogAngle}deg`);
+            world.style.setProperty('--light-sailor', `${angleTo(points.sailor)}deg`);
+            world.style.setProperty('--light-keeper', `${angleTo(points.keeper)}deg`);
+        }
+        function understood() {
+            return state.lighthouse.seen.has(1) && state.cog.seen.has(2) &&
+                state.sailor.seen.has(2) && state.keeper.seen.has(3) && state.lighthouse.seen.has(3);
+        }
+        document.querySelectorAll('.place').forEach(place => {
+            const key = place.dataset.place;
+            const voice = place.querySelector('.voice');
+            const object = place.querySelector('.object');
+            voice.textContent = DATA[key].acts[0];
+            object.addEventListener('click', () => {
+                const perspective = state[key];
+                perspective.current = (perspective.current + 1) % DATA[key].acts.length;
+                perspective.seen.add(perspective.current);
+                voice.textContent = DATA[key].acts[perspective.current];
+                place.dataset.act = perspective.current + 1;
+                place.classList.add('is-open');
+                if (key === 'sailor') {
+                    clearTimeout(settlingTimer);
+                    place.classList.remove('is-settling');
+                    if (perspective.current === 2) {
+                        place.classList.add('is-settling');
+                        settlingTimer = setTimeout(() => {
+                            place.classList.remove('is-settling');
+                            refreshWater();
+                        }, 4000);
+                    }
+                    refreshWater();
+                }
+                if (understood()) ending.hidden = false;
+            });
+        });
+        window.addEventListener('resize', positionObjects);
+        positionObjects();
+
+        function createSailorWater() {
+            const surface = sailor.querySelector('.sailor-water');
+            const canvas = surface.querySelector('canvas');
+            const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false, powerPreference: 'low-power' });
+            if (!gl) {
+                console.warn('Sailor water: WebGL unavailable; using the CSS water surface.');
+                return;
+            }
+
+            const vertexSource = `
+                attribute vec2 position;
+                void main() { gl_Position = vec4(position, 0.0, 1.0); }
+            `;
+            const fragmentSource = `
+                precision mediump float;
+                uniform vec2 resolution;
+                uniform float clock;
+                uniform float drift;
+                uniform float signal;
+                void main() {
+                    vec2 uv = gl_FragCoord.xy / resolution;
+                    float depth = 0.53 - uv.y;
+                    if (depth <= 0.0) { gl_FragColor = vec4(0.0); return; }
+                    float distance = 1.0 / (0.12 + depth);
+                    float x = (uv.x - 0.5 + drift * 0.025) * distance;
+                    float swell = sin(distance * 5.0 + x * 1.4 - clock * 0.85);
+                    swell += 0.35 * sin(distance * 9.0 - x * 3.1 + clock * 0.55);
+                    float glimmer = smoothstep(0.65, 1.05, swell);
+                    glimmer *= 0.55 + 0.45 * sin(x * 5.0 + distance * 1.3);
+                    float fade = smoothstep(0.0, 0.16, depth);
+                    float reflection = signal * exp(-abs(uv.x - 0.62) * 13.0) * glimmer;
+                    vec3 color = mix(vec3(0.48, 0.72, 0.69), vec3(0.95, 0.80, 0.50), reflection);
+                    float alpha = fade * (0.025 + glimmer * 0.24 + reflection * 0.12);
+                    gl_FragColor = vec4(color, alpha);
+                }
+            `;
+            let available = false;
+            let visible = true;
+            let frame = 0;
+            let lastTime = 0;
+            let clock = 0;
+            let program;
+            let uniforms;
+
+            function compile(type, source) {
+                const shader = gl.createShader(type);
+                if (!shader) {
+                    console.error('Sailor water: unable to create a shader; using the CSS water surface.');
+                    return null;
+                }
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                    console.error('Sailor water shader failed:', gl.getShaderInfoLog(shader));
+                    gl.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            }
+
+            function initialize() {
+                const vertex = compile(gl.VERTEX_SHADER, vertexSource);
+                const fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
+                if (!vertex || !fragment) {
+                    if (vertex) gl.deleteShader(vertex);
+                    if (fragment) gl.deleteShader(fragment);
+                    return;
+                }
+                program = gl.createProgram();
+                if (!program) {
+                    console.error('Sailor water: unable to create a program; using the CSS water surface.');
+                    gl.deleteShader(vertex);
+                    gl.deleteShader(fragment);
+                    return;
+                }
+                gl.attachShader(program, vertex);
+                gl.attachShader(program, fragment);
+                gl.linkProgram(program);
+                gl.deleteShader(vertex);
+                gl.deleteShader(fragment);
+                if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                    console.error('Sailor water program failed:', gl.getProgramInfoLog(program));
+                    gl.deleteProgram(program);
+                    return;
+                }
+                const buffer = gl.createBuffer();
+                if (!buffer) {
+                    console.error('Sailor water: unable to create a buffer; using the CSS water surface.');
+                    gl.deleteProgram(program);
+                    return;
+                }
+                gl.useProgram(program);
+                gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+                const position = gl.getAttribLocation(program, 'position');
+                gl.enableVertexAttribArray(position);
+                gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+                uniforms = {
+                    resolution: gl.getUniformLocation(program, 'resolution'),
+                    clock: gl.getUniformLocation(program, 'clock'),
+                    drift: gl.getUniformLocation(program, 'drift'),
+                    signal: gl.getUniformLocation(program, 'signal')
+                };
+                available = true;
+                surface.classList.add('has-field');
+                refreshWater();
+            }
+
+            function draw(time) {
+                frame = 0;
+                if (!available || !visible || document.hidden) { lastTime = 0; return; }
+                if (!reducedMotion.matches && lastTime && time - lastTime < 33) {
+                    frame = requestAnimationFrame(draw);
+                    return;
+                }
+                const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
+                const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+                const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                    gl.viewport(0, 0, width, height);
+                }
+                const style = getComputedStyle(sailor);
+                const strength = parseFloat(style.getPropertyValue('--storm-strength'));
+                if (lastTime) clock += Math.min((time - lastTime) / 1000, 0.1) * strength;
+                lastTime = time;
+                gl.useProgram(program);
+                gl.uniform2f(uniforms.resolution, width, height);
+                gl.uniform1f(uniforms.clock, clock);
+                gl.uniform1f(uniforms.drift, parseFloat(style.getPropertyValue('--depth-x')) / 5);
+                gl.uniform1f(uniforms.signal, sailor.classList.contains('is-settling') ? 1 : 0);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+            }
+
+            refreshWater = () => {
+                if (available && visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+            };
+            canvas.addEventListener('webglcontextlost', event => {
+                event.preventDefault();
+                available = false;
+                cancelAnimationFrame(frame);
+                frame = 0;
+                lastTime = 0;
+                surface.classList.remove('has-field');
+                console.warn('Sailor water: WebGL context lost; using the CSS water surface.');
+            });
+            canvas.addEventListener('webglcontextrestored', initialize);
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(entries => {
+                    visible = entries[0].isIntersecting;
+                    if (!visible) lastTime = 0;
+                    refreshWater();
+                }).observe(sailor);
+            }
+            reducedMotion.addEventListener('change', () => { lastTime = 0; refreshWater(); });
+            window.addEventListener('resize', refreshWater);
+            document.addEventListener('visibilitychange', () => { lastTime = 0; refreshWater(); });
+            initialize();
+        }
+        createSailorWater();
+
+        function createCog() {
+            const place = document.querySelector('.place--cog');
+            const canvas = place.querySelector('.cog-3d');
+            const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'low-power' });
+            if (!gl) {
+                console.warn('Cog: WebGL unavailable; using the illustrated cog.');
+                return;
+            }
+
+            const vertices = [];
+            function triangle(a, b, c, normal, color) {
+                for (const point of [a, b, c]) vertices.push(...point, ...normal, ...color);
+            }
+            function quad(a, b, c, d, normal, color) {
+                triangle(a, b, c, normal, color);
+                triangle(a, c, d, normal, color);
+            }
+            const face = [.67, .40, .25];
+            const side = [.52, .31, .19];
+            const worn = [.75, .48, .30];
+            function ring(points, inner, back, front) {
+                for (let i = 0; i < points.length; i++) {
+                    const a = points[i], b = points[(i + 1) % points.length];
+                    const thetaA = Math.atan2(a[1], a[0]), thetaB = Math.atan2(b[1], b[0]);
+                    const ia = [Math.cos(thetaA) * inner, Math.sin(thetaA) * inner];
+                    const ib = [Math.cos(thetaB) * inner, Math.sin(thetaB) * inner];
+                    const color = a[2] || b[2] ? worn : face;
+                    quad([ia[0], ia[1], front], [a[0], a[1], front], [b[0], b[1], front], [ib[0], ib[1], front], [0, 0, 1], color);
+                    quad([ib[0], ib[1], back], [b[0], b[1], back], [a[0], a[1], back], [ia[0], ia[1], back], [0, 0, -1], side);
+                    const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
+                    quad([a[0], a[1], back], [b[0], b[1], back], [b[0], b[1], front], [a[0], a[1], front], [dy / length, -dx / length, 0], color);
+                    const middle = (thetaA + (thetaB < thetaA ? thetaB + Math.PI * 2 : thetaB)) / 2;
+                    quad([ib[0], ib[1], back], [ia[0], ia[1], back], [ia[0], ia[1], front], [ib[0], ib[1], front], [-Math.cos(middle), -Math.sin(middle), 0], side);
+                }
+            }
+            const teeth = [];
+            const profile = [.81, .81, .98, 1, 1, .98, .81, .81];
+            for (let i = 0; i < 96; i++) {
+                const angle = i * Math.PI * 2 / 96;
+                const broken = Math.floor(i / 8) === 2;
+                const radius = broken && i % 8 >= 2 && i % 8 <= 5 ? [.86, .91, .88, .84][i % 8 - 2] : profile[i % 8];
+                teeth.push([Math.cos(angle) * radius, Math.sin(angle) * radius, broken]);
+            }
+            ring(teeth, .56, -.13, .13);
+            ring(Array.from({ length: 48 }, (_, i) => {
+                const a = i * Math.PI * 2 / 48;
+                return [Math.cos(a) * .27, Math.sin(a) * .27];
+            }), .11, -.15, .17);
+            function spoke(angle) {
+                const point = (r, w, z) => [Math.cos(angle) * r - Math.sin(angle) * w, Math.sin(angle) * r + Math.cos(angle) * w, z];
+                const a = point(.20, -.055, -.11), b = point(.59, -.075, -.11), c = point(.59, .075, -.11), d = point(.20, .055, -.11);
+                const A = point(.20, -.055, .11), B = point(.59, -.075, .11), C = point(.59, .075, .11), D = point(.20, .055, .11);
+                quad(A, B, C, D, [0, 0, 1], face);
+                quad(d, c, b, a, [0, 0, -1], side);
+                quad(a, b, B, A, [Math.sin(angle), -Math.cos(angle), 0], side);
+                quad(c, d, D, C, [-Math.sin(angle), Math.cos(angle), 0], side);
+            }
+            for (let i = 0; i < 8; i++) spoke(i * Math.PI / 4);
+
+            const vertexSource = `
+                attribute vec3 position;
+                attribute vec3 normal;
+                attribute vec3 color;
+                uniform float spin;
+                uniform float pitch;
+                uniform float yaw;
+                uniform float jolt;
+                varying vec3 vNormal;
+                varying vec3 vColor;
+                varying vec3 vPosition;
+                vec3 turn(vec3 p) {
+                    float cs = cos(spin), ss = sin(spin);
+                    p.xy = mat2(cs, ss, -ss, cs) * p.xy;
+                    float cx = cos(pitch), sx = sin(pitch);
+                    p.yz = mat2(cx, sx, -sx, cx) * p.yz;
+                    float cy = cos(yaw), sy = sin(yaw);
+                    p.xz = mat2(cy, -sy, sy, cy) * p.xz;
+                    return p;
+                }
+                void main() {
+                    vec3 p = turn(position);
+                    p.x += jolt;
+                    vPosition = position;
+                    vNormal = turn(normal);
+                    vColor = color;
+                    float distance = 3.0 - p.z;
+                    gl_Position = vec4(p.x * 2.65, p.y * 2.65, ((distance - 1.0) * 0.4 - 1.0) * distance, distance);
+                }
+            `;
+            const fragmentSource = `
+                precision mediump float;
+                varying vec3 vNormal;
+                varying vec3 vColor;
+                varying vec3 vPosition;
+                void main() {
+                    vec3 n = normalize(vNormal);
+                    vec3 light = normalize(vec3(-0.45, 0.65, 1.0));
+                    float diffuse = max(dot(n, light), 0.0);
+                    float shine = pow(max(dot(n, normalize(light + vec3(0.0, 0.0, 1.0))), 0.0), 22.0);
+                    float wear = 0.95 + 0.05 * sin(vPosition.x * 60.0 + sin(vPosition.y * 83.0));
+                    vec3 metal = vColor * (0.34 + 0.70 * diffuse) * wear + vec3(1.0, 0.72, 0.42) * shine * 0.32;
+                    gl_FragColor = vec4(metal, 1.0);
+                }
+            `;
+            let available = false, visible = true, frame = 0, lastTime = 0, spin = 0;
+            let yaw = -.25, pitch = .20, targetX = 0, targetY = 0;
+            let program, uniforms;
+            function compile(type, source) {
+                const shader = gl.createShader(type);
+                if (!shader) { console.error('Cog: unable to create shader; using the illustration.'); return null; }
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                    console.error('Cog shader failed:', gl.getShaderInfoLog(shader));
+                    gl.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            }
+            function requestDraw() {
+                if (available && visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+            }
+            function initialize() {
+                const vertex = compile(gl.VERTEX_SHADER, vertexSource), fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
+                if (!vertex || !fragment) {
+                    if (vertex) gl.deleteShader(vertex);
+                    if (fragment) gl.deleteShader(fragment);
+                    return;
+                }
+                program = gl.createProgram();
+                if (!program) {
+                    console.error('Cog: unable to create program; using the illustration.');
+                    gl.deleteShader(vertex);
+                    gl.deleteShader(fragment);
+                    return;
+                }
+                gl.attachShader(program, vertex);
+                gl.attachShader(program, fragment);
+                gl.linkProgram(program);
+                gl.deleteShader(vertex);
+                gl.deleteShader(fragment);
+                if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                    console.error('Cog program failed:', gl.getProgramInfoLog(program));
+                    gl.deleteProgram(program);
+                    return;
+                }
+                const buffer = gl.createBuffer();
+                if (!buffer) {
+                    console.error('Cog: unable to create geometry buffer; using the illustration.');
+                    gl.deleteProgram(program);
+                    return;
+                }
+                gl.useProgram(program);
+                gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+                for (const [name, offset] of [['position', 0], ['normal', 12], ['color', 24]]) {
+                    const location = gl.getAttribLocation(program, name);
+                    gl.enableVertexAttribArray(location);
+                    gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 36, offset);
+                }
+                uniforms = Object.fromEntries(['spin', 'pitch', 'yaw', 'jolt'].map(name => [name, gl.getUniformLocation(program, name)]));
+                gl.enable(gl.DEPTH_TEST);
+                gl.clearColor(0, 0, 0, 0);
+                available = true;
+                place.classList.add('has-3d');
+                requestDraw();
+            }
+            function draw(time) {
+                frame = 0;
+                if (!available || !visible || document.hidden) { lastTime = 0; return; }
+                if (!reducedMotion.matches && lastTime && time - lastTime < 33) { frame = requestAnimationFrame(draw); return; }
+                const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+                const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+                const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                    gl.viewport(0, 0, width, height);
+                }
+                const delta = lastTime ? Math.min((time - lastTime) / 1000, .1) : 0;
+                lastTime = time;
+                const catching = place.dataset.act === '2' || place.dataset.act === '3';
+                if (!reducedMotion.matches) {
+                    spin += delta * .18 * (catching ? .65 + .35 * Math.cos(spin * 12) : 1);
+                    yaw += (-.25 + targetX * .24 - yaw) * .12;
+                    pitch += (.20 - targetY * .18 - pitch) * .12;
+                } else {
+                    yaw = -.25;
+                    pitch = .20;
+                }
+                const jolt = catching && !reducedMotion.matches ? Math.pow(Math.max(0, Math.sin(spin * 12)), 16) * .012 : 0;
+                gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+                gl.useProgram(program);
+                gl.uniform1f(uniforms.spin, spin);
+                gl.uniform1f(uniforms.pitch, pitch);
+                gl.uniform1f(uniforms.yaw, yaw);
+                gl.uniform1f(uniforms.jolt, jolt);
+                gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 9);
+                if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+            }
+            place.addEventListener('pointermove', event => {
+                if (event.pointerType === 'touch' || reducedMotion.matches) return;
+                const rect = place.querySelector('.object--gear').getBoundingClientRect();
+                targetX = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
+                targetY = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
+                requestDraw();
+            });
+            place.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
+            canvas.addEventListener('webglcontextlost', event => {
+                event.preventDefault();
+                available = false;
+                cancelAnimationFrame(frame);
+                frame = 0;
+                lastTime = 0;
+                place.classList.remove('has-3d');
+                console.warn('Cog: WebGL context lost; using the illustrated cog.');
+            });
+            canvas.addEventListener('webglcontextrestored', initialize);
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(entries => {
+                    visible = entries[0].isIntersecting;
+                    if (!visible) lastTime = 0;
+                    requestDraw();
+                }).observe(place);
+            }
+            reducedMotion.addEventListener('change', () => { lastTime = 0; requestDraw(); });
+            window.addEventListener('resize', requestDraw);
+            document.addEventListener('visibilitychange', () => { lastTime = 0; requestDraw(); });
+            initialize();
+        }
+        createCog();
+    </script>
+</body>
+</html>

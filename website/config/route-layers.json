@@ -70,6 +70,18 @@
   },
   "routes": [
     {
+      "route": "/Lighthouse.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "The Lighthouse That Got Tired of Being Right",
+      "node": "lighthouse",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/rain-loom.html",
       "layer": "configured",
       "status": "experimental",

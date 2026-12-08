@@ -70,10 +70,14 @@ test("published stories open from their thumbnails and unfinished cards retain t
   const architecture = cards.find(([card]) => /data-category="architecture"/.test(card));
   assert.ok(architecture);
   assert.match(architecture[0], /<a[^>]*href="\/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem\.html"[^>]*><img src="\/assets\/conversations\/architecture\.jpg"/);
+  const chickpeas = cards.filter(([card]) => /href="\/Chickpeas%20%26%20Greens%20HTML\.html"/.test(card));
+  assert.equal(chickpeas.length, 1);
+  assert.match(chickpeas[0][0], /data-category="humor"/);
+  assert.match(chickpeas[0][0], /<a[^>]*href="\/Chickpeas%20%26%20Greens%20HTML\.html"[^>]*><img src="\/assets\/conversations\/chickpeas-and-greens\.svg"/);
   assert.doesNotMatch(page, /class="cwa-story"/);
   assert.doesNotMatch(page, /class="cwa-receipts"/);
   for (const [card] of cards) {
-    if (!/href="\/naming-of-kaelen\.html"/.test(card) && !/data-category="architecture"/.test(card)) {
+    if (!/href="\/naming-of-kaelen\.html"/.test(card) && !/data-category="architecture"/.test(card) && !/href="\/Chickpeas%20%26%20Greens%20HTML\.html"/.test(card)) {
       assert.match(card, /href="\/conversations-coming-soon\.html"/);
       assert.match(card, /Story forthcoming/);
     }

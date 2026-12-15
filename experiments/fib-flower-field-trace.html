@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111614">
+  <title>Field Trace 001 — Fib Flower Experiment</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      background: #111614;
+      color: #e4e6dc;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --paper: #e4e6dc;
+      --muted: #9da69f;
+      --dim: #66716b;
+      --rule: rgba(209, 218, 209, 0.16);
+      --bond: #65756c;
+      --focus: #b6e2d0;
+      --field: #e0b778;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      background: #111614;
+    }
+
+    button,
+    input {
+      color: inherit;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .lab {
+      display: grid;
+      min-height: 100svh;
+      grid-template-rows: auto minmax(390px, 1fr) auto auto;
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 24px;
+      padding: 27px clamp(22px, 4vw, 64px) 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .overline,
+    .stamp,
+    .section-label,
+    .metric-label,
+    .note-label,
+    .tick-label,
+    .button-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    .overline {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--muted);
+    }
+
+    .overline::before {
+      width: 20px;
+      height: 1px;
+      background: var(--field);
+      content: "";
+    }
+
+    h1 {
+      max-width: 900px;
+      margin: 11px 0 8px;
+      color: var(--paper);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 3.8vw, 4rem);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.98;
+    }
+
+    .dek {
+      max-width: 760px;
+      margin: 0;
+      color: #b2b9b2;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .stamp {
+      align-self: start;
+      padding: 8px 10px;
+      border: 1px solid rgba(224, 183, 120, 0.55);
+      color: #eccb99;
+      white-space: nowrap;
+    }
+
+    .stage {
+      display: grid;
+      width: 100%;
+      max-width: 1760px;
+      min-height: 390px;
+      margin: 0 auto;
+      grid-template-columns: minmax(0, 1fr) minmax(245px, 310px);
+    }
+
+    .figure {
+      position: relative;
+      min-width: 0;
+      min-height: 390px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 390px;
+    }
+
+    .scene text {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      user-select: none;
+    }
+
+    .scene .grid-line {
+      stroke: rgba(200, 213, 203, 0.075);
+      stroke-width: 1;
+    }
+
+    .scene .edge {
+      fill: none;
+      stroke: var(--bond);
+      stroke-opacity: 0.43;
+      stroke-width: 1.5;
+    }
+
+    .scene .edge-focus {
+      stroke: #c9d8c8;
+      stroke-opacity: 0.85;
+      stroke-linecap: round;
+      transition: stroke-width 180ms ease;
+    }
+
+    .scene .edge-under {
+      fill: none;
+      stroke: #26332d;
+      stroke-width: 9;
+      stroke-linecap: round;
+    }
+
+    .scene .node-core {
+      fill: #17201c;
+      stroke: #aeb9af;
+      stroke-width: 1.4;
+    }
+
+    .scene .node-label {
+      fill: #d3d9d0;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .scene .node-sub {
+      fill: #849088;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+
+    .scene .source-node .node-core {
+      stroke: var(--field);
+    }
+
+    .scene .source-node.active .node-core {
+      fill: #4a3924;
+      stroke-width: 2;
+    }
+
+    .scene .focus-ring {
+      fill: none;
+      stroke: var(--focus);
+      stroke-opacity: 0.75;
+      stroke-width: 1;
+    }
+
+    .scene .active-node .node-core {
+      fill: #b6e2d0;
+      stroke: #eff8ef;
+      stroke-width: 2;
+    }
+
+    .scene .active-node .node-label {
+      fill: #f0fff6;
+      font-weight: 700;
+    }
+
+    .scene .sample-mark circle {
+      fill: #b6e2d0;
+      fill-opacity: 0.32;
+      stroke: #b6e2d0;
+      stroke-opacity: 0.45;
+      stroke-width: 1;
+    }
+
+    .scene .sample-mark text {
+      fill: #aebdb3;
+      font-size: 8px;
+    }
+
+    .scene .force-vector {
+      fill: none;
+      stroke: var(--focus);
+      stroke-width: 1.7;
+      stroke-linecap: round;
+    }
+
+    .scene .force-vector.foreign {
+      stroke: var(--field);
+    }
+
+    .scene .vector-label {
+      fill: #d6e5dc;
+      font-size: 9px;
+    }
+
+    .scene .vector-label.foreign {
+      fill: #f0cc98;
+    }
+
+    .scene .place-label {
+      fill: #aab4ab;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+    }
+
+    .scene .annotation {
+      fill: #7f8a82;
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+
+    .scene .field-mark {
+      fill: none;
+      stroke: var(--field);
+      stroke-dasharray: 2 5;
+      stroke-width: 1;
+      opacity: 0.75;
+    }
+
+    .readout {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 25px clamp(20px, 2.5vw, 36px);
+    }
+
+    .section-label {
+      color: var(--muted);
+    }
+
+    .current-tick {
+      margin: 10px 0 20px;
+      color: var(--paper);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 4vw, 4.5rem);
+      font-weight: 400;
+      letter-spacing: -0.06em;
+      line-height: 0.9;
+    }
+
+    .current-tick small {
+      color: #849087;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0;
+    }
+
+    .metric {
+      padding: 13px 0 12px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #8d9991;
+      font-size: 0.57rem;
+    }
+
+    .metric-value {
+      color: #e5e9e1;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contributors {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .contributors li {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      color: #c7d0c8;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.75rem;
+    }
+
+    .contributors .foreign-source {
+      color: #edc88f;
+    }
+
+    .state-note {
+      margin: auto 0 0;
+      padding-top: 15px;
+      border-top: 1px solid var(--rule);
+      color: #c3cdc4;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .state-note strong {
+      color: var(--focus);
+      font-weight: 600;
+    }
+
+    .lens-row {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 12px;
+    }
+
+    .lens {
+      width: 104px;
+      height: 74px;
+      overflow: visible;
+    }
+
+    .lens line {
+      stroke: rgba(210, 220, 211, 0.25);
+      stroke-width: 1;
+    }
+
+    .lens .lens-dot {
+      fill: #8a9b90;
+      opacity: 0.55;
+    }
+
+    .lens .lens-dot.current {
+      fill: var(--focus);
+      stroke: #eff8ef;
+      stroke-width: 1.4;
+      opacity: 1;
+    }
+
+    .lens-caption {
+      color: #aab4ab;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+
+    .truth-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .truth-note {
+      min-width: 0;
+      padding: 15px clamp(18px, 3vw, 44px) 16px;
+    }
+
+    .truth-note + .truth-note {
+      border-left: 1px solid var(--rule);
+    }
+
+    .note-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #aeb8af;
+      font-size: 0.57rem;
+    }
+
+    .truth-note p {
+      margin: 0;
+      color: #aeb6af;
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+
+    .truth-note strong {
+      color: #e1e6de;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(300px, 1.1fr);
+      align-items: center;
+      gap: 24px;
+      padding: 16px clamp(20px, 4vw, 64px) 21px;
+    }
+
+    .case-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .case-button {
+      min-height: 39px;
+      padding: 0 12px;
+      border: 1px solid rgba(205, 217, 207, 0.25);
+      background: transparent;
+      color: #b8c0b9;
+      cursor: pointer;
+      font-size: 0.72rem;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .case-button[aria-pressed="true"] {
+      border-color: #b6e2d0;
+      background: rgba(182, 226, 208, 0.09);
+      color: #ecfff5;
+    }
+
+    .case-button:hover {
+      border-color: #c7d8cc;
+      color: #f0f4ee;
+    }
+
+    .case-button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #e0b778;
+      outline-offset: 3px;
+    }
+
+    .scrubber {
+      display: grid;
+      grid-template-columns: auto minmax(100px, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tick-label {
+      color: #b9c3ba;
+      font-size: 0.58rem;
+      white-space: nowrap;
+    }
+
+    .scrubber output {
+      color: #e2c89e;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #b6e2d0;
+      cursor: ew-resize;
+    }
+
+    .source-line {
+      padding: 0 clamp(20px, 4vw, 64px) 16px;
+      color: #717d75;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.61rem;
+      line-height: 1.5;
+    }
+
+    code {
+      color: #abb9af;
+      font: inherit;
+    }
+
+    @media (max-width: 900px) {
+      .stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .figure {
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .scene {
+        max-height: 62svh;
+      }
+
+      .readout {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 22px;
+        padding: 17px 24px;
+      }
+
+      .readout > .section-label,
+      .readout > .current-tick {
+        grid-column: 1 / -1;
+      }
+
+      .current-tick {
+        margin: 6px 0 12px;
+      }
+
+      .state-note {
+        grid-column: 1 / -1;
+        margin-top: 10px;
+      }
+
+      .metric {
+        align-self: start;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .lab {
+        grid-template-rows: auto auto auto auto;
+      }
+
+      .masthead {
+        grid-template-columns: 1fr;
+        gap: 13px;
+        padding: 20px 19px 16px;
+      }
+
+      .stamp {
+        justify-self: start;
+      }
+
+      h1 {
+        max-width: 480px;
+        font-size: clamp(2.3rem, 10vw, 3.5rem);
+      }
+
+      .dek {
+        font-size: 0.82rem;
+      }
+
+      .figure {
+        min-height: 265px;
+      }
+
+      .scene {
+        min-height: 265px;
+        max-height: none;
+      }
+
+      .readout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 15px 19px 17px;
+      }
+
+      .lens-metric {
+        grid-column: 1 / -1;
+      }
+
+      .truth-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .truth-note {
+        padding: 12px 19px;
+      }
+
+      .truth-note + .truth-note {
+        border-top: 1px solid var(--rule);
+        border-left: 0;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 15px 19px 17px;
+      }
+
+      .case-button {
+        flex: 1 1 135px;
+      }
+
+      .source-line {
+        padding: 0 19px 14px;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab">
+    <header class="masthead">
+      <div>
+        <div class="overline">Fib Flower · field trace 001</div>
+        <h1>A field can pull<br>without forming a bond.</h1>
+        <p class="dek">Scrub a six-tick Engine test trace. At tick 03, a second Flower becomes a field candidate. Watch the force change without inventing a relationship or moving A6 into that Flower.</p>
+      </div>
+      <div class="stamp">Test fixture / not live state</div>
+    </header>
+
+    <main class="stage">
+      <section class="figure" aria-label="Projected Fib Flower topology and force trace">
+        <svg class="scene" viewBox="0 0 1000 560" role="img" aria-labelledby="scene-title scene-desc">
+          <title id="scene-title">A6 responds to Engine-computed field forces</title>
+          <desc id="scene-desc">The pale filament is the existing A4 to A6 relationship. Gold arrows are field-supported force contributions. B1 has no topology edge to A6. Small numbered marks are exact sampled A6 positions, not an interpolated path.</desc>
+          <defs>
+            <marker id="arrow-local" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L8 4 L0 8" fill="none" stroke="#b6e2d0" stroke-width="1.2"></path>
+            </marker>
+            <marker id="arrow-foreign" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L8 4 L0 8" fill="none" stroke="#e0b778" stroke-width="1.2"></path>
+            </marker>
+          </defs>
+          <g aria-hidden="true">
+            <path class="grid-line" d="M44 472 H956"></path>
+            <path class="grid-line" d="M44 512 H956"></path>
+            <path class="grid-line" d="M96 48 V500"></path>
+            <path class="grid-line" d="M136 48 V500"></path>
+          </g>
+          <text class="place-label" x="735" y="457">FLOWER A · TOPOLOGY INPUT</text>
+          <text class="place-label" x="157" y="116">FLOWER B</text>
+          <text class="annotation" x="157" y="132">ONE NODE · NO A6 EDGE</text>
+          <g id="edges" aria-hidden="true"></g>
+          <g id="sample-marks" aria-hidden="true"></g>
+          <g id="force-vectors" aria-hidden="true"></g>
+          <g id="fixture-nodes"></g>
+          <g id="active-a6" class="active-node" aria-label="A6 current Engine output">
+            <circle class="focus-ring" r="17"></circle>
+            <circle class="node-core" r="7"></circle>
+            <text class="node-label" x="12" y="-7">A6</text>
+            <text class="node-sub" x="12" y="8">MEASURED OUTPUT</text>
+          </g>
+          <text id="case-annotation" class="annotation" x="46" y="535">FIXTURE COORDINATES · OBLIQUE 2D PROJECTION · NO Z DATA</text>
+        </svg>
+      </section>
+
+      <aside class="readout" id="readout" aria-live="polite" aria-atomic="true">
+        <div class="section-label">Engine output · selected sample</div>
+        <div class="current-tick"><span id="tick-number">01</span><small> / 06</small></div>
+
+        <div class="metric">
+          <span class="metric-label">Pressure · normalized</span>
+          <span class="metric-value" id="pressure-value">—</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Tick displacement</span>
+          <span class="metric-value" id="tick-displacement">—</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Force contributors</span>
+          <ul class="contributors" id="force-list"></ul>
+        </div>
+        <div class="metric">
+          <span class="metric-label">A4—A6 · ordinary relationship</span>
+          <span class="metric-value" id="relationship-value">—</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Structural regime</span>
+          <span class="metric-value" id="regime-value">—</span>
+        </div>
+
+        <div class="metric lens-metric">
+          <span class="metric-label">A6 displacement lens · 600× display</span>
+          <div class="lens-row">
+            <svg id="movement-lens" class="lens" viewBox="0 0 120 84" role="img" aria-label="Magnified sampled displacement from the initial A6 position">
+              <line x1="10" y1="42" x2="110" y2="42"></line>
+              <line x1="60" y1="8" x2="60" y2="76"></line>
+              <g id="lens-marks"></g>
+            </svg>
+            <div class="lens-caption" id="lens-caption">Exact sample offsets.<br>No between-tick motion inferred.</div>
+          </div>
+        </div>
+        <p class="state-note" id="state-note"></p>
+      </aside>
+    </main>
+
+    <section class="truth-strip" aria-label="Evidence boundaries">
+      <div class="truth-note">
+        <span class="note-label">Engine-computed in this fixture</span>
+        <p><strong>Pressure, force vectors, A6 motion, structural regime, and topology result.</strong> These values come from the Python primitives used by the test scenario.</p>
+      </div>
+      <div class="truth-note">
+        <span class="note-label">Visual interpretation only</span>
+        <p>The oblique projection, force-arrow length, relationship stroke width, and 600× displacement lens are display mappings—not additional physics or depth measurements.</p>
+      </div>
+      <div class="truth-note">
+        <span class="note-label">Not supplied by this trace</span>
+        <p>No live Engine state, z-coordinate, Trunk/braid history, persistence store, or A4/B1 motion is present. None is fabricated or drawn as established state.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="controls">
+        <div class="case-switch" role="group" aria-label="Choose the test scenario input">
+          <button class="case-button" id="case-local" type="button" aria-pressed="true">A4 field only</button>
+          <button class="case-button" id="case-cross" type="button" aria-pressed="false">B1 available from tick 03</button>
+        </div>
+        <label class="scrubber" for="tick-slider">
+          <span class="tick-label">Trace tick</span>
+          <input id="tick-slider" type="range" min="1" max="6" step="1" value="1" aria-describedby="scrubber-help">
+          <output id="tick-output" for="tick-slider">01 / 06</output>
+        </label>
+      </div>
+      <div class="source-line" id="scrubber-help">
+        Source: <code>tests/fixtures/fib_flower_scenarios.py</code> + <code>tests/test_fib_flower_scenario_001.py</code> · recorded outputs from <code>run_scenario_001</code> · no network/API connection.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const INITIAL = {
+      A1: { x: 0, y: 0, flower: "A" },
+      A2: { x: -1, y: 1, flower: "A" },
+      A3: { x: 1, y: 1, flower: "A" },
+      A4: { x: -2, y: 2, flower: "A" },
+      A5: { x: 2, y: 2, flower: "A" },
+      A6: { x: -3, y: 3, flower: "A" },
+      B1: { x: -5, y: 4, flower: "B" }
+    };
+
+    const RELATIONSHIPS = [
+      ["A1", "A2"],
+      ["A1", "A3"],
+      ["A2", "A3"],
+      ["A2", "A4"],
+      ["A3", "A5"],
+      ["A4", "A6"]
+    ];
+
+    const TRACE = {
+      local: [
+        { p: 0.040624, pos: [-2.998584, 2.998584], step: 0.002002, regime: "stable", relationDistance: 1.412212, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.020020, vector: [0.014156, -0.014156] }] },
+        { p: 0.134104, pos: [-2.993769, 2.993769], step: 0.006810, regime: "stable", relationDistance: 1.405401, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.066099, vector: [0.046739, -0.046739] }] },
+        { p: 0.245140, pos: [-2.984738, 2.984738], step: 0.012771, regime: "drifting", relationDistance: 1.392630, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.120900, vector: [0.085489, -0.085489] }] },
+        { p: 0.345416, pos: [-2.971776, 2.971776], step: 0.018332, regime: "drifting", relationDistance: 1.374299, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.170546, vector: [0.120594, -0.120594] }] },
+        { p: 0.432384, pos: [-2.955360, 2.955360], step: 0.023216, regime: "drifting", relationDistance: 1.351083, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.213830, vector: [0.151200, -0.151200] }] },
+        { p: 0.507800, pos: [-2.935925, 2.935925], step: 0.027486, regime: "drifting", relationDistance: 1.323597, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.251639, vector: [0.177936, -0.177936] }] }
+      ],
+      cross: [
+        { p: 0.040624, pos: [-2.998584, 2.998584], step: 0.002002, regime: "stable", relationDistance: 1.412212, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.020020, vector: [0.014156, -0.014156] }] },
+        { p: 0.134104, pos: [-2.993769, 2.993769], step: 0.006810, regime: "stable", relationDistance: 1.405401, strain: 0.900000, forces: [{ target: "A4", magnitude: 0.066099, vector: [0.046739, -0.046739] }] },
+        { p: 0.245140, pos: [-3.001739, 2.993265], step: 0.007986, regime: "stable", relationDistance: 1.410694, strain: 0.905510, forces: [{ target: "A4", magnitude: 0.120900, vector: [0.085489, -0.085489] }, { target: "B1", magnitude: 0.190195, vector: [-0.170010, 0.085269] }] },
+        { p: 0.345416, pos: [-3.014392, 2.993291], step: 0.012653, regime: "drifting", relationDistance: 1.419725, strain: 0.905510, forces: [{ target: "A4", magnitude: 0.170276, vector: [0.120913, -0.119890] }, { target: "B1", magnitude: 0.268146, vector: [-0.239472, 0.120647] }] },
+        { p: 0.432384, pos: [-3.030406, 2.993585], step: 0.016016, regime: "drifting", relationDistance: 1.431415, strain: 0.905510, forces: [{ target: "A4", magnitude: 0.212979, vector: [0.152173, -0.149008] }, { target: "B1", magnitude: 0.335970, vector: [-0.299657, 0.151927] }] },
+        { p: 0.507800, pos: [-3.049198, 2.994245], step: 0.018803, regime: "drifting", relationDistance: 1.445455, strain: 0.905510, forces: [{ target: "A4", magnitude: 0.249871, vector: [0.179870, -0.173442] }, { target: "B1", magnitude: 0.395035, vector: [-0.351772, 0.179747] }] }
+      ]
+    };
+
+    const svg = document.querySelector(".scene");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const start = { ...INITIAL.A6 };
+    let activeCase = "local";
+    let activeTick = 0;
+
+    function project(point) {
+      return {
+        x: 560 + point.x * 72 + point.y * 42,
+        y: 430 - point.y * 54 + point.x * 12
+      };
+    }
+
+    function element(name, attributes = {}) {
+      const node = document.createElementNS(svgNS, name);
+      for (const [key, value] of Object.entries(attributes)) {
+        node.setAttribute(key, value);
+      }
+      return node;
+    }
+
+    function renderFixture() {
+      const edges = document.getElementById("edges");
+      for (const [a, b] of RELATIONSHIPS) {
+        const group = element("g", { "data-relationship": `${a}-${b}` });
+        if (a === "A4" && b === "A6") {
+          group.append(element("path", { class: "edge-under", id: "relationship-under" }));
+          group.append(element("path", { class: "edge edge-focus", id: "relationship-edge" }));
+        } else {
+          const first = project(INITIAL[a]);
+          const second = project(INITIAL[b]);
+          group.append(element("path", {
+            class: "edge",
+            d: `M ${first.x} ${first.y} L ${second.x} ${second.y}`
+          }));
+        }
+        edges.append(group);
+      }
+
+      const nodes = document.getElementById("fixture-nodes");
+      for (const [id, point] of Object.entries(INITIAL)) {
+        if (id === "A6") continue;
+        const position = project(point);
+        const group = element("g", {
+          class: id === "B1" ? "source-node" : "fixture-node",
+          "data-node": id,
+          transform: `translate(${position.x} ${position.y})`,
+          role: "img",
+          "aria-label": id === "B1"
+            ? "B1, in Flower B; no topology relationship to A6"
+            : `${id}, fixed initial-position input from the test fixture`
+        });
+        const title = element("title");
+        title.textContent = id === "B1"
+          ? "B1 · Flower B · field candidate only from tick 03 in the second test case"
+          : `${id} · initial test-fixture position`;
+        group.append(title);
+        group.append(element("circle", { class: "node-core", r: id === "B1" ? 6 : 4.5 }));
+        const label = element("text", { class: "node-label", x: 9, y: -7 });
+        label.textContent = id;
+        group.append(label);
+        nodes.append(group);
+      }
+    }
+
+    function renderSamples(frames, selectedIndex) {
+      const layer = document.getElementById("sample-marks");
+      layer.replaceChildren();
+      frames.forEach((frame, index) => {
+        if (index === selectedIndex) return;
+        const position = project({ x: frame.pos[0], y: frame.pos[1] });
+        const mark = element("g", {
+          class: "sample-mark",
+          transform: `translate(${position.x} ${position.y})`
+        });
+        const title = element("title");
+        title.textContent = `Recorded A6 position at test tick ${index + 1}; not an interpolated path`;
+        mark.append(title, element("circle", { r: 3 }));
+        const label = element("text", { x: 5, y: -5 });
+        label.textContent = String(index + 1).padStart(2, "0");
+        mark.append(label);
+        layer.append(mark);
+      });
+    }
+
+    function renderVectors(frame, position) {
+      const layer = document.getElementById("force-vectors");
+      layer.replaceChildren();
+      const origin = project(position);
+      for (const force of frame.forces) {
+        const vector = project({ x: force.vector[0], y: force.vector[1] });
+        const projectedX = vector.x - project({ x: 0, y: 0 }).x;
+        const projectedY = vector.y - project({ x: 0, y: 0 }).y;
+        const length = Math.hypot(projectedX, projectedY) || 1;
+        const displayLength = Math.max(17, force.magnitude * 280);
+        const endX = origin.x + projectedX / length * displayLength;
+        const endY = origin.y + projectedY / length * displayLength;
+        const foreign = force.target === "B1";
+        const line = element("line", {
+          class: foreign ? "force-vector foreign" : "force-vector",
+          x1: origin.x,
+          y1: origin.y,
+          x2: endX,
+          y2: endY,
+          "marker-end": foreign ? "url(#arrow-foreign)" : "url(#arrow-local)"
+        });
+        const title = element("title");
+        title.textContent = `${force.target} field-supported force contribution: ${force.magnitude.toFixed(6)}; arrow length is a display scale`;
+        line.append(title);
+        layer.append(line);
+        const label = element("text", {
+          class: foreign ? "vector-label foreign" : "vector-label",
+          x: endX + 5,
+          y: endY - 5
+        });
+        label.textContent = `F ${force.target} · ${force.magnitude.toFixed(3)}`;
+        layer.append(label);
+      }
+    }
+
+    function renderLens(frames, selectedIndex) {
+      const layer = document.getElementById("lens-marks");
+      layer.replaceChildren();
+      frames.forEach((frame, index) => {
+        const x = 60 + (frame.pos[0] - start.x) * 600;
+        const y = 42 - (frame.pos[1] - start.y) * 600;
+        const dot = element("circle", {
+          class: index === selectedIndex ? "lens-dot current" : "lens-dot",
+          cx: x,
+          cy: y,
+          r: index === selectedIndex ? 4 : 2.4
+        });
+        const title = element("title");
+        title.textContent = `Tick ${index + 1}: displacement from initial A6 position`;
+        dot.append(title);
+        layer.append(dot);
+      });
+    }
+
+    function render() {
+      const frames = TRACE[activeCase];
+      const frame = frames[activeTick];
+      const position = { x: frame.pos[0], y: frame.pos[1] };
+      const projected = project(position);
+      const activeNode = document.getElementById("active-a6");
+      activeNode.setAttribute("transform", `translate(${projected.x} ${projected.y})`);
+      activeNode.setAttribute(
+        "aria-label",
+        `A6 at recorded test tick ${activeTick + 1}; position ${position.x.toFixed(6)}, ${position.y.toFixed(6)}`
+      );
+
+      const relationStart = project(INITIAL.A4);
+      const curve = `M ${relationStart.x} ${relationStart.y} Q ${(relationStart.x + projected.x) / 2 - 13} ${(relationStart.y + projected.y) / 2 - 5} ${projected.x} ${projected.y}`;
+      document.getElementById("relationship-edge").setAttribute("d", curve);
+      document.getElementById("relationship-under").setAttribute("d", curve);
+      document.getElementById("relationship-edge").setAttribute(
+        "stroke-width",
+        String(1.7 + frame.strain * 2.7)
+      );
+
+      renderSamples(frames, activeTick);
+      renderVectors(frame, position);
+      renderLens(frames, activeTick);
+
+      document.getElementById("tick-number").textContent = String(activeTick + 1).padStart(2, "0");
+      document.getElementById("tick-output").textContent = `${String(activeTick + 1).padStart(2, "0")} / 06`;
+      document.getElementById("pressure-value").textContent = frame.p.toFixed(6);
+      document.getElementById("tick-displacement").textContent = `${frame.step.toFixed(6)} units`;
+      document.getElementById("relationship-value").textContent =
+        `${frame.relationDistance.toFixed(4)} u · strain ${frame.strain.toFixed(3)}`;
+      document.getElementById("regime-value").textContent = frame.regime;
+      document.getElementById("force-list").replaceChildren();
+      for (const force of frame.forces) {
+        const item = document.createElement("li");
+        if (force.target === "B1") item.className = "foreign-source";
+        const target = document.createElement("span");
+        target.textContent = `${force.target}${force.target === "B1" ? " · field only" : ""}`;
+        const value = document.createElement("span");
+        value.textContent = force.magnitude.toFixed(4);
+        item.append(target, value);
+        document.getElementById("force-list").append(item);
+      }
+
+      const isForeign = activeCase === "cross" && activeTick >= 2;
+      document.querySelector('[data-node="B1"]').classList.toggle("active", isForeign);
+      document.getElementById("state-note").innerHTML =
+        `<strong>No topology event committed.</strong> A6 remains active in Flower A, orbit 0. ${isForeign ? "B1 adds a field-supported force; it does not become an A6 relationship." : "Only the existing A4 field contribution acts in this case."}`;
+      document.getElementById("lens-caption").textContent =
+        `Selected offset: Δx ${(position.x - start.x).toFixed(4)}, Δy ${(position.y - start.y).toFixed(4)}.`;
+      document.getElementById("tick-slider").value = String(activeTick + 1);
+      document.getElementById("case-local").setAttribute("aria-pressed", String(activeCase === "local"));
+      document.getElementById("case-cross").setAttribute("aria-pressed", String(activeCase === "cross"));
+      document.getElementById("case-annotation").textContent = activeCase === "cross" && activeTick >= 2
+        ? "TICK 03+ · B1 CONTRIBUTES FORCE · NO A6—B1 TOPOLOGY EDGE"
+        : "FIXTURE COORDINATES · OBLIQUE 2D PROJECTION · NO Z DATA";
+    }
+
+    document.getElementById("case-local").addEventListener("click", () => {
+      activeCase = "local";
+      render();
+    });
+    document.getElementById("case-cross").addEventListener("click", () => {
+      activeCase = "cross";
+      render();
+    });
+    document.getElementById("tick-slider").addEventListener("input", (event) => {
+      activeTick = Number(event.currentTarget.value) - 1;
+      render();
+    });
+
+    renderFixture();
+    render();
+  </script>
+</body>
+</html>

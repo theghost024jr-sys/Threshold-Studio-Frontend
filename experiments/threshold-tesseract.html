@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <title>Fourth Axis — Threshold Experiment</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      background: #101211;
+      color: #e7e5dc;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 53% 53%, rgba(52, 69, 64, 0.34), transparent 49%),
+        #101211;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    .room {
+      position: relative;
+      min-height: 100svh;
+      isolation: isolate;
+    }
+
+    .room::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(16, 18, 17, 0.94), transparent 42%),
+        linear-gradient(0deg, rgba(16, 18, 17, 0.9), transparent 30%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .projection {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+      outline: none;
+    }
+
+    .projection:active {
+      cursor: grabbing;
+    }
+
+    .projection:focus-visible {
+      outline: 1px solid rgba(218, 188, 128, 0.85);
+      outline-offset: -8px;
+    }
+
+    .heading {
+      position: absolute;
+      z-index: 1;
+      top: clamp(26px, 5.4vw, 72px);
+      left: clamp(24px, 6vw, 88px);
+      width: min(390px, calc(100vw - 48px));
+      pointer-events: none;
+    }
+
+    .eyebrow,
+    .readout-label,
+    .instruction {
+      color: #a7aaa0;
+      font-size: 0.67rem;
+      font-weight: 500;
+      letter-spacing: 0.17em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow::before {
+      width: 23px;
+      height: 1px;
+      background: #c9a76c;
+      content: "";
+    }
+
+    h1 {
+      max-width: 370px;
+      margin: 23px 0 15px;
+      color: #ece9df;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 5.3vw, 4.8rem);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.98;
+    }
+
+    .intro {
+      max-width: 310px;
+      margin: 0;
+      color: #aeb1a8;
+      font-size: 0.91rem;
+      line-height: 1.65;
+    }
+
+    .instrument {
+      position: absolute;
+      z-index: 1;
+      right: clamp(24px, 6vw, 88px);
+      bottom: clamp(24px, 5vw, 62px);
+      display: flex;
+      align-items: end;
+      gap: 28px;
+    }
+
+    .readout {
+      min-width: 145px;
+    }
+
+    .readout-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.6rem;
+    }
+
+    .readout-value {
+      display: block;
+      color: #e0c58f;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .control {
+      min-height: 40px;
+      padding: 0 13px;
+      border: 1px solid rgba(213, 214, 203, 0.27);
+      border-radius: 2px;
+      background: rgba(16, 18, 17, 0.58);
+      color: #d3d4ca;
+      cursor: pointer;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+
+    .control:hover {
+      border-color: rgba(224, 197, 143, 0.8);
+      color: #f0dfba;
+    }
+
+    .control:focus-visible {
+      outline: 2px solid #e0c58f;
+      outline-offset: 3px;
+    }
+
+    .instruction {
+      position: absolute;
+      z-index: 1;
+      bottom: clamp(32px, 5.6vw, 68px);
+      left: clamp(24px, 6vw, 88px);
+      max-width: 310px;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      pointer-events: none;
+    }
+
+    .fallback {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(300px, calc(100vw - 48px));
+      color: #d3d4ca;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      text-align: center;
+      transform: translate(-50%, -50%);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @media (max-width: 820px) {
+      .heading {
+        padding: 0 12px 12px 0;
+        background: linear-gradient(90deg, rgba(16, 18, 17, 0.94), rgba(16, 18, 17, 0.78) 82%, transparent);
+      }
+
+      .instruction {
+        bottom: 148px;
+      }
+
+      .instrument {
+        right: 24px;
+        bottom: 25px;
+        left: 24px;
+        display: grid;
+        grid-template-columns: 1fr;
+        justify-items: start;
+        gap: 9px;
+      }
+
+      .readout {
+        min-width: 0;
+      }
+
+      .controls {
+        justify-content: end;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .room::before {
+        background:
+          linear-gradient(180deg, rgba(16, 18, 17, 0.9), transparent 42%),
+          linear-gradient(0deg, rgba(16, 18, 17, 0.92), transparent 48%);
+      }
+
+      .heading {
+        top: 28px;
+        padding: 0 12px 12px 0;
+        background: linear-gradient(90deg, rgba(16, 18, 17, 0.97), rgba(16, 18, 17, 0.86) 82%, transparent);
+      }
+
+      h1 {
+        max-width: 290px;
+        margin-top: 17px;
+        font-size: clamp(2.3rem, 11vw, 3.5rem);
+      }
+
+      .intro {
+        max-width: 255px;
+        font-size: 0.82rem;
+      }
+
+      .instruction {
+        max-width: 220px;
+        padding: 5px 8px 5px 0;
+        font-size: 0.54rem;
+      }
+
+      .control {
+        min-height: 38px;
+        padding: 0 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="room">
+    <canvas
+      class="projection"
+      id="projection"
+      aria-label="Interactive wireframe projection of a four-dimensional hypercube. Drag to rotate it; use the arrow keys to change its two rotation planes."
+      role="img"
+      tabindex="0"
+    >
+      <p class="fallback">This experiment needs a browser with Canvas 2D support.</p>
+    </canvas>
+
+    <header class="heading">
+      <div class="eyebrow">Threshold / visual laboratory</div>
+      <h1>A cube taking the long way around.</h1>
+      <p class="intro">A four-dimensional object, projected into a room with only three directions.</p>
+    </header>
+
+    <p class="instruction">Drag to turn through the fourth axis · Arrow keys also rotate · R resets</p>
+
+    <div class="instrument">
+      <div class="readout" aria-hidden="true">
+        <span class="readout-label">Projection / rotation planes</span>
+        <output class="readout-value" id="readout">XW 00° &nbsp; YZ 00°</output>
+      </div>
+      <div class="controls">
+        <button class="control" id="motion" type="button" aria-pressed="true">Auto-rotate</button>
+        <button class="control" id="reset" type="button">Reset</button>
+      </div>
+    </div>
+
+    <p class="visually-hidden" id="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("projection");
+      const context = canvas.getContext("2d");
+      const readout = document.getElementById("readout");
+      const status = document.getElementById("status");
+      const motionButton = document.getElementById("motion");
+      const resetButton = document.getElementById("reset");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      if (!context) {
+        canvas.setAttribute("aria-label", "Canvas 2D is not available in this browser.");
+        motionButton.disabled = true;
+        resetButton.disabled = true;
+        return;
+      }
+
+      const vertices = Array.from({ length: 16 }, (_, index) => [
+        index & 1 ? 1 : -1,
+        index & 2 ? 1 : -1,
+        index & 4 ? 1 : -1,
+        index & 8 ? 1 : -1
+      ]);
+      const edges = [];
+
+      for (let index = 0; index < vertices.length; index += 1) {
+        for (let bit = 0; bit < 4; bit += 1) {
+          if ((index & (1 << bit)) === 0) {
+            edges.push([index, index | (1 << bit)]);
+          }
+        }
+      }
+
+      let width = 0;
+      let height = 0;
+      let angleXW = -0.5;
+      let angleYZ = 0.35;
+      let autoRotate = !reducedMotion.matches;
+      let pointer = null;
+      let frameId = 0;
+      let lastTime = 0;
+      let lastAnnouncement = 0;
+
+      const rotate4D = (point) => {
+        const [x, y, z, w] = point;
+        const xwCos = Math.cos(angleXW);
+        const xwSin = Math.sin(angleXW);
+        const yzCos = Math.cos(angleYZ);
+        const yzSin = Math.sin(angleYZ);
+        return [
+          x * xwCos - w * xwSin,
+          y * yzCos - z * yzSin,
+          y * yzSin + z * yzCos,
+          x * xwSin + w * xwCos
+        ];
+      };
+
+      const project = (point) => {
+        const [x, y, z, w] = rotate4D(point);
+        const perspective4D = 4.5 / (4.5 - w);
+        let px = x * perspective4D;
+        let py = y * perspective4D;
+        let pz = z * perspective4D;
+
+        const viewY = -0.48;
+        const viewX = 0.24;
+        const rotatedX = px * Math.cos(viewY) - pz * Math.sin(viewY);
+        pz = px * Math.sin(viewY) + pz * Math.cos(viewY);
+        px = rotatedX;
+        const rotatedY = py * Math.cos(viewX) - pz * Math.sin(viewX);
+        pz = py * Math.sin(viewX) + pz * Math.cos(viewX);
+        py = rotatedY;
+
+        const perspective3D = 5.2 / (5.2 - pz);
+        const narrow = width <= 680;
+        const scale = Math.min(width, height) * (narrow ? 0.15 : 0.265);
+        return {
+          x: width * (narrow ? 0.52 : 0.53) + px * perspective3D * scale,
+          y: height * (narrow ? 0.58 : 0.53) - py * perspective3D * scale,
+          depth: pz + w * 0.28,
+          w
+        };
+      };
+
+      const formatDegrees = (angle) => {
+        const degrees = Math.round(((angle * 180 / Math.PI) % 360 + 360) % 360);
+        return `${String(degrees).padStart(2, "0")}°`;
+      };
+
+      const draw = () => {
+        context.clearRect(0, 0, width, height);
+
+        const narrow = width <= 680;
+        const centerX = width * (narrow ? 0.52 : 0.53);
+        const centerY = height * (narrow ? 0.58 : 0.53);
+        const glow = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, Math.min(width, height) * 0.48);
+        glow.addColorStop(0, "rgba(162, 151, 117, 0.11)");
+        glow.addColorStop(0.52, "rgba(73, 99, 90, 0.035)");
+        glow.addColorStop(1, "rgba(16, 18, 17, 0)");
+        context.fillStyle = glow;
+        context.fillRect(0, 0, width, height);
+
+        const projected = vertices.map(project);
+        const orderedEdges = edges
+          .map(([from, to]) => ({
+            from: projected[from],
+            to: projected[to],
+            depth: (projected[from].depth + projected[to].depth) / 2,
+            w: (projected[from].w + projected[to].w) / 2
+          }))
+          .sort((a, b) => a.depth - b.depth);
+
+        for (const edge of orderedEdges) {
+          const closeness = Math.max(0, Math.min(1, (edge.depth + 1.5) / 3.5));
+          const alpha = 0.27 + closeness * 0.67;
+          const hue = edge.w > 0 ? [224, 194, 139] : [124, 193, 177];
+          context.beginPath();
+          context.moveTo(edge.from.x, edge.from.y);
+          context.lineTo(edge.to.x, edge.to.y);
+          context.lineWidth = 0.55 + closeness * 1.25;
+          context.strokeStyle = `rgba(${hue[0]}, ${hue[1]}, ${hue[2]}, ${alpha})`;
+          context.shadowColor = `rgba(${hue[0]}, ${hue[1]}, ${hue[2]}, ${alpha * 0.35})`;
+          context.shadowBlur = closeness > 0.48 ? 7 : 2;
+          context.stroke();
+        }
+        context.shadowBlur = 0;
+
+        const orderedVertices = projected
+          .map((vertex) => ({ ...vertex }))
+          .sort((a, b) => a.depth - b.depth);
+        for (const vertex of orderedVertices) {
+          const closeness = Math.max(0, Math.min(1, (vertex.depth + 1.5) / 3.5));
+          const radius = 1.1 + closeness * 1.7;
+          const color = vertex.w > 0 ? "226, 205, 164" : "151, 214, 196";
+          context.beginPath();
+          context.arc(vertex.x, vertex.y, radius, 0, Math.PI * 2);
+          context.fillStyle = `rgba(${color}, ${0.48 + closeness * 0.5})`;
+          context.fill();
+        }
+
+        readout.innerHTML = `XW ${formatDegrees(angleXW)} &nbsp; YZ ${formatDegrees(angleYZ)}`;
+      };
+
+      const scheduleDraw = () => {
+        if (!frameId) {
+          frameId = window.requestAnimationFrame(render);
+        }
+      };
+
+      const render = (time) => {
+        frameId = 0;
+        if (autoRotate && !document.hidden) {
+          const elapsed = lastTime ? Math.min(time - lastTime, 40) : 0;
+          angleXW += elapsed * 0.00012;
+          angleYZ += elapsed * 0.00007;
+          lastTime = time;
+        } else {
+          lastTime = 0;
+        }
+
+        draw();
+        if (autoRotate && !document.hidden) {
+          frameId = window.requestAnimationFrame(render);
+        }
+
+        if (time - lastAnnouncement > 1200) {
+          status.textContent = `Rotation XW ${formatDegrees(angleXW)}, YZ ${formatDegrees(angleYZ)}.`;
+          lastAnnouncement = time;
+        }
+      };
+
+      const resize = () => {
+        const bounds = canvas.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = bounds.width;
+        height = bounds.height;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        scheduleDraw();
+      };
+
+      const setAutoRotate = (enabled) => {
+        autoRotate = enabled;
+        motionButton.setAttribute("aria-pressed", String(enabled));
+        lastTime = 0;
+        scheduleDraw();
+      };
+
+      canvas.addEventListener("pointerdown", (event) => {
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+        canvas.focus({ preventScroll: true });
+      });
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (!pointer || pointer.id !== event.pointerId) {
+          return;
+        }
+        angleXW += (event.clientX - pointer.x) * 0.008;
+        angleYZ += (event.clientY - pointer.y) * 0.008;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        scheduleDraw();
+      });
+
+      const releasePointer = (event) => {
+        if (pointer && pointer.id === event.pointerId) {
+          pointer = null;
+        }
+      };
+      canvas.addEventListener("pointerup", releasePointer);
+      canvas.addEventListener("pointercancel", releasePointer);
+      canvas.addEventListener("lostpointercapture", releasePointer);
+
+      canvas.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 0.18 : 0.07;
+        if (event.key === "ArrowLeft") {
+          angleXW -= step;
+        } else if (event.key === "ArrowRight") {
+          angleXW += step;
+        } else if (event.key === "ArrowUp") {
+          angleYZ -= step;
+        } else if (event.key === "ArrowDown") {
+          angleYZ += step;
+        } else if (event.key.toLowerCase() === "r") {
+          angleXW = -0.5;
+          angleYZ = 0.35;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        scheduleDraw();
+      });
+
+      motionButton.addEventListener("click", () => setAutoRotate(!autoRotate));
+      resetButton.addEventListener("click", () => {
+        angleXW = -0.5;
+        angleYZ = 0.35;
+        scheduleDraw();
+      });
+
+      const handleMotionPreference = (event) => {
+        if (event.matches) {
+          setAutoRotate(false);
+        }
+      };
+      if (typeof reducedMotion.addEventListener === "function") {
+        reducedMotion.addEventListener("change", handleMotionPreference);
+      } else {
+        reducedMotion.addListener(handleMotionPreference);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && frameId) {
+          window.cancelAnimationFrame(frameId);
+          frameId = 0;
+          lastTime = 0;
+        } else if (!document.hidden && autoRotate) {
+          scheduleDraw();
+        }
+      });
+
+      if (typeof ResizeObserver === "undefined") {
+        window.addEventListener("resize", resize);
+      } else {
+        new ResizeObserver(resize).observe(canvas);
+      }
+      resize();
+      setAutoRotate(autoRotate);
+    })();
+  </script>
+</body>
+</html>

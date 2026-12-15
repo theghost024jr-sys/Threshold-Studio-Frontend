@@ -7,18 +7,28 @@
     <style>
         @property --storm-strength { syntax: "<number>"; inherits: true; initial-value: 1; }
         @property --movement { syntax: "<number>"; inherits: true; initial-value: 0; }
+        @property --sea-phase { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
         :root { color-scheme: dark; --paper: #f3ead6; --gold: #f6d994; }
         * { box-sizing: border-box; }
-        html { background: #070e13; }
+        html { background: #070e13; scroll-snap-type: y mandatory; }
         body { margin: 0; color: var(--paper); font-family: Georgia, serif; }
         button { font: inherit; }
         .invitation {
-            position: relative; z-index: 4; margin: 0; padding: 1rem; color: #e8dfc7c7;
+            position: fixed; z-index: 4; inset: 0 0 auto; margin: 0; padding: 1rem; color: #e8dfc7c7;
             font: 10px/1.5 system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase;
-            text-align: center; pointer-events: none; text-shadow: 0 2px 8px #000; background: #091117;
+            text-align: center; pointer-events: none; text-shadow: 0 2px 8px #000;
+            background: linear-gradient(#091117e8, #09111799 65%, transparent);
         }
-        .world { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 100vh; overflow: hidden; background: #0b1417; }
-        .place { --movement: 0; --attention: 0; position: relative; min-height: max(410px, 50vh); overflow: hidden; isolation: isolate; background: #0b1417; transition: --movement 1.2s ease-out; }
+        .world {
+            position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+            overflow-x: clip; background: #0b1417;
+        }
+        .place {
+            --movement: 0; --attention: 0; position: relative; height: 100vh; height: 100svh;
+            min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate;
+            background: #0b1417; scroll-snap-align: start;
+            transition: --movement 1.2s ease-out;
+        }
         .place::after {
             content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
             background: linear-gradient(180deg, #0b1417, transparent 10%, transparent 90%, #0b1417), radial-gradient(ellipse at center, transparent 38%, #03090e9c 100%), linear-gradient(90deg, #040b10ae, transparent 54%);
@@ -103,10 +113,16 @@
         .place--cog[data-step="5"] .cog-worn-tooth, .place--cog[data-step="6"] .cog-worn-tooth { display: inline; }
         .place--cog[data-step="5"] .cog-whole-tooth, .place--cog[data-step="6"] .cog-whole-tooth { display: none; }
         .place--sailor {
-            --storm-strength: calc(.75 + .25 * var(--movement)); --depth-x: 0px; --depth-y: 0px; --water-tilt: 0deg;
+            --storm-base: .12; --storm-strength: calc(var(--storm-base) + .1 * var(--movement));
+            --sea-phase: 0deg; --depth-x: 0px; --depth-y: 0px; --water-tilt: 0deg;
+            animation: sea-cycle 8s linear infinite;
             transition: --storm-strength 1s ease-in-out;
         }
-        .place--sailor.is-settling { --storm-strength: .1; }
+        .place--sailor[data-step="3"] { --storm-base: .45; }
+        .place--sailor[data-step="4"], .place--sailor[data-step="5"],
+        .place--sailor[data-step="6"] { --storm-base: 1; }
+        .place--sailor[data-step="7"] { --storm-base: .65; }
+        .place--sailor[data-step="8"] { --storm-base: .3; }
         .depth-layer { transition: transform .3s ease-out; }
         .depth-sky { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .08), calc(var(--depth-y) * var(--storm-strength) * .08)); }
         .depth-horizon { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .15), calc(var(--depth-y) * var(--storm-strength) * .15)); }
@@ -114,9 +130,9 @@
         .depth-boat { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .55), calc(var(--depth-y) * var(--storm-strength) * .55)); }
         .depth-foreground { transform: translate(calc(var(--depth-x) * var(--storm-strength) * .75), calc(var(--depth-y) * var(--storm-strength) * .75)); }
         .depth-rain { transform: translate(calc(var(--depth-x) * var(--storm-strength)), calc(var(--depth-y) * var(--storm-strength))); }
-        .swell-horizon { animation: swell-horizon 9s ease-in-out infinite alternate; }
-        .swell-middle { animation: swell-middle 6s ease-in-out infinite alternate; }
-        .swell-foreground { animation: swell-foreground 4s ease-in-out infinite alternate; }
+        .swell-horizon { transform: translateY(calc(sin(var(--sea-phase)) * 1.5px * var(--storm-strength))); }
+        .swell-middle { transform: translateY(calc(sin(calc(var(--sea-phase) + 32deg)) * 4px * var(--storm-strength))); }
+        .swell-foreground { transform: translateY(calc(sin(calc(var(--sea-phase) + 68deg)) * 6px * var(--storm-strength))); }
         .rain { animation: rain calc(1.6s - var(--movement) * .8s) linear infinite; }
         .storm-rain { opacity: 0; transition: opacity 2s ease; }
         .place--sailor[data-step="3"] .storm-rain { opacity: .3; }
@@ -126,8 +142,16 @@
         .storm-flash { opacity: 0; }
         .place--sailor[data-step="4"] .storm-flash, .place--sailor[data-step="5"] .storm-flash,
         .place--sailor[data-step="6"] .storm-flash { animation: distant-lightning 13s linear infinite; }
-        .boat { animation: rock 5s ease-in-out infinite alternate; transform-origin: 500px 285px; }
-        .wake { transform-origin: 500px 310px; animation: wake 5s ease-in-out infinite alternate; }
+        .boat {
+            transform-origin: 500px 285px;
+            transform: translateY(calc(sin(calc(var(--sea-phase) + 32deg)) * 5px * var(--storm-strength)))
+                rotate(calc(cos(calc(var(--sea-phase) + 32deg)) * 3deg * var(--storm-strength)));
+        }
+        .wake {
+            transform-origin: 500px 310px;
+            opacity: calc(.3 + .2 * sin(calc(var(--sea-phase) + 32deg)));
+            transform: scale(calc(1 + .08 * sin(calc(var(--sea-phase) + 32deg)) * var(--storm-strength)));
+        }
         .sailor-water {
             position: absolute; inset: 0; overflow: hidden; pointer-events: none;
             mask-image: linear-gradient(transparent 46%, #000 68%, #000 100%);
@@ -137,12 +161,42 @@
         .place--sailor[data-step="2"] .sailor-water { visibility: hidden; }
         .sailor-water.has-field canvas { display: block; }
         .sailor-water.has-field .sailor-water-plane { display: none; }
+        .sea-tesseract {
+            position: absolute; z-index: 2; inset: 42% 0 0; width: 100%; height: 58%;
+            opacity: 0; pointer-events: none; mix-blend-mode: screen;
+            mask-image: linear-gradient(transparent, #000 20%, #000);
+            transition: opacity 1.4s ease;
+        }
+        /* Uses only the lower wave band from theghost's Fractal Sea asset. */
+        .fractal-sea {
+            position: absolute; z-index: 3; inset: 72% -4% -4%;
+            background-image: url("assets/images/lighthouse-fractal-sea.png");
+            background-repeat: no-repeat; background-size: auto 360%;
+            background-position: calc(50% + sin(var(--sea-phase)) * 12px) 100%;
+            filter: grayscale(1) invert(1) contrast(1.35);
+            mix-blend-mode: screen; opacity: 0; pointer-events: none;
+            mask-image: linear-gradient(transparent, #000 18%, #000 88%, transparent);
+            transition: opacity 1.4s ease;
+        }
+        .place--sailor[data-step="3"] .sea-tesseract,
+        .place--sailor[data-step="8"] .sea-tesseract,
+        .place--sailor[data-step="3"] .fractal-sea,
+        .place--sailor[data-step="8"] .fractal-sea { opacity: .2; }
+        .place--sailor[data-step="4"] .sea-tesseract,
+        .place--sailor[data-step="5"] .sea-tesseract,
+        .place--sailor[data-step="6"] .sea-tesseract,
+        .place--sailor[data-step="4"] .fractal-sea,
+        .place--sailor[data-step="5"] .fractal-sea,
+        .place--sailor[data-step="6"] .fractal-sea { opacity: .42; }
+        .place--sailor[data-step="7"] .sea-tesseract,
+        .place--sailor[data-step="7"] .fractal-sea { opacity: .32; }
         .sailor-water-plane {
             position: absolute; left: -55%; top: 52%; width: 210%; height: 105%;
             transform-origin: 50% 0;
             transform: perspective(380px) rotateX(62deg) rotateZ(calc(var(--water-tilt) * var(--storm-strength))) translate3d(calc(var(--depth-x) * var(--storm-strength)), calc(var(--depth-y) * var(--storm-strength)), 0);
             background: repeating-linear-gradient(177deg, transparent 0 25px, #b4e1d11c 26px, transparent 29px 57px);
-            animation: water-current 7s ease-in-out infinite alternate;
+            background-position: calc(sin(var(--sea-phase)) * 12px * var(--storm-strength))
+                calc(cos(var(--sea-phase)) * 14px * var(--storm-strength));
         }
         .sailor-water-plane i {
             position: absolute; display: block; width: 24%; height: 12%;
@@ -168,6 +222,12 @@
         .place--cog:has(.object:hover) .gear-turn, .place--cog:has(.object:focus-visible) .gear-turn { animation-duration: 12s; }
         .place--cog[data-step="5"] .gear-turn, .place--cog[data-step="6"] .gear-turn { animation-duration: 55s; }
         .place--sailor[data-step="6"] .sea-glint { opacity: .75; }
+        .place:not(.is-visible),
+        .place:not(.is-visible) *,
+        .place:not(.is-visible)::before,
+        .place:not(.is-visible)::after,
+        .place:not(.is-visible) *::before,
+        .place:not(.is-visible) *::after { animation-play-state: paused !important; }
         @keyframes sweep {
             0%, 100% { transform: rotate(var(--light-start)); opacity: .55; }
             25%, 29% { transform: rotate(var(--light-cog)); opacity: .85; }
@@ -179,38 +239,27 @@
         @keyframes molten-flow { from { transform: translateX(-8px) scale(.96); opacity: .35; } to { transform: translateX(8px) scale(1.04); opacity: .8; } }
         @keyframes distant-lightning { 0%, 17%, 19%, 54%, 56%, 100% { opacity: 0; } 18%, 55% { opacity: .15; } }
         @keyframes local-sweep { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(18deg); } }
-        @keyframes swell-horizon { to { transform: translate(calc(1px * var(--storm-strength)), calc(-.5px * var(--storm-strength))); } }
-        @keyframes swell-middle { to { transform: translate(calc(-2px * var(--storm-strength)), calc(1px * var(--storm-strength))); } }
-        @keyframes swell-foreground { to { transform: translate(calc(3px * var(--storm-strength)), calc(-1.5px * var(--storm-strength))); } }
+        @keyframes sea-cycle { to { --sea-phase: 360deg; } }
         @keyframes rain { to { transform: translate(calc(-12px * var(--storm-strength)), calc(36px * var(--storm-strength))); } }
-        @keyframes rock { to { transform: translateY(calc(5px * var(--storm-strength))) rotate(calc(3deg * var(--storm-strength))); } }
-        @keyframes wake {
-            from { opacity: .2; transform: scale(calc(1 - .07 * var(--storm-strength))); }
-            to { opacity: calc(.2 + .25 * var(--storm-strength)); transform: scale(calc(1 + .12 * var(--storm-strength))); }
-        }
-        @keyframes water-current { to { background-position: calc(12px * var(--storm-strength)) calc(14px * var(--storm-strength)); } }
         @keyframes glint { to { opacity: .35; transform: translateX(12px); } }
         .ending {
             position: relative; padding: clamp(4rem, 12vw, 9rem) 2rem; text-align: center;
             background: radial-gradient(ellipse at 50% 0, #263d3d, #071017 70%);
-            font-size: clamp(20px, 2.4vw, 30px); line-height: 1.6;
+            font-size: clamp(20px, 2.4vw, 30px); line-height: 1.6; scroll-snap-align: start;
         }
         .ending[hidden] { display: none; }
         .ending p { max-width: 38rem; margin: auto; }
         .ending strong { color: #f5dba5; font-weight: normal; }
-        .map-return { padding: 1.5rem; text-align: center; background: #071017; font-size: .85rem; }
+        .map-return { padding: 1.5rem; text-align: center; background: #071017; font-size: .85rem; scroll-snap-align: start; }
         .map-return a { color: #c9c4af; }
         .sound-status { display: block; min-height: 0; color: #f0c995; letter-spacing: .08em; text-transform: none; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
         @media (max-width: 760px) {
-            .world { display: block; }
-            .place { min-height: 520px; min-height: max(520px, 75svh); }
             .place-name { top: 1.2rem; left: 1.2rem; }
             .voice { left: 6%; bottom: 8%; max-width: 58%; font-size: clamp(15px, 4vw, 18px); }
         }
         @media (max-width: 380px) {
             .voice { max-width: 65%; font-size: 15px; }
-            .place { min-height: 570px; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
@@ -220,7 +269,7 @@
     </style>
 </head>
 <body>
-    <p class="invitation">There is no first panel. Move to listen. Touch a story; drag sideways through its time.<span class="sound-status" role="status"></span></p>
+    <p class="invitation">Scroll through four perspectives. Find an object; drag sideways through its time.<span class="sound-status" role="status"></span></p>
     <main class="world" id="world" aria-label="Four perspectives on a lighthouse">
         <section class="place place--lighthouse" data-place="lighthouse" data-step="0">
             <h2 class="place-name">Lighthouse</h2>
@@ -420,6 +469,8 @@
                     </g>
                 </svg>
                 <div class="sailor-water"><canvas></canvas><div class="sailor-water-plane"><i></i><i></i><i></i><i></i><i></i></div></div>
+                <canvas class="sea-tesseract" aria-hidden="true"></canvas>
+                <div class="fractal-sea" aria-hidden="true"></div>
             </div>
             <p class="voice" aria-live="polite"></p>
             <button type="button" class="object object--boat" aria-label="Explore the sailor's boat" aria-describedby="instruction"></button>
@@ -446,6 +497,7 @@
         const touchNavigation = window.matchMedia('(hover: none)');
         let settlingTimer;
         let refreshWater = () => {};
+        let refreshSeaTesseract = () => {};
         let refreshCog = () => {};
         const soundStatus = document.querySelector('.sound-status');
         let sound;
@@ -615,10 +667,16 @@
             document.querySelectorAll('.place').forEach(place => {
                 const [x, y, width, height] = place.dataset.place === 'lighthouse' && Number(place.dataset.step) < 2
                     ? [425, 285, 140, 80] : bounds[place.dataset.place];
-                const scale = Math.max(place.clientWidth / 700, place.clientHeight / 420);
-                const offsetX = place.clientWidth - 700 * scale;
+                const portrait = place.clientWidth < place.clientHeight;
+                const viewBoxWidth = portrait ? 420 * place.clientWidth / place.clientHeight : 700;
+                const viewBoxX = portrait ? 500 - viewBoxWidth / 2 : 0;
+                const scale = portrait ? place.clientHeight / 420 : Math.max(place.clientWidth / 700, place.clientHeight / 420);
+                const offsetX = portrait ? 0 : place.clientWidth - 700 * scale;
                 const offsetY = (place.clientHeight - 420 * scale) / 2;
-                const left = offsetX + x * scale;
+                const svg = place.querySelector('.art svg');
+                svg.setAttribute('viewBox', `${viewBoxX} 0 ${viewBoxWidth} 420`);
+                svg.setAttribute('preserveAspectRatio', portrait ? 'xMidYMid slice' : 'xMaxYMid slice');
+                const left = offsetX + (x - viewBoxX) * scale;
                 const top = offsetY + y * scale;
                 const object = place.querySelector('.object');
                 object.style.left = `${left}px`;
@@ -635,7 +693,7 @@
                 const rect = place.getBoundingClientRect();
                 const [landmarkX, landmarkY] = landmarks[place.dataset.place];
                 points[place.dataset.place] = {
-                    x: rect.left - worldRect.left + offsetX + landmarkX * scale,
+                    x: rect.left - worldRect.left + offsetX + (landmarkX - viewBoxX) * scale,
                     y: rect.top - worldRect.top + offsetY + landmarkY * scale
                 };
             });
@@ -688,6 +746,7 @@
                         }, 4000);
                     }
                     refreshWater();
+                    refreshSeaTesseract();
                 }
                 if (understood()) ending.hidden = false;
             }
@@ -721,6 +780,14 @@
         });
         window.addEventListener('resize', positionObjects);
         positionObjects();
+        if ('IntersectionObserver' in window) {
+            const panelObserver = new IntersectionObserver(entries => {
+                for (const entry of entries) entry.target.classList.toggle('is-visible', entry.isIntersecting);
+            }, { threshold: .01 });
+            document.querySelectorAll('.place').forEach(place => panelObserver.observe(place));
+        } else {
+            document.querySelectorAll('.place').forEach(place => place.classList.add('is-visible'));
+        }
 
         function createSailorWater() {
             const surface = sailor.querySelector('.sailor-water');
@@ -738,7 +805,7 @@
             const fragmentSource = `
                 precision mediump float;
                 uniform vec2 resolution;
-                uniform float clock;
+                uniform float wavePhase;
                 uniform float drift;
                 uniform float signal;
                 void main() {
@@ -747,8 +814,8 @@
                     if (depth <= 0.0) { gl_FragColor = vec4(0.0); return; }
                     float distance = 1.0 / (0.12 + depth);
                     float x = (uv.x - 0.5 + drift * 0.025) * distance;
-                    float swell = sin(distance * 5.0 + x * 1.4 - clock * 0.85);
-                    swell += 0.35 * sin(distance * 9.0 - x * 3.1 + clock * 0.55);
+                    float swell = sin(distance * 5.0 + x * 1.4 - wavePhase);
+                    swell += 0.35 * sin(distance * 9.0 - x * 3.1 + wavePhase * 0.64);
                     float glimmer = smoothstep(0.65, 1.05, swell);
                     glimmer *= 0.55 + 0.45 * sin(x * 5.0 + distance * 1.3);
                     float fade = smoothstep(0.0, 0.16, depth);
@@ -762,7 +829,6 @@
             let visible = true;
             let frame = 0;
             let lastTime = 0;
-            let clock = 0;
             let program;
             let uniforms;
 
@@ -821,7 +887,7 @@
                 gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
                 uniforms = {
                     resolution: gl.getUniformLocation(program, 'resolution'),
-                    clock: gl.getUniformLocation(program, 'clock'),
+                    wavePhase: gl.getUniformLocation(program, 'wavePhase'),
                     drift: gl.getUniformLocation(program, 'drift'),
                     signal: gl.getUniformLocation(program, 'signal')
                 };
@@ -846,12 +912,11 @@
                     gl.viewport(0, 0, width, height);
                 }
                 const style = getComputedStyle(sailor);
-                const strength = parseFloat(style.getPropertyValue('--storm-strength'));
-                if (lastTime) clock += Math.min((time - lastTime) / 1000, 0.1) * strength;
+                const phase = parseFloat(style.getPropertyValue('--sea-phase')) * Math.PI / 180;
                 lastTime = time;
                 gl.useProgram(program);
                 gl.uniform2f(uniforms.resolution, width, height);
-                gl.uniform1f(uniforms.clock, clock);
+                gl.uniform1f(uniforms.wavePhase, phase);
                 gl.uniform1f(uniforms.drift, parseFloat(style.getPropertyValue('--depth-x')) / 5);
                 gl.uniform1f(uniforms.signal, sailor.classList.contains('is-settling') ? 1 : 0);
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -884,6 +949,185 @@
             initialize();
         }
         createSailorWater();
+
+        function createSeaTesseract() {
+            const canvas = sailor.querySelector('.sea-tesseract');
+            const context = canvas.getContext('2d');
+            if (!context) {
+                console.warn('Sailor ocean: Canvas 2D unavailable; retaining the layered water scene.');
+                canvas.hidden = true;
+                return;
+            }
+
+            const vertices = Array.from({ length: 16 }, (_, index) => [
+                index & 1 ? 1 : -1,
+                index & 2 ? 1 : -1,
+                index & 4 ? 1 : -1,
+                index & 8 ? 1 : -1
+            ]);
+            const edges = [];
+            for (let index = 0; index < vertices.length; index += 1) {
+                for (let bit = 0; bit < 4; bit += 1) {
+                    if ((index & (1 << bit)) === 0) edges.push([index, index | (1 << bit)]);
+                }
+            }
+
+            let width = 0;
+            let height = 0;
+            let visible = false;
+            let frame = 0;
+            let lastTime = 0;
+
+            function draw() {
+                const style = getComputedStyle(sailor);
+                const phase = parseFloat(style.getPropertyValue('--sea-phase')) * Math.PI / 180;
+                const stormStrength = parseFloat(style.getPropertyValue('--storm-strength'));
+                const angleXW = phase * .55;
+                const angleYZ = .35 + Math.sin(phase * .5) * .18;
+                const xwCos = Math.cos(angleXW);
+                const xwSin = Math.sin(angleXW);
+                const yzCos = Math.cos(angleYZ);
+                const yzSin = Math.sin(angleYZ);
+                const scale = Math.min(width * .4, height * .68);
+                const waveLength = Math.max(50, width * .24);
+                const waveAmplitude = Math.min(width, height) * (.012 + stormStrength * .018);
+                const canvasBounds = canvas.getBoundingClientRect();
+                const hullBounds = sailor.querySelector('.boat path').getBoundingClientRect();
+                const wakeX = hullBounds.left + hullBounds.width / 2 - canvasBounds.left;
+                const wakeY = hullBounds.top + hullBounds.height / 2 - canvasBounds.top;
+
+                context.clearRect(0, 0, width, height);
+                const projected = vertices.map(([x, y, z, w]) => {
+                    const rx = x * xwCos - w * xwSin;
+                    const ry = y * yzCos - z * yzSin;
+                    const rz = y * yzSin + z * yzCos;
+                    const perspective4D = 4.5 / (4.5 - (x * xwSin + w * xwCos));
+                    let px = rx * perspective4D;
+                    let py = ry * perspective4D;
+                    let pz = rz * perspective4D;
+                    const viewY = -.48;
+                    const viewX = .24;
+                    const rotatedX = px * Math.cos(viewY) - pz * Math.sin(viewY);
+                    pz = px * Math.sin(viewY) + pz * Math.cos(viewY);
+                    px = rotatedX;
+                    const rotatedY = py * Math.cos(viewX) - pz * Math.sin(viewX);
+                    pz = py * Math.sin(viewX) + pz * Math.cos(viewX);
+                    py = rotatedY;
+                    const perspective3D = 5.2 / (5.2 - pz);
+                    return {
+                        x: width * .53 + px * perspective3D * scale,
+                        y: height * .5 - py * perspective3D * scale * .68,
+                        depth: pz + (x * xwSin + w * xwCos) * .28,
+                        w: x * xwSin + w * xwCos
+                    };
+                });
+                const orderedEdges = edges.map(([from, to]) => ({
+                    from: projected[from],
+                    to: projected[to],
+                    depth: (projected[from].depth + projected[to].depth) / 2,
+                    w: (projected[from].w + projected[to].w) / 2
+                })).sort((a, b) => a.depth - b.depth);
+
+                for (const edge of orderedEdges) {
+                    const closeness = Math.max(0, Math.min(1, (edge.depth + 1.5) / 3.5));
+                    const color = edge.w > 0 ? '224, 194, 139' : '124, 193, 177';
+                    const alpha = .2 + closeness * .46;
+                    context.beginPath();
+                    for (let segment = 0; segment <= 8; segment += 1) {
+                        const progress = segment / 8;
+                        const x = edge.from.x + (edge.to.x - edge.from.x) * progress;
+                        const baseline = edge.from.y + (edge.to.y - edge.from.y) * progress;
+                        const wave = Math.sin(x / waveLength * Math.PI * 2 - phase + edge.depth * .8) * .72
+                            + Math.sin(x / (waveLength * .58) + phase * .72 + edge.depth) * .28;
+                        const wakeDistance = Math.hypot((x - wakeX) * .72, baseline - wakeY);
+                        const wake = Math.sin(wakeDistance / waveLength * Math.PI * 2 - phase * 1.6)
+                            * Math.exp(-wakeDistance / (height * .38));
+                        const hullResponse = wake * waveAmplitude * .65 * Math.cos(phase + 32 * Math.PI / 180) * stormStrength;
+                        const y = baseline + wave * waveAmplitude * (1 + closeness * .35) + hullResponse;
+                        if (segment === 0) context.moveTo(x, y);
+                        else context.lineTo(x, y);
+                    }
+                    context.lineWidth = .55 + closeness * .85;
+                    context.strokeStyle = `rgba(${color}, ${alpha})`;
+                    context.shadowColor = `rgba(${color}, ${alpha * .35})`;
+                    context.shadowBlur = closeness > .48 ? 7 : 2;
+                    context.stroke();
+                }
+                context.shadowBlur = 0;
+                for (const vertex of projected.slice().sort((a, b) => a.depth - b.depth)) {
+                    const closeness = Math.max(0, Math.min(1, (vertex.depth + 1.5) / 3.5));
+                    context.beginPath();
+                    context.arc(vertex.x, vertex.y, 1.1 + closeness * 1.7, 0, Math.PI * 2);
+                    context.fillStyle = vertex.w > 0
+                        ? `rgba(226, 205, 164, ${.48 + closeness * .5})`
+                        : `rgba(151, 214, 196, ${.48 + closeness * .5})`;
+                    context.fill();
+                }
+            }
+
+            function render(time) {
+                frame = 0;
+                if (!visible || document.hidden || Number(sailor.dataset.step) < 3) {
+                    lastTime = 0;
+                    return;
+                }
+                if (!reducedMotion.matches && lastTime && time - lastTime < 33) {
+                    frame = requestAnimationFrame(render);
+                    return;
+                }
+                draw();
+                lastTime = time;
+                if (!reducedMotion.matches) frame = requestAnimationFrame(render);
+            }
+
+            refreshSeaTesseract = () => {
+                if (visible && !document.hidden && Number(sailor.dataset.step) >= 3 && !frame) {
+                    frame = requestAnimationFrame(render);
+                }
+            };
+            const resize = () => {
+                const bounds = canvas.getBoundingClientRect();
+                const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+                width = bounds.width;
+                height = bounds.height;
+                canvas.width = Math.round(width * ratio);
+                canvas.height = Math.round(height * ratio);
+                context.setTransform(ratio, 0, 0, ratio, 0, 0);
+                refreshSeaTesseract();
+            };
+            if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+            else window.addEventListener('resize', resize);
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(entries => {
+                    visible = entries[0].isIntersecting;
+                    if (!visible && frame) {
+                        cancelAnimationFrame(frame);
+                        frame = 0;
+                        lastTime = 0;
+                    } else refreshSeaTesseract();
+                }).observe(sailor);
+            } else {
+                visible = true;
+                refreshSeaTesseract();
+            }
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && frame) {
+                    cancelAnimationFrame(frame);
+                    frame = 0;
+                    lastTime = 0;
+                } else refreshSeaTesseract();
+            });
+            reducedMotion.addEventListener('change', () => {
+                if (reducedMotion.matches && frame) {
+                    cancelAnimationFrame(frame);
+                    frame = 0;
+                    lastTime = 0;
+                }
+                refreshSeaTesseract();
+            });
+            resize();
+        }
+        createSeaTesseract();
 
         function createCog() {
             const place = document.querySelector('.place--cog');

@@ -10,10 +10,415 @@ body {
   background: radial-gradient(circle at 75% 0%, rgb(80 138 105 / 20%), transparent 34%), #0c1511;
 }
 
+body[data-parallax-scene] {
+  min-height: 100svh;
+  overflow-x: hidden;
+}
+
+.living-page__parallax {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0c1511;
+}
+
+.living-page__parallax i {
+  position: absolute;
+  display: block;
+  transition: transform 650ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  transform:
+    translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0)
+    rotate(var(--layer-rotation, 0deg))
+    scale(var(--layer-scale, 1));
+  will-change: transform;
+}
+
+.living-page {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-parallax-scene="threshold"] .living-page__parallax {
+  background:
+    radial-gradient(ellipse at 50% 80%, rgb(98 154 126 / 18%), transparent 42%),
+    linear-gradient(135deg, #0b1514, #101b1a 52%, #0b1212);
+}
+
+body[data-parallax-scene="threshold"] .living-page__parallax i:nth-child(1) {
+  inset: -18%;
+  background: radial-gradient(ellipse at 50% 55%, rgb(172 216 181 / 12%), transparent 30%);
+}
+
+body[data-parallax-scene="threshold"] .living-page__parallax i:nth-child(2) {
+  top: 9%;
+  left: 30%;
+  width: 40%;
+  height: 110%;
+  border: 1px solid rgb(186 220 189 / 20%);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+}
+
+body[data-parallax-scene="threshold"] .living-page__parallax i:nth-child(3) {
+  top: 18%;
+  left: 42%;
+  width: 16%;
+  height: 90%;
+  border-inline: 1px solid rgb(213 230 193 / 12%);
+  background: linear-gradient(90deg, transparent, rgb(173 220 181 / 7%), transparent);
+}
+
+body[data-parallax-scene="threshold"] .living-page__parallax i:nth-child(4) {
+  top: 48%;
+  left: 49.9%;
+  width: 1px;
+  height: 38%;
+  background: linear-gradient(transparent, rgb(219 236 195 / 50%), transparent);
+}
+
+body[data-parallax-scene="notes"] .living-page__parallax {
+  background:
+    radial-gradient(circle at 20% 20%, rgb(174 194 155 / 12%), transparent 32%),
+    linear-gradient(145deg, #111712, #182019 55%, #101610);
+}
+
+body[data-parallax-scene="notes"] .living-page__parallax i:nth-child(1) {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 25%, rgb(2 7 4 / 42%) 100%);
+}
+
+body[data-parallax-scene="notes"] .living-page__parallax i:nth-child(2) {
+  top: 16%;
+  left: 16%;
+  width: 38%;
+  height: 68%;
+  border: 1px solid rgb(210 220 184 / 20%);
+  background: repeating-linear-gradient(0deg, transparent 0 34px, rgb(210 220 184 / 7%) 35px 36px);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(-8deg);
+}
+
+body[data-parallax-scene="notes"] .living-page__parallax i:nth-child(3) {
+  top: 22%;
+  left: 49%;
+  width: 36%;
+  height: 62%;
+  border: 1px solid rgb(210 220 184 / 13%);
+  background: repeating-linear-gradient(0deg, transparent 0 28px, rgb(210 220 184 / 6%) 29px 30px);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(7deg);
+}
+
+body[data-parallax-scene="notes"] .living-page__parallax i:nth-child(4) {
+  inset: 0;
+  background-image: radial-gradient(rgb(220 227 196 / 22%) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  opacity: 0.28;
+}
+
+body[data-parallax-scene="posts"] .living-page__parallax {
+  background:
+    radial-gradient(ellipse at 75% 28%, rgb(206 169 111 / 13%), transparent 36%),
+    linear-gradient(#101519, #151b20 54%, #111417);
+}
+
+body[data-parallax-scene="posts"] .living-page__parallax i:nth-child(1) {
+  inset: 0;
+  background: linear-gradient(180deg, transparent 44%, rgb(195 183 151 / 8%) 44.2%, transparent 44.5%);
+}
+
+body[data-parallax-scene="posts"] .living-page__parallax i:nth-child(2) {
+  top: 20%;
+  left: 18%;
+  width: 64%;
+  height: 62%;
+  border-block: 1px solid rgb(219 203 160 / 22%);
+  background: repeating-linear-gradient(180deg, transparent 0 5.7rem, rgb(219 203 160 / 7%) 5.75rem 5.8rem);
+}
+
+body[data-parallax-scene="posts"] .living-page__parallax i:nth-child(3) {
+  top: 12%;
+  left: 50%;
+  width: 1px;
+  height: 76%;
+  background: linear-gradient(transparent, rgb(220 202 156 / 40%), transparent);
+}
+
+body[data-parallax-scene="posts"] .living-page__parallax i:nth-child(4) {
+  top: 40%;
+  left: 67%;
+  width: 14rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(221 205 162 / 20%);
+  border-radius: 50%;
+  box-shadow: 0 0 5rem rgb(206 169 111 / 9%);
+}
+
+body[data-parallax-scene="projects"] .living-page__parallax {
+  background:
+    radial-gradient(circle at 82% 17%, rgb(107 180 189 / 14%), transparent 28%),
+    linear-gradient(135deg, #0b1519, #101e22 58%, #0d1518);
+}
+
+body[data-parallax-scene="projects"] .living-page__parallax i:nth-child(1) {
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(151 199 192 / 6%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(151 199 192 / 6%) 1px, transparent 1px);
+  background-size: 4.5rem 4.5rem;
+  mask-image: radial-gradient(ellipse at 70% 50%, black, transparent 72%);
+}
+
+body[data-parallax-scene="projects"] .living-page__parallax i:nth-child(2) {
+  top: 14%;
+  left: 49%;
+  width: 45%;
+  height: 72%;
+  border: 1px solid rgb(151 199 192 / 20%);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) skewY(-12deg);
+}
+
+body[data-parallax-scene="projects"] .living-page__parallax i:nth-child(3) {
+  top: 25%;
+  left: 59%;
+  width: 28%;
+  height: 50%;
+  border: 1px solid rgb(151 199 192 / 13%);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) skewY(-12deg);
+}
+
+body[data-parallax-scene="projects"] .living-page__parallax i:nth-child(4) {
+  top: 50%;
+  left: 73%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b0ddd0;
+  box-shadow: 0 0 2rem 1rem rgb(111 195 183 / 20%);
+}
+
+body[data-parallax-scene="expand"] .living-page__parallax {
+  background:
+    radial-gradient(circle at 55% 48%, rgb(188 187 225 / 14%), transparent 32%),
+    linear-gradient(145deg, #11101a, #1a1725 58%, #101019);
+}
+
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(1) {
+  inset: 0;
+  background: radial-gradient(circle at 55% 48%, transparent 14%, rgb(12 11 20 / 40%) 78%);
+}
+
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(2),
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(3),
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(4) {
+  top: 50%;
+  left: 55%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(204 193 233 / 23%);
+  border-radius: 50%;
+  transform: translate3d(calc(-50% + var(--parallax-x, 0px)), calc(-50% + var(--parallax-y, 0px)), 0);
+}
+
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(2) { width: 28vw; }
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(3) { width: 48vw; opacity: 0.6; }
+body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(4) { width: 72vw; opacity: 0.3; }
+
+body[data-parallax-scene="collapse"] .living-page__parallax {
+  background:
+    radial-gradient(circle at 55% 50%, rgb(149 100 122 / 12%), transparent 34%),
+    linear-gradient(135deg, #171117, #21161c 55%, #100e12);
+}
+
+body[data-parallax-scene="collapse"] .living-page__parallax i:nth-child(1) {
+  inset: 0;
+  background: radial-gradient(ellipse at 55% 50%, transparent 8%, rgb(6 4 8 / 50%) 80%);
+}
+
+body[data-parallax-scene="collapse"] .living-page__parallax i:nth-child(2) {
+  top: 17%;
+  left: 38%;
+  width: 38vw;
+  aspect-ratio: 1;
+  border: 1px solid rgb(220 167 177 / 20%);
+  border-radius: 48% 52% 42% 58%;
+}
+
+body[data-parallax-scene="collapse"] .living-page__parallax i:nth-child(3) {
+  top: 12%;
+  left: 52%;
+  width: 1px;
+  height: 76%;
+  background: linear-gradient(transparent, rgb(226 169 179 / 48%), transparent);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(38deg);
+}
+
+body[data-parallax-scene="collapse"] .living-page__parallax i:nth-child(4) {
+  top: 50%;
+  left: 57%;
+  width: 1px;
+  height: 64%;
+  background: linear-gradient(transparent, rgb(226 169 179 / 30%), transparent);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(-53deg);
+}
+
+body[data-parallax-scene="soil"] .living-page__parallax {
+  background:
+    radial-gradient(ellipse at 50% 75%, rgb(189 149 101 / 17%), transparent 40%),
+    linear-gradient(#111610, #171912 52%, #1b1813);
+}
+
+body[data-parallax-scene="soil"] .living-page__parallax i:nth-child(1) {
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgb(100 80 59 / 12%) 45.2%, transparent 45.5%);
+}
+
+body[data-parallax-scene="soil"] .living-page__parallax i:nth-child(2) {
+  right: -15%;
+  bottom: 4%;
+  left: -15%;
+  height: 34%;
+  border-top: 1px solid rgb(211 177 126 / 25%);
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, rgb(128 99 67 / 9%), transparent);
+}
+
+body[data-parallax-scene="soil"] .living-page__parallax i:nth-child(3) {
+  right: -18%;
+  bottom: -3%;
+  left: -18%;
+  height: 28%;
+  border-top: 1px solid rgb(211 177 126 / 18%);
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, rgb(83 69 51 / 15%), transparent);
+}
+
+body[data-parallax-scene="soil"] .living-page__parallax i:nth-child(4) {
+  top: 18%;
+  left: 72%;
+  width: 18rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(217 188 146 / 18%);
+  border-radius: 50%;
+}
+
+body[data-parallax-scene="roles"] .living-page__parallax {
+  background:
+    radial-gradient(ellipse at 72% 44%, rgb(183 141 205 / 12%), transparent 38%),
+    radial-gradient(ellipse at 38% 62%, rgb(119 135 170 / 8%), transparent 44%),
+    linear-gradient(135deg, #121018, #191621 52%, #100f16);
+}
+
+body[data-parallax-scene="roles"] .living-page__parallax i:nth-child(1) {
+  inset: 10% 12%;
+  background:
+    linear-gradient(90deg, transparent 49.9%, rgb(205 190 218 / 13%) 50%, transparent 50.1%),
+    linear-gradient(0deg, transparent 49.9%, rgb(205 190 218 / 10%) 50%, transparent 50.1%),
+    radial-gradient(ellipse at 50% 50%, transparent 18%, rgb(7 6 11 / 40%) 78%);
+}
+
+body[data-parallax-scene="roles"] .living-page__parallax i:nth-child(2) {
+  top: 12%;
+  left: 51%;
+  width: 34%;
+  height: 76%;
+  border: 1px solid rgb(214 188 222 / 20%);
+  border-radius: 50%;
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(-17deg);
+  background: linear-gradient(155deg, rgb(160 128 184 / 7%), transparent 58%);
+}
+
+body[data-parallax-scene="roles"] .living-page__parallax i:nth-child(3) {
+  top: 28%;
+  left: 43%;
+  width: 47%;
+  height: 44%;
+  border-top: 1px solid rgb(214 188 222 / 18%);
+  border-bottom: 1px solid rgb(214 188 222 / 9%);
+  border-radius: 50%;
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(24deg);
+  background: linear-gradient(90deg, transparent, rgb(193 157 205 / 7%), transparent);
+}
+
+body[data-parallax-scene="roles"] .living-page__parallax i:nth-child(4) {
+  top: 47%;
+  left: 72%;
+  width: 10rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(235 207 161 / 46%), transparent);
+  box-shadow: 0 0 4rem rgb(191 157 200 / 16%);
+}
+
+body[data-parallax-scene="signals"] .living-page__parallax {
+  background:
+    radial-gradient(ellipse at 72% 28%, rgb(190 205 222 / 11%), transparent 28%),
+    radial-gradient(ellipse at 46% 62%, rgb(118 185 209 / 12%), transparent 46%),
+    linear-gradient(145deg, #0d151c, #111b22 55%, #0c1218);
+}
+
+body[data-parallax-scene="signals"] .living-page__parallax i:nth-child(1) {
+  inset: -18%;
+  background-image:
+    repeating-linear-gradient(162deg, transparent 0 3.8rem, rgb(149 203 216 / 5%) 3.85rem 3.9rem);
+  opacity: 0.48;
+}
+
+body[data-parallax-scene="signals"] .living-page__parallax i:nth-child(2) {
+  top: 16%;
+  left: 17%;
+  width: 74vw;
+  height: 48vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(123 180 201 / 13%), transparent 70%);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(-17deg);
+}
+
+body[data-parallax-scene="signals"] .living-page__parallax i:nth-child(3) {
+  top: 22%;
+  left: 12%;
+  width: 68%;
+  height: 18%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgb(221 205 158 / 17%), rgb(176 209 222 / 15%), transparent);
+  filter: blur(1px);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(-20deg);
+}
+
+body[data-parallax-scene="signals"] .living-page__parallax i:nth-child(4) {
+  top: 29%;
+  left: 61%;
+  width: 14rem;
+  height: 2rem;
+  border-radius: 85% 12% 76% 18%;
+  background: linear-gradient(100deg, transparent, rgb(196 213 222 / 20%), rgb(215 204 164 / 14%), transparent);
+  box-shadow: 0 0 2.5rem rgb(112 186 212 / 10%);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) rotate(-24deg);
+}
+
+body[data-parallax-scene="signals"] .living-page__content img {
+  display: inline-block;
+  box-sizing: border-box;
+  width: calc(50% - 1rem);
+  max-height: 16rem;
+  aspect-ratio: 4 / 3;
+  margin: 0.5rem;
+  border: 1px solid rgb(154 211 221 / 20%);
+  border-radius: 0.35rem;
+  background: radial-gradient(ellipse, rgb(40 58 68 / 65%), rgb(12 18 24 / 90%));
+  object-fit: contain;
+  vertical-align: middle;
+}
+
 .living-page {
   width: min(760px, calc(100% - 2rem));
   margin: 0 auto;
   padding: clamp(2rem, 8vw, 6rem) 0;
+}
+
+body[data-parallax-scene] .living-page {
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding-top: clamp(3rem, 12vh, 8rem);
+  padding-bottom: clamp(3rem, 12vh, 8rem);
 }
 
 .living-page__eyebrow,
@@ -53,22 +458,65 @@ body {
 }
 
 .living-page__navigation {
-  display: flex;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
   margin-top: 3rem;
 }
 
 .living-page__navigation a {
-  border-bottom: 1px solid #9ac9ac;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(154 201 172 / 28%);
+  background: linear-gradient(120deg, rgb(24 39 31 / 68%), rgb(12 19 16 / 48%));
   color: #e7f0e5;
-  padding-bottom: 0.25rem;
   text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.living-page__navigation a::after {
+  content: ">";
+  color: #9ac9ac;
+  font-size: 0.9em;
 }
 
 .living-page__navigation a:hover,
 .living-page__navigation a:focus-visible {
+  border-color: rgb(200 227 180 / 72%);
+  background-color: rgb(36 57 43 / 72%);
   color: #c8e3b4;
   outline: none;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  .living-page__parallax i:nth-child(2) { left: 8%; width: 84%; }
+  .living-page__parallax i:nth-child(3) { left: 16%; width: 68%; }
+  body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(2) { width: 42vw; }
+  body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(3) { width: 68vw; }
+  body[data-parallax-scene="expand"] .living-page__parallax i:nth-child(4) { width: 94vw; }
+  body[data-parallax-scene="signals"] .living-page__parallax i:nth-child(2) { left: 4%; width: 92vw; }
+  body[data-parallax-scene="signals"] .living-page__parallax i:nth-child(3) { left: 7%; width: 84vw; }
+  body[data-parallax-scene="signals"] .living-page__content img { width: calc(100% - 1rem); max-height: 24rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .living-page__parallax i {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
+
+  .living-page__navigation a {
+    transition: none;
+  }
 }
 
 .learning-glyph-return {

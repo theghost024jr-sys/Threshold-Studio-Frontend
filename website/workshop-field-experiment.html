@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111617">
+  <title>Workshop Field Experiment · Threshold</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e4dfd1;
+      --metal: #b7c1bc;
+      --warm: #d3a66e;
+      --quiet: rgba(222, 220, 207, 0.16);
+      --light-x: 52%;
+      --light-y: 38%;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background: #0c1112;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .field {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      perspective: 1400px;
+      perspective-origin: 50% 40%;
+      background:
+        radial-gradient(ellipse at var(--light-x) var(--light-y), rgba(190, 173, 132, 0.1), transparent 32%),
+        linear-gradient(145deg, #12191a, #101516 58%, #0b1011);
+    }
+
+    .field::before,
+    .field::after {
+      position: absolute;
+      z-index: 20;
+      inset: 24px;
+      border: 1px solid transparent;
+      content: "";
+      pointer-events: none;
+    }
+
+    .field::before {
+      border-top-color: var(--quiet);
+      border-left-color: var(--quiet);
+      clip-path: polygon(0 0, 12% 0, 12% 1px, 1px 1px, 1px 18%, 0 18%, 0 82%, 1px 82%, 1px 100%, 0 100%);
+    }
+
+    .field::after {
+      border-right-color: rgba(222, 220, 207, 0.08);
+      border-bottom-color: rgba(222, 220, 207, 0.08);
+      clip-path: polygon(100% 0, 100% 18%, calc(100% - 1px) 18%, calc(100% - 1px) calc(100% - 1px), 88% calc(100% - 1px), 88% 100%, 0 100%, 0 calc(100% - 1px), 82% calc(100% - 1px), 82% 100%, 100% 100%);
+    }
+
+    .masthead {
+      position: absolute;
+      z-index: 30;
+      top: 38px;
+      right: 48px;
+      left: 48px;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: rgba(228, 223, 209, 0.54);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .atlas-return {
+      position: absolute;
+      z-index: 31;
+      bottom: 36px;
+      left: 48px;
+      color: rgba(228, 223, 209, 0.56);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .atlas-return::before {
+      margin-right: 0.6rem;
+      color: var(--warm);
+      content: "<";
+    }
+
+    .atlas-return:hover,
+    .atlas-return:focus-visible {
+      color: var(--ink);
+    }
+
+    .atlas-return:focus-visible {
+      outline: 1px solid var(--warm);
+      outline-offset: 6px;
+    }
+
+    .room {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .room__world {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .room__wall {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(-260px);
+      background:
+        radial-gradient(ellipse at 52% 38%, rgba(151, 164, 151, 0.08), transparent 46%),
+        linear-gradient(180deg, rgba(6, 10, 11, 0.12), transparent 42%, rgba(5, 8, 8, 0.48)),
+        repeating-linear-gradient(164deg, transparent 0 86px, rgba(196, 198, 180, 0.018) 87px, transparent 88px);
+    }
+
+    .room__floor {
+      position: absolute;
+      right: -24%;
+      bottom: -48%;
+      left: -24%;
+      height: 82%;
+      transform: rotateX(69deg) translateZ(-150px);
+      transform-origin: center bottom;
+      border: 1px solid rgba(202, 202, 184, 0.09);
+      background:
+        radial-gradient(ellipse at 50% 4%, rgba(180, 150, 103, 0.1), transparent 52%),
+        repeating-linear-gradient(0deg, transparent 0 46px, rgba(188, 193, 178, 0.04) 47px, transparent 48px),
+        repeating-linear-gradient(90deg, transparent 0 74px, rgba(188, 193, 178, 0.035) 75px, transparent 76px),
+        linear-gradient(180deg, #171c1b, #0d1112);
+      box-shadow: 0 -18px 70px rgba(0, 0, 0, 0.4);
+    }
+
+    .room__bench {
+      position: absolute;
+      top: 39%;
+      left: 13%;
+      width: 74%;
+      height: 45%;
+      transform: rotateX(58deg) translateZ(-42px);
+      transform-origin: center 54%;
+      border: 1px solid rgba(215, 203, 174, 0.15);
+      border-radius: 2%;
+      background:
+        linear-gradient(117deg, transparent 0 18%, rgba(201, 168, 112, 0.045) 18.2%, transparent 18.5% 73%, rgba(191, 199, 186, 0.04) 73.2%, transparent 73.5%),
+        repeating-linear-gradient(0deg, transparent 0 62px, rgba(221, 212, 188, 0.04) 63px, transparent 64px),
+        linear-gradient(145deg, rgba(66, 59, 45, 0.42), rgba(19, 25, 24, 0.82));
+      box-shadow: 0 55px 85px rgba(0, 0, 0, 0.56), inset 0 0 45px rgba(202, 161, 98, 0.045);
+    }
+
+    .room__occluder {
+      position: absolute;
+      z-index: 7;
+      top: 14%;
+      right: 2%;
+      width: 22%;
+      height: 68%;
+      transform: translateZ(72px) skewY(-8deg);
+      border-left: 1px solid rgba(194, 210, 204, 0.16);
+      background: linear-gradient(102deg, rgba(134, 160, 157, 0.14), rgba(15, 25, 26, 0.32) 70%, rgba(6, 10, 11, 0.52));
+      box-shadow: -22px 0 60px rgba(0, 0, 0, 0.2);
+      opacity: 0.66;
+      transition: opacity 240ms ease;
+      pointer-events: none;
+    }
+
+    .field[data-attention="latent"] .room__occluder {
+      opacity: 0.16;
+    }
+
+    .room__light {
+      position: absolute;
+      z-index: 9;
+      inset: 0;
+      background: radial-gradient(ellipse 20% 19% at var(--light-x) var(--light-y), rgba(228, 202, 150, 0.12), transparent 100%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .filaments {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .filament {
+      fill: none;
+      stroke: rgba(211, 166, 110, 0.66);
+      stroke-width: 1;
+      stroke-linecap: round;
+      opacity: 0.1;
+      vector-effect: non-scaling-stroke;
+      transition: opacity 220ms ease, stroke-width 220ms ease;
+    }
+
+    .filament--loose {
+      stroke: rgba(185, 197, 188, 0.72);
+      stroke-dasharray: 1 7;
+      opacity: 0.18;
+    }
+
+    .filament--movable {
+      stroke: rgba(215, 174, 118, 0.8);
+      stroke-dasharray: 3 8;
+      opacity: 0.08;
+    }
+
+    .field[data-attention="loose"] .filament--loose,
+    .field[data-attention="pinned"] .filament--pin {
+      opacity: 0.88;
+      stroke-width: 1.5;
+    }
+
+    .field[data-attention="accumulated"] .filament--braid {
+      opacity: 0.86;
+      stroke-width: 1.6;
+    }
+
+    .field[data-attention="movable"] .filament--movable {
+      opacity: 0.9;
+      stroke-width: 1.8;
+    }
+
+    .object {
+      --x: 50%;
+      --y: 50%;
+      --depth: 0px;
+      --turn: 0deg;
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      width: var(--width);
+      height: var(--height);
+      z-index: var(--layer, 3);
+      transform: translate3d(-50%, -50%, var(--depth)) rotate(var(--turn));
+      transform-style: preserve-3d;
+      outline: none;
+      transition: filter 240ms ease, opacity 240ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .object__face {
+      position: absolute;
+      inset: 0;
+      display: block;
+      overflow: hidden;
+      border: 1px solid rgba(225, 222, 206, 0.28);
+      background: linear-gradient(145deg, rgba(148, 157, 145, 0.16), rgba(21, 28, 27, 0.76));
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.4), inset 0 1px rgba(255, 255, 255, 0.12);
+      backface-visibility: hidden;
+    }
+
+    .object__face::before,
+    .object__face::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+    }
+
+    .object:focus-visible {
+      filter: drop-shadow(0 0 1px rgba(230, 199, 144, 0.92)) drop-shadow(0 0 9px rgba(211, 166, 110, 0.55));
+    }
+
+    .object[data-near="true"] .object__face {
+      filter: brightness(1.3);
+    }
+
+    .object--anchor {
+      --x: 23%;
+      --y: 51%;
+      --width: clamp(11rem, 23vw, 21rem);
+      --height: clamp(7rem, 15vw, 13rem);
+      --depth: 8px;
+      --turn: -8deg;
+      --layer: 3;
+    }
+
+    .object--anchor .object__face {
+      clip-path: polygon(8% 12%, 83% 0, 100% 24%, 94% 84%, 57% 100%, 0 76%);
+      background:
+        linear-gradient(128deg, transparent 0 43%, rgba(207, 179, 126, 0.18) 43.3%, transparent 44%),
+        repeating-linear-gradient(173deg, transparent 0 23px, rgba(213, 214, 200, 0.045) 24px, transparent 25px),
+        linear-gradient(135deg, #49504a, #1d2524 58%, #111717);
+      box-shadow: 0 35px 52px rgba(0, 0, 0, 0.64), inset 0 0 0 1px rgba(210, 201, 174, 0.22);
+    }
+
+    .object--anchor .object__face::before {
+      inset: 13% 12%;
+      border: 1px solid rgba(210, 201, 174, 0.13);
+      clip-path: polygon(0 18%, 82% 0, 100% 74%, 42% 100%);
+    }
+
+    .object--pinned {
+      --x: 48%;
+      --y: 28%;
+      --width: clamp(8rem, 15vw, 13rem);
+      --height: clamp(5rem, 10vw, 9rem);
+      --depth: 58px;
+      --turn: 6deg;
+      --layer: 5;
+    }
+
+    .object--pinned .object__face {
+      clip-path: polygon(5% 9%, 100% 0, 89% 93%, 0 100%);
+      background:
+        linear-gradient(110deg, transparent 42%, rgba(117, 102, 79, 0.17) 43%, transparent 44%),
+        linear-gradient(145deg, #c0ae8c, #84775e 54%, #4b4d45);
+      box-shadow: 0 22px 34px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(250, 231, 190, 0.28);
+    }
+
+    .object--pinned .pin-shaft {
+      position: absolute;
+      top: -23%;
+      left: 52%;
+      width: 2px;
+      height: 62%;
+      transform: translateZ(20px) rotate(8deg);
+      background: linear-gradient(180deg, #d5c7a6, #73664e);
+      box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.55);
+    }
+
+    .object--pinned .pin-head {
+      position: absolute;
+      top: -28%;
+      left: calc(52% - 5px);
+      width: 12px;
+      height: 12px;
+      transform: translateZ(24px);
+      border: 1px solid rgba(245, 220, 164, 0.8);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f1d59d, #936e43 70%);
+      box-shadow: 0 0 12px rgba(210, 166, 101, 0.4);
+    }
+
+    .object--loose {
+      --x: 67%;
+      --y: 48%;
+      --width: clamp(8rem, 17vw, 15rem);
+      --height: clamp(4rem, 8vw, 7rem);
+      --depth: 30px;
+      --turn: -12deg;
+      --layer: 4;
+    }
+
+    .object--loose .object__face {
+      clip-path: polygon(2% 28%, 26% 0, 100% 16%, 89% 86%, 18% 100%);
+      background:
+        linear-gradient(157deg, rgba(232, 224, 198, 0.38), transparent 34%),
+        linear-gradient(115deg, #757e78, #303938 54%, #181f20);
+      box-shadow: 0 24px 37px rgba(0, 0, 0, 0.46), inset 0 0 0 1px rgba(223, 218, 196, 0.22);
+    }
+
+    .object--loose .object__face::after {
+      top: 22%;
+      right: 10%;
+      width: 45%;
+      height: 1px;
+      transform: rotate(7deg);
+      background: rgba(223, 218, 196, 0.34);
+    }
+
+    .object--accumulated {
+      --x: 80%;
+      --y: 26%;
+      --width: clamp(8rem, 15vw, 13rem);
+      --height: clamp(8rem, 15vw, 13rem);
+      --depth: 78px;
+      --layer: 6;
+    }
+
+    .object--accumulated .object__face {
+      border: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 42% 36%, rgba(215, 181, 121, 0.3), transparent 19%),
+        radial-gradient(ellipse at 50% 50%, rgba(39, 49, 47, 0.86), rgba(13, 18, 19, 0.14) 68%, transparent 70%);
+      box-shadow: none;
+    }
+
+    .wire-loop {
+      position: absolute;
+      inset: 10%;
+      display: block;
+      transform: rotate(var(--loop-turn));
+      border: 1px solid rgba(210, 174, 119, 0.54);
+      border-radius: 50%;
+      box-shadow: 0 0 18px rgba(198, 157, 98, 0.08);
+    }
+
+    .wire-loop--one { --loop-turn: 28deg; inset: 7% 22%; }
+    .wire-loop--two { --loop-turn: -42deg; inset: 20% 4%; border-color: rgba(180, 198, 191, 0.4); }
+    .wire-loop--three { --loop-turn: 68deg; inset: 0 36%; border-color: rgba(215, 202, 171, 0.34); }
+
+    .object--movable {
+      --x: 51%;
+      --y: 75%;
+      --width: clamp(7rem, 12vw, 10rem);
+      --height: clamp(5rem, 9vw, 7rem);
+      --depth: 112px;
+      --turn: 9deg;
+      --layer: 8;
+      display: block;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .object--movable:active {
+      cursor: grabbing;
+    }
+
+    .object--movable .object__face {
+      clip-path: polygon(21% 0, 100% 18%, 79% 100%, 0 78%);
+      background:
+        linear-gradient(143deg, rgba(244, 202, 130, 0.55), transparent 34%),
+        linear-gradient(133deg, #8c6841, #3a3228 58%, #191d1b);
+      box-shadow: 0 26px 35px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(236, 196, 129, 0.44);
+    }
+
+    .object--movable .object__face::before {
+      inset: 18%;
+      border: 1px solid rgba(241, 212, 160, 0.44);
+      clip-path: polygon(50% 0, 100% 40%, 54% 100%, 0 61%);
+    }
+
+    .object--latent {
+      --x: 86%;
+      --y: 73%;
+      --width: clamp(8rem, 17vw, 15rem);
+      --height: clamp(4rem, 8vw, 7rem);
+      --depth: -42px;
+      --turn: 7deg;
+      --layer: 2;
+      opacity: 0.28;
+      filter: blur(1.6px);
+      transition: none;
+    }
+
+    .object--latent .object__face {
+      clip-path: polygon(0 20%, 77% 0, 100% 70%, 22% 100%);
+      background:
+        linear-gradient(110deg, rgba(170, 197, 190, 0.3), transparent 50%),
+        linear-gradient(145deg, #546b68, #222b2c);
+      box-shadow: 0 24px 42px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(201, 222, 212, 0.3);
+    }
+
+    .field[data-enhanced="true"] .object--latent:not([data-near="true"]):not(:focus-visible) {
+      opacity: 0.035;
+      filter: blur(5px);
+    }
+
+    .object--latent[data-near="true"],
+    .object--latent:focus-visible {
+      z-index: 9;
+      opacity: 0.9;
+      filter: none;
+    }
+
+    .field[data-attention="latent"] .room__occluder {
+      opacity: 0.12;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @media (max-width: 700px) {
+      .masthead {
+        top: 31px;
+        right: 36px;
+        left: 36px;
+        font-size: 0.58rem;
+        letter-spacing: 0.12em;
+      }
+
+      .atlas-return {
+        bottom: 31px;
+        left: 36px;
+      }
+
+      .room__bench {
+        top: 42%;
+        left: 1%;
+        width: 98%;
+        height: 42%;
+      }
+
+      .object--anchor { --x: 25%; --y: 48%; --width: 46vw; --height: 28vw; }
+      .object--pinned { --x: 68%; --y: 27%; --width: 28vw; --height: 17vw; }
+      .object--loose { --x: 75%; --y: 47%; --width: 29vw; --height: 14vw; }
+      .object--accumulated { --x: 33%; --y: 70%; --width: 32vw; --height: 32vw; }
+      .object--movable { --x: 70%; --y: 72%; --width: 27vw; --height: 17vw; }
+      .object--latent { --x: 82%; --y: 86%; --width: 30vw; --height: 15vw; }
+      .room__occluder { top: 19%; right: -1%; width: 24%; height: 67%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .field {
+        perspective-origin: 50% 40%;
+      }
+
+      .field[data-enhanced="true"] .object--latent:not([data-near="true"]):not(:focus-visible) {
+        opacity: 0.28;
+        filter: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="field" id="field" aria-label="Workshop spatial experiment">
+    <header class="masthead" aria-hidden="true">
+      <span>Threshold / Workshop</span>
+      <span>Spatial study 01</span>
+    </header>
+
+    <a class="atlas-return" href="/world-map.html">World Map</a>
+
+    <p class="visually-hidden" id="field-help">
+      Move the pointer across the room to bring nearby relationships into focus.
+      Focus objects with the Tab key. Move the loose workpiece by dragging it or
+      using the arrow keys. Press Home to return it to its starting place.
+    </p>
+
+    <section class="room" id="room" aria-label="A spatial arrangement of workshop objects" aria-describedby="field-help">
+      <div class="room__world" aria-hidden="true">
+        <div class="room__wall"></div>
+        <div class="room__floor"></div>
+        <div class="room__bench"></div>
+      </div>
+
+      <svg class="filaments" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+        <path class="filament filament--loose" data-line="loose" d="M230 357 C390 314 486 353 670 336"/>
+        <path class="filament filament--pin" data-line="pin" d="M480 196 C600 116 706 152 800 182"/>
+        <path class="filament filament--braid" data-line="braid-a" d="M230 357 C402 202 606 112 800 182"/>
+        <path class="filament filament--braid" data-line="braid-b" d="M670 336 C729 287 748 224 800 182"/>
+        <path class="filament filament--braid" data-line="braid-c" d="M480 196 C601 247 697 290 800 182"/>
+        <path class="filament filament--movable" data-line="movable" d="M230 357 C375 475 430 560 510 525"/>
+      </svg>
+
+      <div class="object object--anchor" data-object="anchor" role="img" aria-label="A heavy workpiece settled into the bench" tabindex="0">
+        <span class="object__face"></span>
+      </div>
+
+      <div class="object object--pinned" data-object="pinned" role="img" aria-label="A thin fragment held by a single pin" tabindex="0">
+        <span class="object__face"></span>
+        <span class="pin-shaft" aria-hidden="true"></span>
+        <span class="pin-head" aria-hidden="true"></span>
+      </div>
+
+      <div class="object object--loose" data-object="loose" role="img" aria-label="A fragment joined by one slack filament" tabindex="0">
+        <span class="object__face"></span>
+      </div>
+
+      <div class="object object--accumulated" data-object="accumulated" role="img" aria-label="A small object wrapped in several distinct filaments" tabindex="0">
+        <span class="object__face"></span>
+        <span class="wire-loop wire-loop--one" aria-hidden="true"></span>
+        <span class="wire-loop wire-loop--two" aria-hidden="true"></span>
+        <span class="wire-loop wire-loop--three" aria-hidden="true"></span>
+      </div>
+
+      <button class="object object--movable" data-object="movable" type="button" aria-label="Loose workpiece. Drag or use arrow keys to move; Home resets." aria-describedby="field-help">
+        <span class="object__face" aria-hidden="true"></span>
+      </button>
+
+      <div class="object object--latent" data-object="latent" role="img" aria-label="A fragment nearly obscured at the edge of the room" tabindex="0">
+        <span class="object__face"></span>
+      </div>
+
+      <div class="room__occluder" aria-hidden="true"></div>
+      <div class="room__light" aria-hidden="true"></div>
+    </section>
+
+    <output class="visually-hidden" id="field-status" aria-live="polite"></output>
+  </main>
+
+  <script>
+    (() => {
+      const field = document.querySelector("#field");
+      const room = document.querySelector("#room");
+      const objects = [...field.querySelectorAll("[data-object]")];
+      const movable = field.querySelector("[data-object='movable']");
+      const status = field.querySelector("#field-status");
+      const startingPosition = { x: 51, y: 75 };
+      let position = { ...startingPosition };
+      let pointer = null;
+      let dragPointer = null;
+      let frame = 0;
+
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+      function pointFor(element) {
+        const bounds = element.getBoundingClientRect();
+        const roomBounds = room.getBoundingClientRect();
+        return {
+          x: ((bounds.left + bounds.width / 2 - roomBounds.left) / roomBounds.width) * 1000,
+          y: ((bounds.top + bounds.height / 2 - roomBounds.top) / roomBounds.height) * 700
+        };
+      }
+
+      function curve(from, to, bend) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const length = Math.max(1, Math.hypot(dx, dy));
+        const nx = -dy / length;
+        const ny = dx / length;
+        const reach = 0.34;
+        const firstX = from.x + dx * reach + nx * bend;
+        const firstY = from.y + dy * reach + ny * bend;
+        const secondX = to.x - dx * reach + nx * bend;
+        const secondY = to.y - dy * reach + ny * bend;
+        return `M ${from.x} ${from.y} C ${firstX} ${firstY}, ${secondX} ${secondY}, ${to.x} ${to.y}`;
+      }
+
+      function setLine(name, from, to, bend) {
+        const line = field.querySelector(`[data-line="${name}"]`);
+        line.setAttribute("d", curve(from, to, bend));
+      }
+
+      function updateFilaments() {
+        const anchor = pointFor(field.querySelector("[data-object='anchor']"));
+        const pinned = pointFor(field.querySelector("[data-object='pinned']"));
+        const loose = pointFor(field.querySelector("[data-object='loose']"));
+        const accumulated = pointFor(field.querySelector("[data-object='accumulated']"));
+        const moved = pointFor(movable);
+        setLine("loose", anchor, loose, 48);
+        setLine("pin", pinned, accumulated, -38);
+        setLine("braid-a", anchor, accumulated, -92);
+        setLine("braid-b", loose, accumulated, 40);
+        setLine("braid-c", pinned, accumulated, 54);
+        setLine("movable", anchor, moved, position.x < 51 ? 60 : -58);
+      }
+
+      function updateAttention(clientX, clientY) {
+        let nearest = null;
+        let nearestDistance = Infinity;
+        const roomBounds = room.getBoundingClientRect();
+        const radius = Math.min(190, Math.max(110, Math.min(roomBounds.width, roomBounds.height) * 0.28));
+        objects.forEach((object) => {
+          const objectBounds = object.getBoundingClientRect();
+          const dx = objectBounds.left + objectBounds.width / 2 - clientX;
+          const dy = objectBounds.top + objectBounds.height / 2 - clientY;
+          const distance = Math.hypot(dx, dy);
+          const close = distance < radius;
+          object.dataset.near = String(close);
+          if (close && distance < nearestDistance) {
+            nearest = object.dataset.object;
+            nearestDistance = distance;
+          }
+        });
+        field.dataset.attention = nearest || "none";
+      }
+
+      function renderPointer() {
+        frame = 0;
+        if (!pointer) return;
+        const bounds = room.getBoundingClientRect();
+        const x = clamp((pointer.x - bounds.left) / bounds.width, 0, 1);
+        const y = clamp((pointer.y - bounds.top) / bounds.height, 0, 1);
+        field.style.setProperty("--light-x", `${x * 100}%`);
+        field.style.setProperty("--light-y", `${y * 100}%`);
+        updateAttention(pointer.x, pointer.y);
+        updateFilaments();
+      }
+
+      function queueRender() {
+        if (!frame) frame = window.requestAnimationFrame(renderPointer);
+      }
+
+      function moveObject(x, y, announce = false) {
+        position = { x: clamp(x, 8, 92), y: clamp(y, 14, 89) };
+        movable.style.setProperty("--x", `${position.x}%`);
+        movable.style.setProperty("--y", `${position.y}%`);
+        updateFilaments();
+        if (announce) status.textContent = "The loose workpiece moved.";
+      }
+
+      room.addEventListener("pointermove", (event) => {
+        pointer = { x: event.clientX, y: event.clientY };
+        if (dragPointer === event.pointerId) {
+          const bounds = room.getBoundingClientRect();
+          moveObject(((event.clientX - bounds.left) / bounds.width) * 100, ((event.clientY - bounds.top) / bounds.height) * 100);
+        }
+        queueRender();
+      }, { passive: true });
+
+      room.addEventListener("pointerleave", () => {
+        pointer = null;
+        if (dragPointer !== null) return;
+        field.dataset.attention = "none";
+        objects.forEach((object) => { object.dataset.near = "false"; });
+        field.style.setProperty("--light-x", "52%");
+        field.style.setProperty("--light-y", "38%");
+      });
+
+      movable.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        dragPointer = event.pointerId;
+        movable.setPointerCapture(event.pointerId);
+        field.dataset.attention = "movable";
+        status.textContent = "";
+        event.preventDefault();
+      });
+
+      function releaseObject(event) {
+        if (dragPointer !== event.pointerId) return;
+        dragPointer = null;
+        moveObject(position.x, position.y, true);
+        if (pointer) queueRender();
+      }
+
+      movable.addEventListener("pointerup", releaseObject);
+      movable.addEventListener("pointercancel", releaseObject);
+
+      movable.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 4 : 1.5;
+        if (event.key === "ArrowLeft") moveObject(position.x - step, position.y, true);
+        else if (event.key === "ArrowRight") moveObject(position.x + step, position.y, true);
+        else if (event.key === "ArrowUp") moveObject(position.x, position.y - step, true);
+        else if (event.key === "ArrowDown") moveObject(position.x, position.y + step, true);
+        else if (event.key === "Home") moveObject(startingPosition.x, startingPosition.y, true);
+        else return;
+        event.preventDefault();
+        field.dataset.attention = "movable";
+      });
+
+      field.addEventListener("focusin", (event) => {
+        const object = event.target.closest("[data-object]");
+        if (object) {
+          field.dataset.attention = object.dataset.object;
+          object.dataset.near = "true";
+          updateFilaments();
+        }
+      });
+
+      field.addEventListener("focusout", (event) => {
+        if (event.relatedTarget?.closest("[data-object]")) return;
+        field.dataset.attention = "none";
+        objects.forEach((object) => { object.dataset.near = "false"; });
+      });
+
+      window.addEventListener("resize", updateFilaments, { passive: true });
+      field.dataset.attention = "none";
+      field.dataset.enhanced = "true";
+      updateFilaments();
+    })();
+  </script>
+</body>
+</html>

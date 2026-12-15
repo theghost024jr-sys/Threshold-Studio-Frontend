@@ -113,6 +113,77 @@ function renderNavigation(page) {
   });
 }
 
+function initializeLivingPageParallax() {
+  const sceneName = document.body.dataset.parallaxScene;
+  if (!sceneName || document.querySelector(".living-page__parallax")) {
+    return;
+  }
+
+  const scene = document.createElement("div");
+  scene.className = "living-page__parallax";
+  scene.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 4; index += 1) {
+    scene.appendChild(document.createElement("i"));
+  }
+  document.body.prepend(scene);
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  const layers = [...scene.children];
+  const depths = [4, 8, 14, 22];
+  let pointerX = 0;
+  let pointerY = 0;
+  let scrollProgress = 0;
+  let frame = 0;
+
+  function applyParallax() {
+    frame = 0;
+    layers.forEach((layer, index) => {
+      layer.style.setProperty("--parallax-x", `${pointerX * depths[index]}px`);
+      layer.style.setProperty(
+        "--parallax-y",
+        `${pointerY * depths[index] - scrollProgress * depths[index] * 1.5}px`
+      );
+    });
+  }
+
+  function queueParallax() {
+    if (!frame) {
+      frame = window.requestAnimationFrame(applyParallax);
+    }
+  }
+
+  function moveWithPointer(event) {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    pointerX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+    pointerY = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    queueParallax();
+  }
+
+  function resetParallax() {
+    pointerX = 0;
+    pointerY = 0;
+    queueParallax();
+  }
+
+  function moveWithScroll() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    scrollProgress = scrollable > 0 ? window.scrollY / scrollable : 0;
+    queueParallax();
+  }
+
+  window.addEventListener("pointermove", moveWithPointer, { passive: true });
+  window.addEventListener("pointerleave", resetParallax);
+  window.addEventListener("blur", resetParallax);
+  window.addEventListener("resize", resetParallax, { passive: true });
+  window.addEventListener("scroll", moveWithScroll, { passive: true });
+  moveWithScroll();
+}
+
 function cacheKey(noteId) {
   return `${CACHE_PREFIX}${noteId}`;
 }
@@ -175,6 +246,7 @@ function renderPublication(configuration, page, note) {
     });
   }
   renderNavigation(page);
+  initializeLivingPageParallax();
   initializeLearningGlyph();
 }
 

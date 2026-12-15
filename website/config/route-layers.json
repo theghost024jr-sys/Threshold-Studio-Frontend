@@ -237,6 +237,30 @@
       }
     },
     {
+      "route": "/Threshold%20Workshop%20%E2%80%94%20Impossible%20Repair%20Shop%20Experiment.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Workshop Proximity Pass 02",
+      "node": "workshop-proximity-pass-02",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
+      "route": "/workshop-field-experiment.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Workshop Field Experiment",
+      "node": "workshop-field-experiment",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/portal/lantern",
       "layer": "portal",
       "status": "experimental",

@@ -16,6 +16,18 @@ const expectedIds = [
   "glyph_soil"
 ];
 
+const parallaxScenes = new Map([
+  ["role-expressions", "roles"],
+  ["species-signals", "signals"],
+  ["index-0001", "threshold"],
+  ["index-0002", "notes"],
+  ["index-0003", "posts"],
+  ["index-0004", "projects"],
+  ["glyph_expand", "expand"],
+  ["glyph_collapse", "collapse"],
+  ["glyph_soil", "soil"]
+]);
+
 test("keeps the Herb Room east threshold as an authored environmental reveal", async () => {
   const [configuration, herbRoom] = await Promise.all([
     readFile(new URL("../config/living-pages.json", import.meta.url), "utf8").then(JSON.parse),
@@ -81,6 +93,46 @@ test("binds every living scaffold route to one publishable vault note", async ()
       assert.match(branch.route, /^\/(?:[^/]+\/)*[^/]+\.html$/);
     }
   }
+});
+
+test("adds optional parallax to text-led World Map living pages", async () => {
+  const [configuration, vault, map, script, styles] = await Promise.all([
+    readFile(new URL("../config/living-pages.json", import.meta.url), "utf8").then(JSON.parse),
+    readFile(new URL("../data/threshold-vault.json", import.meta.url), "utf8").then(JSON.parse),
+    readFile(new URL("../world-map.html", import.meta.url), "utf8"),
+    readFile(new URL("../scripts/living-page.js", import.meta.url), "utf8"),
+    readFile(new URL("../styles/living-page.css", import.meta.url), "utf8")
+  ]);
+  const mapRoutes = new Set(
+    [...map.matchAll(/class="world-map-node[^"]*" href="([^"]+)"/g)].map(([, href]) => {
+      const normalized = href.startsWith("/") ? href : `/${href}`;
+      return normalized.split(/[?#]/)[0];
+    })
+  );
+
+  for (const [noteId, scene] of parallaxScenes) {
+    const page = configuration.pages.find((candidate) => candidate.noteId === noteId);
+    const note = vault.documents.find((document) => document.id === noteId);
+    assert.ok(page, `${noteId} must remain a declared living page`);
+    assert.ok(note.body.trim().length > 0, `${noteId} must retain published text`);
+
+    const source = await readFile(new URL(`..${page.route}`, import.meta.url), "utf8");
+    assert.match(source, new RegExp(`data-parallax-scene="${scene}"`));
+    assert.ok(mapRoutes.has(page.route), `${page.route} must remain on the World Map`);
+  }
+
+  assert.match(script, /function initializeLivingPageParallax/);
+  assert.match(script, /prefers-reduced-motion: reduce/);
+  assert.match(styles, /body\[data-parallax-scene="threshold"\]/);
+  assert.match(styles, /body\[data-parallax-scene="notes"\]/);
+  assert.match(styles, /body\[data-parallax-scene="posts"\]/);
+  assert.match(styles, /body\[data-parallax-scene="projects"\]/);
+  assert.match(styles, /body\[data-parallax-scene="expand"\]/);
+  assert.match(styles, /body\[data-parallax-scene="collapse"\]/);
+  assert.match(styles, /body\[data-parallax-scene="soil"\]/);
+  assert.match(styles, /body\[data-parallax-scene="roles"\]/);
+  assert.match(styles, /body\[data-parallax-scene="signals"\]/);
+  assert.match(styles, /prefers-reduced-motion: reduce/);
 });
 
 test("renders authored vault links only through declared living routes", async () => {

@@ -35,6 +35,14 @@
       "reason": "Static route served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
     },
     {
+      "id": "workshop-field-experiment",
+      "reason": "Isolated frontend perception experiment; does not alter Workshop persistence, ontology, Engine, or backend behavior."
+    },
+    {
+      "id": "workshop-proximity-pass-02",
+      "reason": "Preserved standalone pointer-proximity prototype; separate from production behavior and excluded from Gate 4 runtime scope."
+    },
+    {
       "id": "naming-of-kaelen",
       "reason": "Static archive story served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
     },

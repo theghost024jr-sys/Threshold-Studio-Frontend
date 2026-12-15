@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop Field — Proximity Pass 02</title>
+  <style>
+    :root {
+      --ground: #141718;
+      --hairline: rgba(226, 220, 205, 0.13);
+      --faint: rgba(226, 220, 205, 0.26);
+      --ink: rgba(236, 230, 216, 0.82);
+      --datum: rgba(201, 154, 84, 0.65);
+      --seam-y: 52%;
+      --bend: 0px;
+      --pull-x: 50%;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background: var(--ground);
+      color: var(--ink);
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    #field {
+      position: relative;
+      height: 100%;
+      isolation: isolate;
+    }
+
+    #field::before {
+      content: "";
+      position: fixed;
+      inset: 28px;
+      pointer-events: none;
+      z-index: 0;
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
+      clip-path: polygon(0 0, 14% 0, 14% 2px, 2px 2px, 2px 18%, 0 18%,
+          0 82%, 2px 82%, 2px 100%, 0 100%);
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .layer[data-depth="far"] {
+      z-index: 1;
+      background:
+        linear-gradient(90deg, transparent 18%, var(--hairline) 18% calc(18% + 1px), transparent calc(18% + 1px) 82%, var(--hairline) 82% calc(82% + 1px), transparent calc(82% + 1px)),
+        radial-gradient(circle at 64% 30%, rgba(226, 220, 205, 0.04), transparent 46%);
+    }
+
+    .layer[data-depth="working"] {
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .layer[data-depth="near"] {
+      z-index: 3;
+      box-shadow: inset 0 0 96px rgba(0, 0, 0, 0.55);
+    }
+
+    .fragment {
+      --x: 50%;
+      --y: 50%;
+      --w: 120px;
+      --h: 64px;
+      --tx: 0px;
+      --ty: 0px;
+      --rot: 0deg;
+      --yield-rot: 0deg;
+      --poly: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      height: var(--h);
+      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(calc(var(--rot) + var(--yield-rot)));
+      transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+      outline: none;
+    }
+
+    .fragment[data-id="a"] {
+      --x: 28%;
+      --y: 41%;
+      --w: 154px;
+      --h: 58px;
+      --rot: -1.5deg;
+      --poly: polygon(0 18%, 88% 0, 100% 76%, 12% 100%);
+    }
+
+    .fragment[data-id="b"] {
+      --x: 54%;
+      --y: 63%;
+      --w: 88px;
+      --h: 88px;
+      --rot: 3deg;
+      --poly: polygon(18% 0, 100% 14%, 82% 100%, 0 84%);
+    }
+
+    .fragment[data-id="c"] {
+      --x: 75%;
+      --y: 34%;
+      --w: 176px;
+      --h: 46px;
+      --rot: 0.5deg;
+      --poly: polygon(0 0, 100% 24%, 94% 100%, 5% 78%);
+    }
+
+    .surface {
+      display: block;
+      width: 100%;
+      height: 100%;
+      clip-path: var(--poly);
+      background: rgba(226, 220, 205, 0.035);
+      box-shadow: inset 0 0 0 1px var(--faint);
+      transition: box-shadow 320ms ease, background-color 320ms ease;
+    }
+
+    .fragment[data-state="drifting"] .surface {
+      box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+
+    .fragment[data-state="yielding"] .surface {
+      background: rgba(226, 220, 205, 0.05);
+      box-shadow: inset 0 0 0 1px var(--faint);
+    }
+
+    .fragment[data-state="set"] .surface {
+      background: rgba(226, 220, 205, 0.06);
+      box-shadow: inset 0 0 0 1px var(--faint);
+    }
+
+    .fragment[data-state="settled"] .surface {
+      background: rgba(226, 220, 205, 0.075);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+
+    .fragment[data-state="settled"]::after {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      width: 8px;
+      height: 1px;
+      background: var(--datum);
+    }
+
+    .fragment:focus-visible .surface {
+      box-shadow: inset 0 0 0 1px var(--datum);
+    }
+
+    .seam {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: var(--seam-y);
+      height: 28px;
+      transform: translateY(calc(-50% + var(--bend)));
+      transition: transform 540ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .seam::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg,
+          transparent,
+          var(--hairline) 18%,
+          var(--faint) 50%,
+          var(--hairline) 82%,
+          transparent);
+    }
+
+    .seam::after {
+      content: "";
+      position: absolute;
+      left: var(--pull-x);
+      top: 50%;
+      width: 1px;
+      height: 11px;
+      transform: translate(-50%, -50%);
+      background: var(--datum);
+      opacity: 0;
+      transition: opacity 280ms ease, left 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .seam[data-state="noticed"]::after {
+      opacity: 1;
+    }
+
+    .seam[data-state="trace"]::after {
+      opacity: 0.45;
+      height: 7px;
+    }
+
+    #trace {
+      position: fixed;
+      left: 32px;
+      bottom: 28px;
+      z-index: 4;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .fragment,
+      .surface,
+      .seam,
+      .seam::after {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="field" data-phase="unsettled" aria-label="Workshop field">
+
+    <section class="layer" data-depth="far" aria-hidden="true"></section>
+
+    <section class="layer" data-depth="working">
+
+      <div class="fragment" data-id="a" data-state="drifting" tabindex="0">
+        <span class="surface"></span>
+      </div>
+
+      <div class="fragment" data-id="b" data-state="drifting" tabindex="0">
+        <span class="surface"></span>
+      </div>
+
+      <div class="fragment" data-id="c" data-state="drifting" tabindex="0">
+        <span class="surface"></span>
+      </div>
+
+      <div class="seam" data-state="quiet" aria-hidden="true"></div>
+
+    </section>
+
+    <section class="layer" data-depth="near" aria-hidden="true"></section>
+
+    <output id="trace" aria-live="polite"></output>
+
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const field = document.getElementById('field');
+      const fragA = field.querySelector('.fragment[data-id="a"]');
+      const seam = field.querySelector('.seam');
+      const trace = document.getElementById('trace');
+
+      const INFLUENCE_RADIUS = 190;
+      const MAX_YIELD_X = 16;
+      const MAX_YIELD_Y = 20;
+      const RETENTION = 0.35;
+
+      // Tracks cumulative set offset from prior approaches
+      let setX = 0;
+      let setY = 0;
+      let setRot = 0;
+      let hasSet = false;
+
+      function updateFromPointer(clientX, clientY) {
+        const rect = fragA.getBoundingClientRect();
+        const seamRect = seam.getBoundingClientRect();
+
+        const currentTx = parseFloat(fragA.style.getPropertyValue('--tx')) || 0;
+        const currentTy = parseFloat(fragA.style.getPropertyValue('--ty')) || 0;
+
+        // Measure against A's current position in the field
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const baseX = centerX - currentTx;
+        const baseY = centerY - currentTy;
+
+        const dx = centerX - clientX;
+        const dy = centerY - clientY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < INFLUENCE_RADIUS && dist > 0.001) {
+          const t = 1 - dist / INFLUENCE_RADIUS;
+          const force = t * t;
+
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          const pushX = nx * MAX_YIELD_X * force;
+          const pushY = ny * MAX_YIELD_Y * force;
+          const pushRot = nx * 2.4 * force;
+
+          const tx = setX + pushX;
+          const ty = setY + pushY;
+          const yieldRot = setRot + pushRot;
+
+          fragA.style.setProperty('--tx', `${tx.toFixed(2)}px`);
+          fragA.style.setProperty('--ty', `${ty.toFixed(2)}px`);
+          fragA.style.setProperty('--yield-rot', `${yieldRot.toFixed(2)}deg`);
+          fragA.dataset.state = 'yielding';
+
+          const bend = ty * 0.45;
+          const pullPct = ((baseX + tx - seamRect.left) / seamRect.width) * 100;
+          const clampedPull = Math.max(8, Math.min(92, pullPct));
+
+          root.style.setProperty('--bend', `${bend.toFixed(2)}px`);
+          root.style.setProperty('--pull-x', `${clampedPull.toFixed(1)}%`);
+          seam.dataset.state = 'noticed';
+          trace.textContent = `a: yielding (${tx.toFixed(1)}, ${ty.toFixed(1)})`;
+        } else {
+          releaseToSet();
+        }
+      }
+
+      function releaseToSet() {
+        const currentTx = parseFloat(fragA.style.getPropertyValue('--tx')) || 0;
+        const currentTy = parseFloat(fragA.style.getPropertyValue('--ty')) || 0;
+        const currentRot = parseFloat(fragA.style.getPropertyValue('--yield-rot')) || 0;
+
+        const deltaX = currentTx - setX;
+        const deltaY = currentTy - setY;
+        const deltaRot = currentRot - setRot;
+
+        if (Math.hypot(deltaX, deltaY) > 0.5) {
+          setX = Math.max(-48, Math.min(48, setX + deltaX * RETENTION));
+          setY = Math.max(-48, Math.min(48, setY + deltaY * RETENTION));
+          setRot = Math.max(-8, Math.min(8, setRot + deltaRot * RETENTION));
+          hasSet = true;
+        }
+
+        fragA.style.setProperty('--tx', `${setX.toFixed(2)}px`);
+        fragA.style.setProperty('--ty', `${setY.toFixed(2)}px`);
+        fragA.style.setProperty('--yield-rot', `${setRot.toFixed(2)}deg`);
+
+        if (hasSet) {
+          fragA.dataset.state = 'set';
+          root.style.setProperty('--bend', `${(setY * 0.25).toFixed(2)}px`);
+          seam.dataset.state = 'trace';
+          trace.textContent = `a: set (${setX.toFixed(1)}, ${setY.toFixed(1)})`;
+        } else {
+          fragA.dataset.state = 'drifting';
+          root.style.setProperty('--bend', '0px');
+          seam.dataset.state = 'quiet';
+          trace.textContent = '';
+        }
+      }
+
+      field.addEventListener('pointermove', (e) => {
+        updateFromPointer(e.clientX, e.clientY);
+      });
+
+      field.addEventListener('pointerleave', releaseToSet);
+    })();
+  </script>
+</body>
+
+</html>

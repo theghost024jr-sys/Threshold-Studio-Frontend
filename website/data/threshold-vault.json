@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-17T11:29:45.575972+00:00",
+  "generatedAt": "2026-12-15T15:55:34.914552+00:00",
   "authorship": "echoroot & theghost",
   "counts": {
-    "markdown": 24,
-    "publishedMarkdown": 21,
+    "markdown": 25,
+    "publishedMarkdown": 22,
     "entities": 0,
     "chambers": 3,
     "translations": 0
@@ -883,6 +883,36 @@
       ],
       "assets": [],
       "body": "# Projects\n\nPublic projects from Threshold will collect here.\n\n[[../index|Back to Threshold]]"
+    },
+    {
+      "id": "rain-loom",
+      "title": "Rain Loom",
+      "relativePath": "_publish/rain-loom.md",
+      "kind": "note",
+      "category": null,
+      "chamber": null,
+      "route": null,
+      "entries": [],
+      "exits": [],
+      "neighbors": [],
+      "asset": null,
+      "publish": true,
+      "draft": false,
+      "tags": [],
+      "description": "A small place where falling rain gathers on threads.",
+      "type": "chamber",
+      "map": null,
+      "physics": {},
+      "weather": {},
+      "characters": [],
+      "connections": [
+        "housegarden"
+      ],
+      "page": {},
+      "html": "/rain-loom.html",
+      "links": [],
+      "assets": [],
+      "body": "# Rain Loom\n\nStatus: pending Threshold's decision.\n\nBetween rain and the ground there is a frame of threads. Touch one and a\ndroplet gathers; touch it again and the thread is bare. The pattern is held\nonly for this visit. It makes no claim about what the wider world will do."
     }
   ],
   "nodes": [
@@ -1172,6 +1202,18 @@
       "characters": [],
       "connections": [],
       "html": null
+    },
+    {
+      "id": "rain-loom",
+      "type": "chamber",
+      "map": null,
+      "physics": {},
+      "weather": {},
+      "characters": [],
+      "connections": [
+        "housegarden"
+      ],
+      "html": "/rain-loom.html"
     }
   ],
   "entities": [],

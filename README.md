@@ -54,6 +54,20 @@ For an isolated CI-style build, install the root and Portal dependencies, then r
 repository-owned outputs within that checkout on Windows as well as Linux;
 external vault paths remain unchanged.
 
+## Return Hub persistence
+
+The Return Hub API expects a Cloudflare D1 binding named `RETURN_HUB_DB`.
+Apply `migrations/0001_return_hub.sql` to that database before enabling the
+binding. D1 stores only an opaque browser-session receipt and its
+`awaiting_validation` status; the selected return text remains in
+`sessionStorage` and is revealed as recorded only after the Worker confirms the
+atomic D1 batch.
+
+This checkout has no D1 database ID or binding configured in `wrangler.toml`.
+Until a real binding is configured, the API returns `503` and the Return Hub
+keeps its evidence unconfirmed rather than falling back to browser storage as
+authority.
+
 ## Spiral Reflection
 
 [`/spiral-reflection.html`](website/spiral-reflection.html) presents the original

@@ -57,8 +57,10 @@ let cachedPngMap = null;
 let cachedRouteLayers = null;
 const cachedCorpora = new Map();
 const cachedChambers = new Map();
+const RETURN_HUB_SESSION_COOKIE = "threshold_return_session";
+const RETURN_HUB_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function json(data, status = 200) {
+function json(data, status = 200, responseHeaders = {}) {
   const payload = data && typeof data === "object" && !Array.isArray(data)
     ? { version: VERSION, ...data }
     : data;
@@ -66,9 +68,149 @@ function json(data, status = 200) {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store"
+      "cache-control": "no-store",
+      ...responseHeaders
     }
   });
+}
+
+function returnHubSessionId(request) {
+  const cookiePrefix = `${RETURN_HUB_SESSION_COOKIE}=`;
+  const cookie = (request.headers.get("cookie") || "")
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(cookiePrefix));
+  const sessionId = cookie?.slice(cookiePrefix.length);
+  return sessionId && RETURN_HUB_UUID_PATTERN.test(sessionId) ? sessionId : null;
+}
+
+function publicReturnHubState(row) {
+  if (!row) {
+    return null;
+  }
+  return {
+    submissionId: row.submission_id,
+    status: row.status,
+    updatedAt: row.updated_at
+  };
+}
+
+function returnHubCookie(sessionId, request) {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${RETURN_HUB_SESSION_COOKIE}=${sessionId}; Path=/api/return-hub; HttpOnly; SameSite=Lax${secure}`;
+}
+
+async function handleReturnHubRequest(request, env, trace) {
+  const url = new URL(request.url);
+  const isStateRoute = url.pathname === "/api/return-hub/state";
+  const isCommitRoute = url.pathname === "/api/return-hub/commit";
+
+  if (!isStateRoute && !isCommitRoute) {
+    return url.pathname.startsWith("/api/return-hub/")
+      ? json({ error: "Return Hub endpoint not found" }, 404)
+      : null;
+  }
+  if (isStateRoute && request.method !== "GET") {
+    return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+  }
+  if (isCommitRoute && request.method !== "POST") {
+    return json({ error: "Method not allowed" }, 405, { allow: "POST" });
+  }
+  if (!env.RETURN_HUB_DB
+    || typeof env.RETURN_HUB_DB.prepare !== "function"
+    || typeof env.RETURN_HUB_DB.batch !== "function") {
+    log("error", "return_hub.database_unavailable", trace);
+    return json({ error: "Return Hub persistence is not configured" }, 503);
+  }
+
+  if (isStateRoute) {
+    const sessionId = returnHubSessionId(request);
+    if (!sessionId) {
+      return json({ state: null });
+    }
+    try {
+      const row = await env.RETURN_HUB_DB
+        .prepare("SELECT submission_id, status, updated_at FROM return_hub_state WHERE session_id = ?")
+        .bind(sessionId)
+        .first();
+      return json({ state: publicReturnHubState(row) });
+    } catch (error) {
+      log("error", "return_hub.state_read_failed", trace, {
+        error: error?.message || "unknown error"
+      });
+      return json({ error: "Return Hub state could not be read" }, 503);
+    }
+  }
+
+  const origin = request.headers.get("origin");
+  if (origin && origin !== url.origin) {
+    return json({ error: "Cross-origin Return Hub writes are not allowed" }, 403);
+  }
+  if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+    return json({ error: "Return Hub commits require JSON" }, 415);
+  }
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > 256) {
+    return json({ error: "Return Hub commit is too large" }, 413);
+  }
+
+  let payload;
+  try {
+    const body = await request.text();
+    if (body.length > 256) {
+      return json({ error: "Return Hub commit is too large" }, 413);
+    }
+    payload = JSON.parse(body);
+  } catch {
+    return json({ error: "Return Hub commit must contain valid JSON" }, 400);
+  }
+  if (!RETURN_HUB_UUID_PATTERN.test(payload?.submissionId || "")) {
+    return json({ error: "A valid submissionId is required" }, 400);
+  }
+
+  const existingSessionId = returnHubSessionId(request);
+  const sessionId = existingSessionId || crypto.randomUUID();
+  const updatedAt = new Date().toISOString();
+  try {
+    const results = await env.RETURN_HUB_DB.batch([
+      env.RETURN_HUB_DB.prepare(`
+        INSERT INTO return_hub_state (session_id, submission_id, status, updated_at)
+        VALUES (?, ?, 'awaiting_validation', ?)
+        ON CONFLICT(session_id) DO UPDATE SET
+          submission_id = excluded.submission_id,
+          status = excluded.status,
+          updated_at = excluded.updated_at
+        WHERE return_hub_state.submission_id <> excluded.submission_id
+      `).bind(sessionId, payload.submissionId, updatedAt),
+      env.RETURN_HUB_DB
+        .prepare("SELECT session_id, submission_id, status, updated_at FROM return_hub_state WHERE session_id = ?")
+        .bind(sessionId)
+    ]);
+
+    if (!Array.isArray(results)
+      || results.length !== 2
+      || results.some((result) => result?.success !== true)) {
+      throw new Error("D1 did not confirm every Return Hub batch statement");
+    }
+    const row = results[1]?.results?.[0];
+    if (!row
+      || row.session_id !== sessionId
+      || row.submission_id !== payload.submissionId
+      || row.status !== "awaiting_validation") {
+      log("warn", "return_hub.commit_superseded", trace);
+      return json({ error: "Return Hub commit was superseded" }, 409);
+    }
+
+    const headers = existingSessionId
+      ? {}
+      : { "set-cookie": returnHubCookie(sessionId, request) };
+    return json({ state: publicReturnHubState(row) }, 200, headers);
+  } catch (error) {
+    log("error", "return_hub.commit_failed", trace, {
+      error: error?.message || "unknown error"
+    });
+    return json({ error: "Return Hub commit could not be confirmed" }, 503);
+  }
 }
 
 function normalizeRoute(value) {
@@ -655,6 +797,9 @@ async function buildEthosChamberPayload(env, request, trace, limit = 220) {
 export async function handleRequest(request, env, trace) {
   const url = new URL(request.url);
 
+  if (url.pathname.startsWith("/api/return-hub/")) {
+    return handleReturnHubRequest(request, env, trace);
+  }
   if (url.pathname === "/portal/index.html") {
     return Response.redirect(new URL("/portal/", request.url), 308);
   }

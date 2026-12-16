@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-17T11:29:45.575972+00:00",
+  "generatedAt": "2026-12-15T15:55:34.914552+00:00",
   "authorship": "echoroot & theghost",
   "dataPath": "/data/threshold-vault.json",
   "counts": {
-    "markdown": 24,
-    "publishedMarkdown": 21,
+    "markdown": 25,
+    "publishedMarkdown": 22,
     "entities": 0,
     "chambers": 3,
     "translations": 0

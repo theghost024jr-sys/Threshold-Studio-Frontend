@@ -41,6 +41,7 @@ for (const width of [320, 390, 1280]) {
     await expect(page).toHaveTitle("The Lighthouse That Got Tired of Being Right");
     await expect(page.locator(".place--lighthouse")).toHaveClass(/is-visible/);
     await expect(page.locator(".place--cog .gear-neighbor")).toHaveCSS("animation-play-state", "paused");
+    await expect(page.locator(".place--lighthouse .history-rail__position")).toHaveText("0 / 9");
     const panels = await page.locator(".place").evaluateAll((places) => places.map((place) => ({
       top: place.offsetTop,
       height: place.offsetHeight,
@@ -66,6 +67,9 @@ for (const width of [320, 390, 1280]) {
     await expect(page.locator(".place--lighthouse")).toHaveAttribute("data-step", "7");
     await page.getByRole("button", { name: names[0] }).press("ArrowRight");
     await expect(page.locator(".place--lighthouse")).toHaveAttribute("data-step", "8");
+    await expect(page.locator(".place--lighthouse .history-rail__position")).toHaveText("9 / 9");
+    await expect(page.locator(".place--lighthouse .history-rail__mark.is-current")).toHaveCount(1);
+    await expect(page.locator(".place--lighthouse .history-rail__mark.is-seen")).toHaveCount(9);
     await expect(page.locator("#world")).not.toHaveClass(/has-convergence/);
     await expect(page.locator("#ending")).toBeHidden();
     for (const name of names.slice(1)) {

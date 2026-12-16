@@ -38,7 +38,9 @@ test("presents the existing Seed journey without inventing authority", async () 
   assert.match(accessFlow, /awaiting validation/);
   assert.match(accessFlow, /dataset\.seedState = "carried"/);
   assert.doesNotMatch(accessFlow, /Seed received|Return Seed to Hub/);
-  assert.match(hub, /Returns remain awaiting validation\./);
+  assert.match(hub, /data-return-hub/);
+  assert.match(hub, /data-hub-return-reading/);
+  assert.doesNotMatch(hub, /data-hub-seed-archive|Returned Seeds/);
   assert.match(entry, /threshold:access-flow-ready/);
   assert.match(entry, /Returned to the Hub · awaiting validation/);
   assert.doesNotMatch(entry, /Returned to the Hub.*(?:accepted|canonical)/i);

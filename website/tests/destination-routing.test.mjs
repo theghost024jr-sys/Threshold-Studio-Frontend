@@ -16,49 +16,32 @@ const hubDestinations = [
   "contact.html"
 ];
 
-test("routes Hub cards to owned destination pages", async () => {
-  const hub = await readFile(new URL("../hub.html", import.meta.url), "utf8");
+test("routes Entry Hub destinations to owned pages", async () => {
+  const hub = await readFile(new URL("../index.html", import.meta.url), "utf8");
   for (const destination of hubDestinations) {
-    assert.match(hub, new RegExp(`href=["']${destination}["']`));
+    assert.match(hub, new RegExp(`href=["']/?${destination}["']`));
   }
   assert.doesNotMatch(hub, /href=["']spoke\.html/);
 });
 
-test("renders first-level Hub routes as a connected, depth-aware field", async () => {
-  const [hub, graph] = await Promise.all([
-    readFile(new URL("../hub.html", import.meta.url), "utf8"),
-    readFile(new URL("../scripts/hub-graph.js", import.meta.url), "utf8")
-  ]);
-
-  assert.match(hub, /<svg class="hub-graph-canvas" data-hub-graph-canvas/);
-  assert.match(hub, /data-graph-link="house" class="hub-graph-link hub-graph-link--house"/);
-  assert.match(hub, /data-graph-node="house" data-world-slit href="housegarden\.html"/);
-  assert.match(hub, /data-graph-node="ethos" data-hub-scaffold href="ethos\.html" hidden/);
-  assert.match(hub, /data-graph-node="contact" data-hub-scaffold href="contact\.html" hidden/);
-  assert.match(hub, /data-hub-vault-evidence/);
-  assert.match(hub, /transform: perspective\(1200px\)/);
-  assert.match(hub, /src="\/scripts\/hub-graph\.js(?:\?[^"]*)?"/);
-  assert.match(graph, /graph\.addEventListener\("pointermove"/);
-  assert.match(graph, /graph\.addEventListener\("wheel"/);
-  assert.match(graph, /const syncThreads =/);
-  assert.match(graph, /querySelectorAll\("\[data-graph-link\]"\)/);
-  assert.match(graph, /fetch\("\/data\/threshold-vault\.json"/);
-  assert.match(graph, /data-vault-evidence/);
-  for (const documentId of ["housegarden", "herbroom", "herbroom-threshold-east", "basin", "old-forest"]) {
-    assert.match(graph, new RegExp(`"${documentId}"`));
-  }
-  assert.match(graph, /threshold:access-flow-ready/);
-  assert.match(graph, /awaiting validation/);
-  assert.match(graph, /threshold:hub-vault-evidence-revealed/);
-  assert.match(graph, /Math\.min\(1\.08, Math\.max\(0\.94/);
-  assert.match(graph, /prefers-reduced-motion: reduce/);
-});
-
-test("warms the existing Entry Hub without replacing its route structure", async () => {
-  const [hub, routes] = await Promise.all([
+test("keeps the Return Hub distinct from the protected Entry Hub", async () => {
+  const [entry, returnHub] = await Promise.all([
     readFile(new URL("../index.html", import.meta.url), "utf8"),
     readFile(new URL("../hub.html", import.meta.url), "utf8")
   ]);
+
+  assert.match(entry, /data-entry-chamber/);
+  assert.match(entry, /hub-oort-field/);
+  assert.match(returnHub, /<title>Return Hub · Threshold<\/title>/);
+  assert.match(returnHub, /data-return-hub/);
+  assert.match(returnHub, /data-hub-return-reading/);
+  assert.match(returnHub, /hub-return-state\.js/);
+  assert.match(returnHub, /styles\/return-hub\.css/);
+  assert.doesNotMatch(returnHub, /data-entry-chamber|data-hub-reactor|hub-oort|fibonacci-entry\.js|entry-warmth\.js|main-hub-runtime\.js|hub-graph\.js/);
+});
+
+test("warms the preserved Entry Hub without replacing its route structure", async () => {
+  const hub = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const warmth = await readFile(new URL("../scripts/entry-warmth.js", import.meta.url), "utf8");
 
   assert.match(hub, /--season-color:/);
@@ -107,7 +90,6 @@ test("warms the existing Entry Hub without replacing its route structure", async
   assert.match(warmth, /signal\.addEventListener\("dblclick"/);
   assert.match(warmth, /window\.location\.assign\(link\.href\)/);
   assert.match(warmth, /function wireRouteConstellations\(oortCloud\)/);
-  assert.match(routes, /data-hub-topology/);
   assert.match(warmth, /const routeTopology/);
   assert.match(warmth, /const updateTopology = \(route\)/);
   assert.match(warmth, /"house and garden": \{/);
@@ -183,25 +165,31 @@ test("keeps the World Map holding node attached to the canonical Fib 13 Hub", as
   const map = await readFile(new URL("../world-map.html", import.meta.url), "utf8");
 
   assert.match(map, /world-map-node--holding" href="index\.html"/);
-  assert.match(map, /<strong>Threshold Hub<\/strong>/);
+  assert.match(map, /<strong>Hub Entry<\/strong>/);
   assert.doesNotMatch(map, /world-map-node--holding" href="hub\.html"/);
 });
 
-test("retires the legacy Return page in favour of the Main Hub", async () => {
+test("keeps the Return Hub separate from the Main Hub runtime", async () => {
   await assert.rejects(
     readFile(new URL("../hub-return.html", import.meta.url), "utf8"),
     { code: "ENOENT" }
   );
 
-  const hub = await readFile(new URL("../hub.html", import.meta.url), "utf8");
+  const [entry, hub] = await Promise.all([
+    readFile(new URL("../index.html", import.meta.url), "utf8"),
+    readFile(new URL("../hub.html", import.meta.url), "utf8")
+  ]);
 
+  assert.match(entry, /main-hub-runtime\.js/);
+  assert.doesNotMatch(hub, /main-hub-runtime\.js|main-hub-experience\.js/);
+  assert.match(hub, /data-return-hub/);
   assert.match(hub, /data-hub-return-reading/);
   assert.match(hub, /hub-return-state\.js/);
   assert.doesNotMatch(hub, /hub-public-runtime\.js/);
 });
 
-test("ships the Fib 13 Hub reactor interaction contract", async () => {
-  const hub = await readFile(new URL("../hub.html", import.meta.url), "utf8");
+test("ships the Entry Hub reactor interaction contract", async () => {
+  const hub = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const reactor = await readFile(
     new URL("../scripts/fibonacci-entry.js", import.meta.url),
     "utf8"

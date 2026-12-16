@@ -66,6 +66,23 @@
         }
         .object:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
         .object--book { border-radius: 15%; }
+        .history-rail {
+            position: absolute; z-index: 3; right: clamp(20px, 3vw, 44px); bottom: 8%;
+            display: grid; grid-template-columns: auto auto; align-items: center; gap: .7rem;
+            color: #e8dfc7a8; font: 9px/1 system-ui, sans-serif; letter-spacing: .16em;
+            text-transform: uppercase; pointer-events: none;
+        }
+        .history-rail__position { min-width: 3.2rem; text-align: right; }
+        .history-rail__marks { display: flex; align-items: center; gap: 5px; }
+        .history-rail__mark {
+            width: 3px; height: 3px; border-radius: 50%; background: #e8dfc747;
+            transition: width .35s ease, height .35s ease, background-color .35s ease, box-shadow .35s ease;
+        }
+        .history-rail__mark.is-seen { background: #d8c18b9e; }
+        .history-rail__mark.is-current {
+            width: 7px; height: 7px; background: #ffe6aa;
+            box-shadow: 0 0 10px #f6d99480;
+        }
         .shared-light {
             position: absolute; z-index: 3; left: var(--light-x); top: var(--light-y);
             width: var(--light-length); height: calc(var(--light-length) * .4);
@@ -257,6 +274,7 @@
         @media (max-width: 760px) {
             .place-name { top: 1.2rem; left: 1.2rem; }
             .voice { left: 6%; bottom: 8%; max-width: 58%; font-size: clamp(15px, 4vw, 18px); }
+            .history-rail { right: 6%; bottom: 3.5%; gap: .5rem; }
         }
         @media (max-width: 380px) {
             .voice { max-width: 65%; font-size: 15px; }
@@ -722,9 +740,29 @@
             const key = place.dataset.place;
             const voice = place.querySelector('.voice');
             const object = place.querySelector('.object');
+            const historyRail = document.createElement('div');
+            historyRail.className = 'history-rail';
+            historyRail.setAttribute('aria-hidden', 'true');
+            historyRail.innerHTML = `
+                <span class="history-rail__position">0 / ${DATA[key].acts.length}</span>
+                <span class="history-rail__marks">
+                    ${DATA[key].acts.map(() => '<span class="history-rail__mark"></span>').join('')}
+                </span>
+            `;
+            place.append(historyRail);
+            const historyPosition = historyRail.querySelector('.history-rail__position');
+            const historyMarks = [...historyRail.querySelectorAll('.history-rail__mark')];
             let dragStart;
             let suppressClick = false;
             voice.textContent = DATA[key].acts[0];
+            function updateHistoryRail() {
+                const perspective = state[key];
+                historyPosition.textContent = `${perspective.current + 1} / ${DATA[key].acts.length}`;
+                historyMarks.forEach((mark, index) => {
+                    mark.classList.toggle('is-seen', perspective.seen.has(index));
+                    mark.classList.toggle('is-current', perspective.current === index);
+                });
+            }
             function showStep(next) {
                 const perspective = state[key];
                 perspective.current = next;
@@ -732,6 +770,7 @@
                 voice.textContent = DATA[key].acts[perspective.current];
                 place.dataset.step = perspective.current;
                 place.classList.add('is-open');
+                updateHistoryRail();
                 if (key === 'lighthouse') positionObjects();
                 if (key === 'cog') refreshCog();
                 if (allSeen(6)) world.classList.add('has-convergence');

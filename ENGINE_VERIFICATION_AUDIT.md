@@ -124,6 +124,7 @@ Pylance references for `reflect_circuit_mirror()`, `evaluate_pressure()`, and `e
 
 - `python -m pytest tests -q` — **263 passed in 18.64s**.
 - `python -m pytest tests/test_topology.py tests/test_pressure.py tests/test_circuit_mirror.py tests/test_demand_lineage.py tests/test_fib_flower_scenario_001_diff.py tests/test_return_loop.py -q` — **73 passed in 5.15s**.
+- `python -m pytest tests/test_node_physics.py tests/test_navigation.py tests/test_uncertainty.py tests/test_force.py -q` — **14 passed in 4.96s**.
 - `test_fib_flower_scenario_001_diff.py::test_repeated_observation_does_not_establish_persistent_identity` confirms missing lineage is detected as a provenance error in that scenario; it does not prescribe automatic identity persistence.
 - Read the Engine API, graph, worldstate driver/snapshot, recovery, player-contract, and package-export implementations.
 - Compared the runtime routes with the browser Engine interface and the repository’s Engine contracts.
@@ -138,16 +139,16 @@ These read-only checks extend the earlier audit. They did not inspect vault mate
 
 ### Engine math and edge-condition candidates
 
-The following behaviors were reproduced, but are not all established defects:
+These behaviors were reproduced and traced through their consumers. They are not all established defects:
 
-| Candidate | Observed behavior | Classification / ruling needed |
+| Candidate | Reproduction and observed outcome | Downstream effect and classification |
 |---|---|---|
-| Force replay | `integrate_node()` accepts a force at a later world tick even when its pressure sequence equals the node's last integrated sequence; the probe moved the node again. | Confirmed behavior; whether force results must be consumed once is not settled by the inspected contract/tests. |
-| Basin-rim crossing | `navigate_garden()` can return `crossed_basin_rim=True` from previous/current pressure values even when the current position names a new basin; it receives no prior basin identity. | Unresolved semantics: decide whether pressure-threshold crossing alone is sufficient or whether continuous same-basin movement is required. |
-| Uncertainty coefficients | The evaluator returns `unresolved * coefficient` values and a defer flag; it does not apply damping to state. | Documented multiplication; the meaning and downstream use of each value remain unspecified. |
-| Force candidate skips | Invalid, direction-unavailable, and zero-distance candidates produce no vector contribution and can collapse to `NO_VALID_RELATIONSHIP`/undirected load. | Confirmed behavior; whether these causes need distinct diagnostics is unresolved. |
+| Force replay | Integrating a force with `pressure_sequence=1`, tick 2, and vector `(0.6321205588, 0)` against a node at sequence 1 / last tick 1 accepts it and moves the node by that vector. `integrate_node()` rejects lower sequences but permits equality. | Physics can feed motion into structural observations in the test return-loop composition, but no production caller consumes the pipeline. Tests cover lower sequences, not replay/equality. Whether a force must be consumed once is unresolved. |
+| Basin-rim crossing | A `PlayerTopologyPosition` with pressure `.8` in basin `"new"`, previous pressure `.2`, and rim `.5` returns `crossed_basin_rim=True`; the function receives no previous basin ID. | Only tests call `navigate_garden()`; no downstream Engine transition consumes the boolean. Whether crossing requires same-basin continuity is unresolved. |
+| Uncertainty coefficients | Unresolved `.8`, threshold `.5`, and four coefficients of `1` return `defers_resolution=True` and damping fields `.8`; the evaluator does not change any state. | No Engine/test caller consumes these values. README calls them bounded damping values but does not define whether they represent damping amount or retention. Multiplication is documented behavior; downstream use is unresolved. |
+| Force candidate skips | An attractive component with an invalid candidate yields no force contribution and an undirected load with reason `NO_VALID_RELATIONSHIP`; zero-distance candidates also produce no direction. | Structural evaluation records gross/effective force and tension but does not inspect `undirected_load`. Skip behavior is confirmed; distinct diagnostics are a contract question. |
 
-The probes do not justify changing behavior until the relevant semantics are established.
+These are investigation candidates, not implementation instructions. Do not change behavior until the relevant semantics are established.
 
 ### Repository contract collision check
 
@@ -163,4 +164,31 @@ A bounded comparison of `README.md`, `THRESHOLD-META-ENGINE-CONTRACT.md`, `REPOS
 
 ### Vault work remains gated
 
-No vault notes or retirement records were inspected. The requested Engine and collision archaeology can proceed once Doug supplies the authorized reading list with declared statuses and any relevant retirement/supersession records.
+No vault notes or retirement records were inspected. The user supplied a bounded candidate list explicitly marked recommendation-only, not authorization or an audit; its quoted statuses are not treated as authority. In particular, metadata `status: active` remains distinct from an in-body finding disposition of `RETIRED`.
+
+Vault archaeology remains pending Doug's authorized reading list and scope, with declared statuses and relevant retirement/supersession records.
+
+## Recovery, worldstate, and test-oracle follow-up
+
+The following are repository-only findings. Runtime behaviors and test results are recorded as observed; recommendations remain gated on contract semantics.
+
+### Recovery/worldstate edge cases
+
+- **Recovery checkpoint provenance:** a stale-code error at tick 900 / topology version 999 with a checkpoint at tick 1 / version 14 produced `REEVALUATE` from `FORCE`, with `authoritative_state_preserved=True`. The selection path does not compare the error's tick/version with the checkpoint. The README requires reevaluation from a trustworthy checkpoint, but the inspected contract does not state whether these fields must match or may be replayed across; classify this as an unresolved checkpoint-compatibility rule, not yet a confirmed defect.
+- **Worldstate source-tick provenance:** `advance_worldstate()` accepts an arbitrary `tick_id`, while its adapter inputs carry no common source-tick/version check. Mixed-age snapshots therefore cannot be identified by the output. Whether callers guarantee same-tick inputs or the driver must enforce this remains unspecified.
+- **Non-finite weather input:** a NaN aggregate makes every weather threshold comparison false and falls through to `FOG`. This is a confirmed behavior; whether non-finite fields are prohibited at this boundary needs contract confirmation. Treating invalid numeric input as ordinary weather risks hiding corrupt data.
+
+### Test-oracle limitations
+
+- The Fib Flower diff tests check that deltas are numeric and correctly shaped, but not that foreign-source availability changes any measured delta. This is a coverage gap, not evidence that the implementation produces zero deltas.
+- Return-loop resolution tests exclude selected proposal types and check settling/rest for their fixture, but do not assert all structural health indicators or regimes.
+- Worldstate tests use cooperative adapters that return the expected events/flows; they verify aggregation/orchestration, not independent enforcement of those policies.
+- Recovery replay tests exercise a test-local arithmetic helper, not checkpoint restoration or the `recover()` decision path.
+
+The six focused modules reviewed for these test-oracle findings passed: **38 passed**. Passing results establish their current assertions, not the unasserted behaviors above. No Engine code or tests were changed.
+
+## Hub identity correction
+
+The route/atlas audit found that the World Map labeled `/index.html` as “Threshold Hub” even though the topology names it “Hub Entry”; `/hub.html` is the separate “Return Hub” entry. I changed only the map label to “Hub Entry”, leaving its link and both Hub pages untouched.
+
+The focused route, atlas, and canary checks passed: `node --test website/tests/world-map-atlas.test.mjs website/tests/route-layers.test.mjs website/tests/gate4-canary-coverage.test.mjs` — **9 passed**. The atlas test verifies route presence, not label-to-place identity, which is why the mismatch was not caught.

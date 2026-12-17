@@ -1,6 +1,7 @@
+import { confirmJourneyTransition } from "./journey-authority.js";
+
 const reading = document.querySelector("[data-hub-return-reading]");
 const continuation = document.querySelector("[data-hub-return-continuation]");
-
 const seamsByOrigin = new Map([
   ["Ocean", ["/portal/deepwater", "Continue into Deepwater"]],
   ["Deepwater", ["/portal/first-door", "Let the First Door open"]],
@@ -37,7 +38,16 @@ function readReturnState() {
       origin: state.origin.trim(),
       value: state.value.trim(),
       detail: state.detail.trim(),
-      submissionId
+      submissionId,
+      ...(typeof state.engineNodeId === "string"
+        ? { engineNodeId: state.engineNodeId }
+        : {}),
+      ...(typeof state.engineTransitionId === "string"
+        ? { engineTransitionId: state.engineTransitionId }
+        : {}),
+      ...(Array.isArray(state.engineSourceEventIds)
+        ? { engineSourceEventIds: state.engineSourceEventIds.filter((id) => typeof id === "string") }
+        : {})
     };
   } catch (error) {
     console.warn("Threshold Return state could not be restored.", error);
@@ -70,13 +80,38 @@ async function initializeReturnHub() {
 
   const state = readReturnState();
   if (state) {
+    if (state.origin === "Seed Return") {
+      if (
+        !state.engineTransitionId
+        || !Array.isArray(state.engineSourceEventIds)
+        || state.engineSourceEventIds.length === 0
+      ) {
+        throw new Error("Seed Return evidence lacks Engine transition provenance");
+      }
+      const authoritative = await confirmJourneyTransition(
+        state.engineNodeId || state.value,
+        state.engineTransitionId
+      );
+      if (
+        !authoritative
+        || authoritative.transitionId !== state.engineTransitionId
+        || JSON.stringify(authoritative.sourceEventIds)
+          !== JSON.stringify(state.engineSourceEventIds)
+      ) {
+        throw new Error("Seed Return Engine provenance could not be confirmed");
+      }
+    }
     reading.textContent = `Unvalidated session evidence from ${state.origin}: ${state.value}. ${state.detail} Awaiting confirmation.`;
     const response = await fetch("/api/return-hub/commit", {
       method: "POST",
       headers: { "content-type": "application/json" },
       credentials: "same-origin",
       cache: "no-store",
-      body: JSON.stringify({ submissionId: state.submissionId })
+      body: JSON.stringify({
+        submissionId: state.submissionId,
+        engineTransitionId: state.engineTransitionId,
+        engineSourceEventIds: state.engineSourceEventIds
+      })
     });
     if (!response.ok) {
       throw new Error(`Return Hub commit unavailable (${response.status})`);

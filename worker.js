@@ -88,11 +88,98 @@ function publicReturnHubState(row) {
   if (!row) {
     return null;
   }
-  return {
+  const state = {
     submissionId: row.submission_id,
     status: row.status,
     updatedAt: row.updated_at
   };
+  if (row.engine_transition_id) {
+    let sourceEventIds = [];
+    try {
+      sourceEventIds = JSON.parse(row.engine_source_event_ids || "[]");
+    } catch {
+      sourceEventIds = [];
+    }
+    state.engineTransitionId = row.engine_transition_id;
+    state.engineSourceEventIds = sourceEventIds;
+  }
+  return state;
+}
+
+async function handleEngineRequest(request, env, trace) {
+    const url = new URL(request.url);
+    const isTick = url.pathname === "/api/engine/tick";
+    const inputMatch = url.pathname.match(/^\/api\/engine\/input\/([A-Za-z0-9._-]+)$/);
+    const stateMatch = url.pathname.match(/^\/api\/engine\/state\/([A-Za-z0-9._-]+)$/);
+    if (!isTick && !inputMatch && !stateMatch) {
+      return null;
+    }
+    if ((isTick || stateMatch) && request.method !== "GET") {
+      return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+    }
+    if (inputMatch && request.method !== "POST") {
+      return json({ error: "Method not allowed" }, 405, { allow: "POST" });
+    }
+    if (!env.ENGINE_API_ORIGIN) {
+      log("error", "engine.unavailable", trace, { reason: "origin-not-configured" });
+      return json({ error: "Engine persistence is not configured" }, 503);
+    }
+    if (inputMatch) {
+      const origin = request.headers.get("origin");
+      if (origin && origin !== url.origin) {
+        return json({ error: "Cross-origin Engine writes are not allowed" }, 403);
+      }
+      if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+        return json({ error: "Engine writes require JSON" }, 415);
+      }
+    }
+
+    let target;
+    try {
+      target = new URL(env.ENGINE_API_ORIGIN);
+    } catch {
+      log("error", "engine.unavailable", trace, { reason: "invalid-origin" });
+      return json({ error: "Engine persistence is not configured" }, 503);
+    }
+    target.pathname = isTick
+      ? "/tick"
+      : stateMatch
+        ? `/state/${stateMatch[1]}`
+        : `/input/${inputMatch[1]}`;
+    target.search = stateMatch ? url.search : "";
+    const headers = new Headers({
+      accept: "application/json"
+    });
+    if (inputMatch) {
+      headers.set("content-type", "application/json");
+      const body = await request.text();
+      if (body.length > 4096) return json({ error: "Engine intent is too large" }, 413);
+      request = new Request(target, {
+        method: "POST",
+        headers,
+        body
+      });
+    } else {
+      request = new Request(target, { method: "GET", headers });
+    }
+    if (env.ENGINE_API_TOKEN) {
+      request.headers.set("authorization", `Bearer ${env.ENGINE_API_TOKEN}`);
+    }
+    try {
+      const response = await fetch(request);
+      const responseHeaders = new Headers(response.headers);
+      responseHeaders.set("cache-control", "no-store");
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: responseHeaders
+      });
+    } catch (error) {
+      log("error", "engine.unavailable", trace, {
+        error: error?.message || "unknown error"
+      });
+      return json({ error: "Engine unavailable" }, 503);
+    }
 }
 
 function returnHubCookie(sessionId, request) {
@@ -104,6 +191,7 @@ async function handleReturnHubRequest(request, env, trace) {
   const url = new URL(request.url);
   const isStateRoute = url.pathname === "/api/return-hub/state";
   const isCommitRoute = url.pathname === "/api/return-hub/commit";
+  const provenanceEnabled = env.RETURN_HUB_ENGINE_PROVENANCE === "enabled";
 
   if (!isStateRoute && !isCommitRoute) {
     return url.pathname.startsWith("/api/return-hub/")
@@ -130,7 +218,9 @@ async function handleReturnHubRequest(request, env, trace) {
     }
     try {
       const row = await env.RETURN_HUB_DB
-        .prepare("SELECT submission_id, status, updated_at FROM return_hub_state WHERE session_id = ?")
+        .prepare(provenanceEnabled
+          ? "SELECT submission_id, status, updated_at, engine_transition_id, engine_source_event_ids FROM return_hub_state WHERE session_id = ?"
+          : "SELECT submission_id, status, updated_at FROM return_hub_state WHERE session_id = ?")
         .bind(sessionId)
         .first();
       return json({ state: publicReturnHubState(row) });
@@ -150,14 +240,14 @@ async function handleReturnHubRequest(request, env, trace) {
     return json({ error: "Return Hub commits require JSON" }, 415);
   }
   const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > 256) {
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
     return json({ error: "Return Hub commit is too large" }, 413);
   }
 
   let payload;
   try {
     const body = await request.text();
-    if (body.length > 256) {
+    if (body.length > 4096) {
       return json({ error: "Return Hub commit is too large" }, 413);
     }
     payload = JSON.parse(body);
@@ -167,13 +257,38 @@ async function handleReturnHubRequest(request, env, trace) {
   if (!RETURN_HUB_UUID_PATTERN.test(payload?.submissionId || "")) {
     return json({ error: "A valid submissionId is required" }, 400);
   }
+  const engineTransitionId = typeof payload.engineTransitionId === "string"
+    && payload.engineTransitionId.length <= 160
+    ? payload.engineTransitionId
+    : null;
+  const engineSourceEventIds = Array.isArray(payload.engineSourceEventIds)
+    ? payload.engineSourceEventIds.filter((id) =>
+      typeof id === "string" && id.length > 0 && id.length <= 160
+    ).slice(0, 16)
+    : [];
+  if (provenanceEnabled && (
+    (engineTransitionId && engineSourceEventIds.length === 0)
+    || (!engineTransitionId && engineSourceEventIds.length > 0)
+  )) {
+    return json({ error: "Engine transition provenance must be complete" }, 400);
+  }
 
   const existingSessionId = returnHubSessionId(request);
   const sessionId = existingSessionId || crypto.randomUUID();
   const updatedAt = new Date().toISOString();
   try {
     const results = await env.RETURN_HUB_DB.batch([
-      env.RETURN_HUB_DB.prepare(`
+      env.RETURN_HUB_DB.prepare(provenanceEnabled ? `
+        INSERT INTO return_hub_state (session_id, submission_id, status, updated_at, engine_transition_id, engine_source_event_ids)
+        VALUES (?, ?, 'awaiting_validation', ?, ?, ?)
+        ON CONFLICT(session_id) DO UPDATE SET
+          submission_id = excluded.submission_id,
+          status = excluded.status,
+          updated_at = excluded.updated_at,
+          engine_transition_id = excluded.engine_transition_id,
+          engine_source_event_ids = excluded.engine_source_event_ids
+        WHERE return_hub_state.submission_id <> excluded.submission_id
+      ` : `
         INSERT INTO return_hub_state (session_id, submission_id, status, updated_at)
         VALUES (?, ?, 'awaiting_validation', ?)
         ON CONFLICT(session_id) DO UPDATE SET
@@ -181,9 +296,17 @@ async function handleReturnHubRequest(request, env, trace) {
           status = excluded.status,
           updated_at = excluded.updated_at
         WHERE return_hub_state.submission_id <> excluded.submission_id
-      `).bind(sessionId, payload.submissionId, updatedAt),
+      `).bind(...(provenanceEnabled ? [
+        sessionId,
+        payload.submissionId,
+        updatedAt,
+        engineTransitionId,
+        JSON.stringify(engineSourceEventIds)
+      ] : [sessionId, payload.submissionId, updatedAt])),
       env.RETURN_HUB_DB
-        .prepare("SELECT session_id, submission_id, status, updated_at FROM return_hub_state WHERE session_id = ?")
+        .prepare(provenanceEnabled
+          ? "SELECT session_id, submission_id, status, updated_at, engine_transition_id, engine_source_event_ids FROM return_hub_state WHERE session_id = ?"
+          : "SELECT session_id, submission_id, status, updated_at FROM return_hub_state WHERE session_id = ?")
         .bind(sessionId)
     ]);
 
@@ -799,6 +922,9 @@ export async function handleRequest(request, env, trace) {
 
   if (url.pathname.startsWith("/api/return-hub/")) {
     return handleReturnHubRequest(request, env, trace);
+  }
+  if (url.pathname.startsWith("/api/engine/")) {
+    return handleEngineRequest(request, env, trace);
   }
   if (url.pathname === "/portal/index.html") {
     return Response.redirect(new URL("/portal/", request.url), 308);

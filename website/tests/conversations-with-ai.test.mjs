@@ -54,13 +54,18 @@ test("the Court card is an unpublished source packet, not a published story", as
 
   const court = page.match(/<article class="cwa-card" data-archive-card data-category="court">[\s\S]*?<\/article>/);
   assert.ok(court, "Court card is present");
-  assert.match(court[0], /href="\/conversations-coming-soon\.html"/);
+  assert.match(court[0], /href="\/the-court\.html"/);
 });
 
-test("published stories open from their thumbnails and unfinished cards retain the placeholder", async () => {
-  const [page, placeholder] = await Promise.all([
+test("published stories open from their thumbnails and unfinished cards keep distinct branch addresses", async () => {
+  const [page, placeholder, ...branches] = await Promise.all([
     read("../conversations-with-ai.html"),
     read("../conversations-coming-soon.html"),
+    read("../the-court.html"),
+    read("../doug-entire-vault.html"),
+    read("../kesh-is-working.html"),
+    read("../ten-second-visit-to-the-ethyl.html"),
+    read("../please-stop-telling-me-to-click-the-button.html"),
   ]);
   const cards = [...page.matchAll(/<article class="cwa-card" data-archive-card[\s\S]*?<\/article>/g)];
   assert.ok(cards.length > 1);
@@ -76,12 +81,22 @@ test("published stories open from their thumbnails and unfinished cards retain t
   assert.match(chickpeas[0][0], /<a[^>]*href="\/Chickpeas%20%26%20Greens%20HTML\.html"[^>]*><img src="\/assets\/conversations\/chickpeas-and-greens\.svg"/);
   assert.doesNotMatch(page, /class="cwa-story"/);
   assert.doesNotMatch(page, /class="cwa-receipts"/);
-  for (const [card] of cards) {
-    if (!/href="\/naming-of-kaelen\.html"/.test(card) && !/data-category="architecture"/.test(card) && !/href="\/Chickpeas%20%26%20Greens%20HTML\.html"/.test(card)) {
-      assert.match(card, /href="\/conversations-coming-soon\.html"/);
-      assert.match(card, /Story forthcoming/);
-    }
+  const branchRoutes = [
+    "the-court.html",
+    "doug-entire-vault.html",
+    "kesh-is-working.html",
+    "ten-second-visit-to-the-ethyl.html",
+    "please-stop-telling-me-to-click-the-button.html",
+  ];
+  for (const route of branchRoutes) {
+    assert.match(page, new RegExp(`href="/${route}"`));
   }
+  for (const branch of branches) {
+    assert.match(branch, /Record status: unpublished/);
+    assert.match(branch, /href="\/conversations-with-ai\.html"/);
+    assert.match(branch, /href="\/world-map\.html"/);
+  }
+  assert.doesNotMatch(page, /class="cwa-card__link" href="\/conversations-coming-soon\.html"/);
   assert.match(placeholder, /The conversation is not here yet\. Stay tuned to Threshold\./);
   assert.match(placeholder, /href="\/?conversations-with-ai\.html"/);
   assert.match(page, /data-archive-filter="unresolved mistakes"[^>]*>Unresolved Mistakes<\/button>/);

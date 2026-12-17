@@ -1,4 +1,4 @@
-import { createEngineInterface } from "./engine-interface.js";
+import { createEngineInterface, resolveEngineEndpoint } from "./engine-interface.js";
 import { createMainHubEngineAdapter } from "./main-hub-engine-adapter.js";
 import { createMainHubRuntime } from "./main-hub-runtime.js";
 
@@ -7,7 +7,7 @@ const crossing = document.querySelector("[data-main-hub-first-crossing]");
 
 if (crossing) {
   const engineInterface = createEngineInterface({
-    endpoint: root.dataset.engineEndpoint,
+    endpoint: resolveEngineEndpoint(root.dataset.engineEndpoint),
     root,
   });
   const engine = createMainHubEngineAdapter({ engineInterface });

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0e">
+  <meta name="description" content="An isolated WebGL shader laboratory for Threshold visual experiments.">
+  <title>Threshold Shader Laboratory</title>
+  <link rel="stylesheet" href="/styles/shader-laboratory.css">
+</head>
+<body>
+  <header class="lab-header">
+    <a class="lab-brand" href="/world-map.html" aria-label="Return to the World Map">
+      <span class="lab-brand__mark" aria-hidden="true"></span>
+      Threshold
+    </a>
+    <p>Visual laboratory / WebGL</p>
+    <span class="lab-header__boundary">Presentation only</span>
+  </header>
+
+  <main class="lab" data-shader-lab>
+    <section class="lab-stage" aria-labelledby="lab-title">
+      <canvas id="shader-canvas" aria-label="Live Threshold shader preview" tabindex="0"></canvas>
+      <div class="lab-stage__veil" aria-hidden="true"></div>
+      <div class="lab-stage__heading">
+        <p class="eyebrow">GLSL / local simulation</p>
+        <h1 id="lab-title">Light can be tested<br>without becoming law.</h1>
+        <p>Original shader studies mapped to simulated Threshold conditions. No Engine state is read or written.</p>
+      </div>
+      <div class="lab-stage__readout" aria-label="Rendering performance">
+        <span><b data-fps>--</b> fps</span>
+        <span><b data-frame-time>--</b> ms</span>
+        <span data-render-status>Starting</span>
+      </div>
+      <p class="lab-stage__fallback" data-fallback hidden>This browser could not start WebGL. The controls remain available, but no shader preview can be rendered.</p>
+    </section>
+
+    <aside class="lab-panel" aria-label="Shader controls">
+      <section class="panel-section">
+        <div class="panel-section__heading">
+          <div>
+            <p class="eyebrow">Preset</p>
+            <h2>Visual study</h2>
+          </div>
+          <button class="icon-button" type="button" data-pause aria-pressed="false" aria-label="Pause shader animation">Pause</button>
+        </div>
+        <label>
+          Shader
+          <select data-preset>
+            <option value="ocean">Uncertain Ocean</option>
+            <option value="fib">Fib Field</option>
+            <option value="nodes">Node Filaments</option>
+          </select>
+        </label>
+        <p class="preset-note" data-preset-note>Layered waves and a small field of light, without a fixed narrative chronology.</p>
+      </section>
+
+      <section class="panel-section">
+        <p class="eyebrow">Visual parameters</p>
+        <div class="range-list">
+          <label>Intensity <output data-output="intensity">0.72</output><input data-control="intensity" type="range" min="0" max="1" step="0.01" value="0.72"></label>
+          <label>Speed <output data-output="speed">0.42</output><input data-control="speed" type="range" min="0" max="1.5" step="0.01" value="0.42"></label>
+          <label>Scale <output data-output="scale">1.00</output><input data-control="scale" type="range" min="0.35" max="3" step="0.01" value="1"></label>
+          <label>Palette phase <output data-output="palette">0.12</output><input data-control="palette" type="range" min="0" max="1" step="0.01" value="0.12"></label>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="panel-section__heading">
+          <div>
+            <p class="eyebrow">Simulated conditions</p>
+            <h2>Input, not authority</h2>
+          </div>
+        </div>
+        <p class="condition-note">These values feed uniforms only. They are synthetic presentation inputs and do not represent current Engine state.</p>
+        <p class="license-note">Built-in presets are original Threshold GLSL. Pasted third-party shader code remains local study material; verify its license before export or production use.</p>
+        <div class="range-list">
+          <label>Pressure <output data-output="pressure">0.28</output><input data-control="pressure" type="range" min="0" max="1" step="0.01" value="0.28"></label>
+          <label>Resonance <output data-output="resonance">0.62</output><input data-control="resonance" type="range" min="0" max="1" step="0.01" value="0.62"></label>
+          <label>Drift <output data-output="drift">0.18</output><input data-control="drift" type="range" min="-1" max="1" step="0.01" value="0.18"></label>
+          <label>Collapse <output data-output="collapse">0.12</output><input data-control="collapse" type="range" min="0" max="1" step="0.01" value="0.12"></label>
+        </div>
+      </section>
+
+      <section class="panel-section panel-section--actions">
+        <button type="button" class="action action--primary" data-apply-preset>Restore preset</button>
+        <button type="button" class="action" data-export>Export JSON</button>
+        <button type="button" class="action" data-open-code aria-expanded="false" aria-controls="shader-editor">Edit GLSL</button>
+      </section>
+    </aside>
+
+    <section class="shader-editor" id="shader-editor" data-editor hidden aria-labelledby="shader-editor-title">
+      <div class="shader-editor__heading">
+        <div>
+          <p class="eyebrow">Fragment shader</p>
+          <h2 id="shader-editor-title">Local GLSL source</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-code aria-label="Close shader editor">Close</button>
+      </div>
+      <label class="sr-only" for="fragment-source">Editable GLSL fragment shader source</label>
+      <textarea id="fragment-source" data-fragment-source spellcheck="false"></textarea>
+      <div class="shader-editor__actions">
+        <button class="action action--primary" type="button" data-compile>Compile shader</button>
+        <button class="action" type="button" data-copy-source>Copy source</button>
+        <p data-compile-status role="status">Ready</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Threshold Shader Laboratory / local experiment / no persistence</p>
+    <a href="/world-map.html">World Map <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <p class="sr-only" id="lab-status" aria-live="polite"></p>
+  <script type="module" src="/scripts/shader-laboratory.js"></script>
+</body>
+</html>

@@ -8,6 +8,8 @@ import {
   validateAccessFlow,
   validateAuthoritativeState
 } from "./access-flow-model.js";
+import { bridgeSeedReturnEvidence } from "./seed-return-evidence.js";
+import { confirmContributionEngine } from "./contribution-engine.js";
 
 const FLOW_URL = "/config/access-flow.json";
 
@@ -118,10 +120,28 @@ function bindAcceptance(flow, state) {
   const stage = stageForLocation(flow.stages);
   const button = document.querySelector("[data-threshold-contribution]");
   if (!stage || stage.kind !== "contribution" || !button || !prerequisitesMet(stage, state)) return;
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const previousLabel = button.textContent;
+    button.textContent = "Waiting for Engine confirmation";
+    let engineTransition;
+    try {
+      engineTransition = await confirmContributionEngine(stage);
+      if (!engineTransition) {
+        button.disabled = false;
+        button.textContent = "Engine did not confirm this contribution";
+        return;
+      }
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = previousLabel;
+      console.error("Threshold contribution could not be confirmed by the Engine.", error);
+      return;
+    }
     const nextState = contribute(
       stage,
-      readState(flow.storageKey, flow, flow.legacyStorageKeys)
+      readState(flow.storageKey, flow, flow.legacyStorageKeys),
+      engineTransition
     );
     writeState(flow.storageKey, nextState);
     button.textContent = "The Seed is carried";
@@ -153,7 +173,10 @@ async function initializeAccessFlow() {
     state = completeStage(currentStage, state);
   }
   if (currentStage?.id === "hub") {
+    const beforeReturn = state;
     state = returnSeedToHub(currentStage, state);
+    writeState(flow.storageKey, state);
+    bridgeSeedReturnEvidence(beforeReturn, state);
   }
   writeState(flow.storageKey, state);
 

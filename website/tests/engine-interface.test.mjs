@@ -7,7 +7,7 @@ import {
   createNodeActivationIntent,
   createNodeInputIntent
 } from "../scripts/engine-contract.js";
-import { createEngineInterface } from "../scripts/engine-interface.js";
+import { createEngineInterface, resolveEngineEndpoint } from "../scripts/engine-interface.js";
 
 function createBrowserHarness() {
   const events = [];
@@ -42,6 +42,17 @@ test("creates immutable node intents from frontend-safe payloads", () => {
     type: "node.input",
     nodeId: "node-1",
     payload: { action: "select" }
+  });
+
+  test("production Engine requests resolve through the Worker boundary", () => {
+    const originalLocation = globalThis.window?.location;
+    globalThis.window ||= {};
+    globalThis.window.location = { hostname: "www.thresholdstudiowebsite.org" };
+    try {
+      assert.equal(resolveEngineEndpoint("http://127.0.0.1:8000"), "/api/engine");
+    } finally {
+      globalThis.window.location = originalLocation;
+    }
   });
   assert.ok(Object.isFrozen(intent));
   assert.ok(Object.isFrozen(intent.payload));

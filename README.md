@@ -63,6 +63,24 @@ binding. D1 stores only an opaque browser-session receipt and its
 `sessionStorage` and is revealed as recorded only after the Worker confirms the
 atomic D1 batch.
 
+Engine transition provenance is a separately enabled schema mode:
+
+- Apply `migrations/0002_return_hub_engine_provenance.sql`.
+- Set `RETURN_HUB_ENGINE_PROVENANCE=enabled` on the Worker only after the
+  migration succeeds.
+- Without that variable, the Worker deliberately uses the original
+  three-column receipt query and remains compatible with the original schema.
+
+The configured Engine boundary uses:
+
+- `THRESHOLD_ENGINE_JOURNAL`: absolute FastAPI journal path.
+- `THRESHOLD_ENGINE_API_TOKEN`: optional FastAPI bearer token.
+- Worker `ENGINE_API_ORIGIN`: server-only upstream Engine URL.
+- Worker `ENGINE_API_TOKEN`: server-only bearer token forwarded to the Engine.
+
+Public pages call same-origin `/api/engine/*`; they never receive the upstream
+Engine origin or token.
+
 This checkout has no D1 database ID or binding configured in `wrangler.toml`.
 Until a real binding is configured, the API returns `503` and the Return Hub
 keeps its evidence unconfirmed rather than falling back to browser storage as

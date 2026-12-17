@@ -64,10 +64,28 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("conversations-coming-soon", "home", "Story Forthcoming", "/conversations-coming-soon.html", "conversations-coming-soon.html", [
     "styles/living-page.css", "styles/branch-end.css"
   ]),
+  pageEcho("the-court", "home", "The Court", "/the-court.html", "the-court.html", [
+    "styles/conversation-branch.css"
+  ]),
+  pageEcho("doug-entire-vault", "home", "Doug Has Brought the Entire Vault", "/doug-entire-vault.html", "doug-entire-vault.html", [
+    "styles/conversation-branch.css"
+  ]),
+  pageEcho("kesh-is-working", "home", "Kesh Is Working. Everyone Else Has Become a Problem.", "/kesh-is-working.html", "kesh-is-working.html", [
+    "styles/conversation-branch.css"
+  ]),
+  pageEcho("ten-second-visit-to-the-ethyl", "home", "The Ten-Second Visit to the Ethyl", "/ten-second-visit-to-the-ethyl.html", "ten-second-visit-to-the-ethyl.html", [
+    "styles/conversation-branch.css"
+  ]),
+  pageEcho("please-stop-clicking-the-button", "home", "Please Stop Telling Me to Click the Button", "/please-stop-telling-me-to-click-the-button.html", "please-stop-telling-me-to-click-the-button.html", [
+    "styles/conversation-branch.css"
+  ]),
   pageEcho("workshop-proximity-pass-02", "home", "Workshop Proximity Pass 02", "/Threshold%20Workshop%20%E2%80%94%20Impossible%20Repair%20Shop%20Experiment.html", "Threshold Workshop — Impossible Repair Shop Experiment.html"),
   pageEcho("workshop-field-experiment", "home", "Workshop Field Experiment", "/workshop-field-experiment.html", "workshop-field-experiment.html"),
   pageEcho("return-reflection-prototype", "home", "Return Reflection Prototype", "/return-reflection-prototype.html", "return-reflection-prototype.html", [
     "styles/return-reflection-prototype.css"
+  ]),
+  pageEcho("shader-laboratory", "home", "Threshold Shader Laboratory", "/shader-laboratory.html", "shader-laboratory.html", [
+    "styles/shader-laboratory.css"
   ]),
   pageEcho("legacy-index", "home", "Legacy Constructs", "/legacy/index.html", "legacy/index.html"),
   pageEcho("legacy-hub2", "home", "Legacy Hub", "/hub2.html", "hub2.html", ["styles/styles.css"]),

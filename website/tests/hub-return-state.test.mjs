@@ -144,3 +144,87 @@ test("reports the server as unavailable instead of treating absent D1 as empty s
   assert.match(result.reading.textContent, /could not be confirmed/);
   assert.equal(result.continuation.hidden, true);
 });
+
+test("receipts a bridged Seed return without validating or routing its content", async () => {
+  const submissionId = "44444444-4444-4444-8444-444444444444";
+  const result = await loadReturnHub({
+    state: {
+      origin: "Seed Return",
+      value: "dialogue",
+      detail: "A Seed reached the Hub with its acquisition and return lineage intact.",
+      submissionId,
+      engineTransitionId: "transition:8:input:8:dialogue:0",
+      engineSourceEventIds: ["input:8:dialogue:0"]
+    },
+    fetch: async (url, options) => {
+      if (url.startsWith("/api/engine/state/dialogue?")) {
+        return {
+          ok: true,
+          json: async () => ({
+            sequence: 8,
+            topologyVersion: 0,
+            node: {
+              id: "dialogue",
+              active: true,
+              transition: {
+                transitionId: "transition:8:input:8:dialogue:0",
+                sourceEventIds: ["input:8:dialogue:0"]
+              }
+            }
+          })
+        };
+      }
+      assert.equal(url, "/api/return-hub/commit");
+      assert.deepEqual(JSON.parse(options.body), {
+        submissionId,
+        engineTransitionId: "transition:8:input:8:dialogue:0",
+        engineSourceEventIds: ["input:8:dialogue:0"]
+      });
+      return confirmedReceipt(submissionId);
+    }
+  });
+
+  assert.match(result.reading.textContent, /receipt was recorded/i);
+  assert.match(result.reading.textContent, /details remain unvalidated/i);
+  assert.equal(result.continuation.hidden, true);
+  assert.equal("href" in result.continuation, false);
+});
+
+test("rejects Seed Return evidence whose Engine transition no longer matches", async () => {
+  const submissionId = "55555555-5555-4555-8555-555555555555";
+  let committed = false;
+  const result = await loadReturnHub({
+    state: {
+      origin: "Seed Return",
+      value: "dialogue",
+      detail: "Stale evidence.",
+      submissionId,
+      engineTransitionId: "transition:old",
+      engineSourceEventIds: ["input:old"]
+    },
+    fetch: async (url) => {
+      if (url.startsWith("/api/engine/state/dialogue?")) {
+        return {
+          ok: true,
+          json: async () => ({
+            sequence: 9,
+            node: {
+              id: "dialogue",
+              active: true,
+              transition: {
+                transitionId: "transition:new",
+                sourceEventIds: ["input:new"]
+              }
+            }
+          })
+        };
+      }
+      committed = true;
+      return confirmedReceipt(submissionId);
+    }
+  });
+
+  assert.equal(committed, false);
+  assert.match(result.reading.textContent, /D1 confirmation failed/);
+  assert.equal(result.continuation.hidden, true);
+});

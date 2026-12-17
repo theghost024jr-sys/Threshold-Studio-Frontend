@@ -31,14 +31,22 @@ function createD1({ failBatch = false } = {}) {
         ];
       }
 
-      const [sessionId, submissionId, updatedAt] = statements[0].values;
+      const [
+        sessionId,
+        submissionId,
+        updatedAt,
+        engineTransitionId,
+        engineSourceEventIds
+      ] = statements[0].values;
       const current = rows.get(sessionId);
       if (!current || current.submission_id !== submissionId) {
         rows.set(sessionId, {
           session_id: sessionId,
           submission_id: submissionId,
           status: "awaiting_validation",
-          updated_at: updatedAt
+          updated_at: updatedAt,
+          engine_transition_id: engineTransitionId || null,
+          engine_source_event_ids: engineSourceEventIds || "[]"
         });
       }
       return [
@@ -94,7 +102,14 @@ test("commits an opaque, session-scoped receipt in one D1 batch", async () => {
   assert.equal(database.rows.size, 1);
   assert.deepEqual(
     Object.keys(database.rows.get(sessionId)).sort(),
-    ["session_id", "status", "submission_id", "updated_at"]
+    [
+      "engine_source_event_ids",
+      "engine_transition_id",
+      "session_id",
+      "status",
+      "submission_id",
+      "updated_at"
+    ]
   );
 
   const stateResponse = await worker.fetch(
@@ -162,4 +177,55 @@ test("rejects cross-origin writes and malformed submission identifiers", async (
   );
   assert.equal(malformed.status, 400);
   assert.equal(database.rows.size, 0);
+});
+
+test("persists Engine transition provenance with the opaque receipt", async () => {
+  const database = createD1();
+  const submissionId = "66666666-6666-4666-8666-666666666666";
+  const response = await worker.fetch(
+    new Request("https://threshold.example/api/return-hub/commit", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://threshold.example"
+      },
+      body: JSON.stringify({
+        submissionId,
+        engineTransitionId: "transition:8:input:8:dialogues:0",
+        engineSourceEventIds: ["input:8:dialogues:0"]
+      })
+    }),
+    {
+      RETURN_HUB_DB: database,
+      RETURN_HUB_ENGINE_PROVENANCE: "enabled"
+    }
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).state, {
+    submissionId,
+    status: "awaiting_validation",
+    updatedAt: [...database.rows.values()][0].updated_at,
+    engineTransitionId: "transition:8:input:8:dialogues:0",
+    engineSourceEventIds: ["input:8:dialogues:0"]
+  });
+});
+
+test("keeps the legacy receipt schema operational before provenance migration", async () => {
+  const database = createD1();
+  const response = await worker.fetch(
+    commitRequest("77777777-7777-4777-8777-777777777777"),
+    { RETURN_HUB_DB: database }
+  );
+
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.deepEqual(Object.keys(payload.state).sort(), [
+    "status",
+    "submissionId",
+    "updatedAt"
+  ]);
+  const row = [...database.rows.values()][0];
+  assert.equal(row.engine_transition_id, null);
+  assert.equal(row.engine_source_event_ids, "[]");
 });

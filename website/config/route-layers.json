@@ -237,6 +237,66 @@
       }
     },
     {
+      "route": "/the-court.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "The Court",
+      "node": "the-court",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
+      "route": "/doug-entire-vault.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "Doug Has Brought the Entire Vault",
+      "node": "doug-entire-vault",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
+      "route": "/kesh-is-working.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "Kesh Is Working. Everyone Else Has Become a Problem.",
+      "node": "kesh-is-working",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
+      "route": "/ten-second-visit-to-the-ethyl.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "The Ten-Second Visit to the Ethyl",
+      "node": "ten-second-visit-to-the-ethyl",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
+      "route": "/please-stop-telling-me-to-click-the-button.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "Please Stop Telling Me to Click the Button",
+      "node": "please-stop-clicking-the-button",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/Threshold%20Workshop%20%E2%80%94%20Impossible%20Repair%20Shop%20Experiment.html",
       "layer": "configured",
       "status": "experimental",
@@ -266,6 +326,18 @@
       "status": "experimental",
       "title": "Return Reflection Prototype",
       "node": "return-reflection-prototype",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
+      "route": "/shader-laboratory.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Threshold Shader Laboratory",
+      "node": "shader-laboratory",
       "echo": "/world-map.html",
       "containedBy": "world-map",
       "passage": {

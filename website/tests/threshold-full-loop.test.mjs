@@ -74,7 +74,7 @@ test("[TST-080] enforces the contribution and Seed transition matrix without mut
   const unlockedSnapshot = structuredClone(unlocked);
   const acquired = contribute(dialogue, unlocked);
   assert.deepEqual(unlocked, unlockedSnapshot);
-  assert.deepEqual(acquired.seed, { chamber: "dialogue" });
+  assert.deepEqual(acquired.seed, { chamber: "dialogue", engineNodeId: "dialogues" });
   assert.deepEqual(contribute(dialogue, acquired), acquired);
 
   const returned = returnSeedToHub(hub, acquired);
@@ -110,7 +110,7 @@ test("[TST-079] completes the declared Hub-to-Basin-to-contribution return loop"
   assert.equal(state.shimmer, true);
 
   state = contribute(stage(flow, "dialogue"), state);
-  assert.deepEqual(state.seed, { chamber: "dialogue" });
+  assert.deepEqual(state.seed, { chamber: "dialogue", engineNodeId: "dialogues" });
   state = returnSeedToHub(stage(flow, "hub"), state);
 
   assert.deepEqual(state.returnedSeeds, ["dialogue"]);

@@ -1,0 +1,348 @@
+{
+  "title": "Threshold Implementation Errors and Authorizations",
+  "version": 1,
+  "generatedAt": "2026-12-17T03:56:32-05:00",
+  "purpose": "Single operational ledger for verified implementation errors, unresolved blockers, authorizations, and preservation boundaries.",
+  "rules": [
+    "A finding is not authorized work merely because it is recorded.",
+    "Established contracts may be implemented; unresolved contracts are blockers, not invitations to invent.",
+    "Protected Hubs must not be merged, replaced, restored, or redesigned without explicit authorization.",
+    "Presentation, receipt confirmation, and authoritative Engine state are separate categories."
+  ],
+  "authorizations": [
+    {
+      "status": "AUTHORIZED",
+      "scope": "Collapse topology consistency repair",
+      "boundary": "Fix inverse Flower membership, add regression, replace defect-dependent atomicity fixture, run relevant tests.",
+      "protected": [
+        "website/index.html",
+        "website/hub.html"
+      ],
+      "implementationState": "Implemented and verified",
+      "evidence": [
+        "engine/topology.py",
+        "tests/test_topology.py",
+        "tests/test_recovery.py"
+      ],
+      "result": "91 relevant tests passed."
+    },
+    {
+      "status": "AUTHORIZED",
+      "scope": "Isolated Return reflection prototype",
+      "boundary": "Standalone presentation-only experiment; no production integration, persistence, Seed/Shimmer, Engine, or Hub modification.",
+      "protected": [
+        "website/index.html",
+        "website/hub.html"
+      ],
+      "implementationState": "Implemented and verified",
+      "evidence": [
+        "website/return-reflection-prototype.html",
+        "website/tests/return-reflection-prototype.spec.mjs"
+      ],
+      "result": "4 browser tests passed."
+    },
+    {
+      "status": "AUTHORIZED",
+      "scope": "Threshold Shader Laboratory",
+      "boundary": "Original local GLSL presets and locally pasted shader study only; no third-party redistribution, network, persistence, Engine, or protected surface integration.",
+      "protected": [
+        "website/index.html",
+        "website/hub.html"
+      ],
+      "implementationState": "Implemented and verified",
+      "evidence": [
+        "website/shader-laboratory.html",
+        "website/scripts/shader-laboratory.js",
+        "website/tests/shader-laboratory.spec.mjs"
+      ],
+      "result": "5 browser tests passed; 3 registration tests passed."
+    },
+    {
+      "status": "AUTHORIZED",
+      "scope": "Seed return to existing Return receipt channel",
+      "boundary": "Bridge only a real carried-Seed to returned-Seed transition; preserve opaque/unvalidated receipt semantics and existing Hub presentation.",
+      "protected": [
+        "website/index.html",
+        "website/hub.html"
+      ],
+      "implementationState": "Implemented and verified",
+      "evidence": [
+        "website/scripts/seed-return-evidence.js",
+        "website/scripts/access-flow.js",
+        "website/tests/access-flow.test.mjs",
+        "website/tests/hub-return-state.test.mjs"
+      ],
+      "result": "23 journey/receipt tests passed."
+    },
+    {
+      "status": "PARTIALLY_IMPLEMENTED",
+      "scope": "Engine production integration campaign",
+      "boundary": "Phase one may analyze and add isolated strict tests; production integration requires an accepted runtime input/state/output contract.",
+      "protected": [
+        "website/index.html",
+        "website/hub.html"
+      ],
+      "implementationState": "Production primitive/worldstate, persistence capability, Worker proxy, journey provenance, and E2E test implemented; deployment env remains unconfigured.",
+      "evidence": [
+        "tests/test_engine_integration_contracts.py"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "id": "ERR-ENGINE-001",
+      "status": "FIXED_AND_VERIFIED",
+      "severity": "high",
+      "title": "Collapse removed node-side Flower membership but left Flower.node_ids unchanged",
+      "implementation": [
+        "engine/topology.py",
+        "tests/test_topology.py",
+        "tests/test_recovery.py"
+      ],
+      "verification": "91 relevant Python tests passed. Provenance and prior-state immutability asserted."
+    },
+    {
+      "id": "ERR-JOURNEY-001",
+      "status": "FIXED_AND_VERIFIED",
+      "severity": "critical-connection",
+      "title": "Returned Seeds were recorded in access-flow local state but not handed to the Return Hub receipt channel",
+      "implementation": [
+        "website/scripts/seed-return-evidence.js",
+        "website/scripts/access-flow.js"
+      ],
+      "verification": "23 focused journey, Return Hub, and D1 tests passed."
+    },
+    {
+      "id": "ERR-LICENSE-001",
+      "status": "ACTIVE_BOUNDARY",
+      "severity": "legal-boundary",
+      "title": "Third-party WoGL/community GLSL licensing for modification, redistribution, and commercial use is unverified",
+      "implementation": "No third-party shader source committed. Shader lab built-ins are original Threshold GLSL; pasted source remains local study material and export is labeled for license verification.",
+      "verification": "Source scan found no WoGL, external URL, fetch, Web Storage, or Engine dependency in shader-laboratory.js."
+    },
+    {
+      "id": "ERR-ENGINE-002",
+      "status": "FIXED_AND_VERIFIED",
+      "severity": "critical",
+      "title": "Production tick now executes primitive transition and aggregate worldstate",
+      "requiredEvidence": "Durability/replay and external persistence contract remain separate work.",
+      "evidence": [
+        "tests/test_engine_integration_contracts.py"
+      ],
+      "implementation": [
+        "engine/runtime.py",
+        "engine/graph.py",
+        "tests/test_engine_runtime.py",
+        "tests/test_engine_integration_contracts.py"
+      ],
+      "verification": "273 Python Engine tests passed. First activation emits pressure/force/motion/structure/topology and aggregate worldstate with transition provenance."
+    },
+    {
+      "id": "ERR-ENGINE-003",
+      "status": "FIXED_AND_VERIFIED",
+      "severity": "critical",
+      "title": "Concrete runtime Flower/Era adapters now project primitive state into worldstate",
+      "requiredEvidence": "Concrete Flower adapter, Era adapter, canonical inputs, and authoritative caller.",
+      "implementationAbsence": "advance_worldstate is implemented and testable but only test adapters/callers exist.",
+      "current": "Production adapter is in memory and bounded to active runtime nodes; authoritative durability is not yet implemented.",
+      "implementation": [
+        "engine/runtime.py",
+        "engine/graph.py"
+      ],
+      "verification": "Runtime worldstate includes Flower/basin pressure, resonance, symbolic weather, collapse/migration collections, and deterministic repeated snapshots."
+    },
+    {
+      "id": "ERR-STATE-001",
+      "status": "PARTIALLY_FIXED",
+      "severity": "critical",
+      "title": "Production primitive/worldstate now has a unified in-memory authority; durable transition journal and replay are implemented behind an optional store",
+      "requiredEvidence": "State ownership matrix plus a transition/replay/provenance contract.",
+      "constraint": "Do not merge by convenience; presentation state is not world authority.",
+      "implementation": [
+        "engine/runtime.py",
+        "engine/transition_store.py",
+        "engine/graph.py",
+        "tests/test_transition_store.py"
+      ],
+      "verification": "276 Python Engine tests passed; restart replay and divergence/corruption detection verified.",
+      "remaining": "Browser/Worker projection exists for the established journey; production ENGINE_API_ORIGIN, API token, journal path, and D1 migration still require deployment configuration."
+    },
+    {
+      "id": "ERR-RETURN-001",
+      "status": "PARTIALLY_FIXED",
+      "severity": "critical",
+      "title": "Return receipt now carries Engine transition provenance, but contribution prose is not validated and reactive Hub behavior remains limited",
+      "requiredEvidence": "Contract for contribution evidence, source event identity, validation owner, transition state, and response semantics.",
+      "current": "Seed-return session evidence and D1 receipt can retain engineTransitionId and engineSourceEventIds while content remains unvalidated.",
+      "implementation": [
+        "website/scripts/access-flow.js",
+        "website/scripts/contribution-engine.js",
+        "website/scripts/seed-return-evidence.js",
+        "worker.js",
+        "migrations/0002_return_hub_engine_provenance.sql"
+      ],
+      "verification": "Return Hub validates Seed Return transition provenance through authoritative Engine state lookup before D1 receipt; content remains unvalidated."
+    },
+    {
+      "id": "ERR-SHIMMER-001",
+      "status": "PARTIAL_IMPLEMENTATION_VERIFIED",
+      "severity": "critical",
+      "title": "Shimmer and Seed journey is now Engine-confirmed for contribution, but broader Engine-backed journey authority and content validation remain incomplete",
+      "implemented": "Basin awards Shimmer; contribution activation advances Engine and returns transition provenance; Seed carries provenance; Entry return and D1 receipt preserve it.",
+      "requiredEvidence": "Persistence/Engine authority contract and a complete end-to-end server-backed journey.",
+      "verification": "Full browser journey passed with Engine-confirmed contribution transition and D1 receipt provenance."
+    },
+    {
+      "id": "ERR-HUB-001",
+      "status": "AUTHORIZED_HOLD",
+      "severity": "critical",
+      "title": "Reactive Hub behavior is not implemented beyond receipt/access-flow presentation",
+      "boundary": "Preserve both Entry and Return Hub identity. No merge, restore, replacement, redesign, Seed/Shimmer reactivity, or Engine authority without explicit ruling.",
+      "current": "Entry Hub shows access-flow returned Seeds; Return Hub shows confirmed opaque receipt."
+    },
+    {
+      "id": "ERR-NAV-001",
+      "status": "PARTIALLY_FIXED",
+      "severity": "high",
+      "title": "Journey state now connects to Return receipt, but broader route/destination inventory remains incomplete",
+      "next": "Prioritize established routes and identity-preserving refresh behavior; distinguish deliberate unresolved destinations from broken links."
+    },
+    {
+      "id": "ERR-BUILD-001",
+      "status": "OPEN_ENVIRONMENT",
+      "severity": "medium",
+      "title": "Gate/Worker runtime tests requiring portal-shell.txt fail in an unbuilt checkout",
+      "requiredAction": "Run the established build-first workflow before Gate 4 / Portal artifact tests.",
+      "constraint": "Do not interpret missing generated artifact as route failure."
+    },
+    {
+      "id": "ERR-UI-001",
+      "status": "OPEN_LOW_PRIORITY",
+      "severity": "medium",
+      "title": "Page-echo stylesheet test reports Return Hub echo omits styles/return-hub.css",
+      "boundary": "Protected Return Hub; do not fix during unrelated work without scoped authorization.",
+      "evidence": [
+        "website/config/page-echoes.js",
+        "website/tests/page-echoes.test.mjs"
+      ]
+    }
+  ],
+  "unresolvedDesign": [
+    {
+      "topic": "Fragmentation",
+      "status": "NOT_SETTLED",
+      "reason": "Collapse/fracture/migration exist, but no authoritative fragmentation transition contract exists."
+    },
+    {
+      "topic": "Relationship lifecycle after collapse",
+      "status": "NOT_SETTLED",
+      "reason": "Relationships are preserved historically; active/dormant/severed presentation is unresolved."
+    },
+    {
+      "topic": "Compost/residue",
+      "status": "NOT_AUTHORIZED",
+      "reason": "No schema, validation, slit transfer, or Engine consumer; no implementation is authorized."
+    },
+    {
+      "topic": "Node restoration",
+      "status": "NOT_AUTHORIZED",
+      "reason": "No restoration proposal/event contract exists; compost must not imply restoration."
+    },
+    {
+      "topic": "Production Engine hosting",
+      "status": "DEFERRED_RULING",
+      "reason": "Do not casually replace localhost or move engine authority."
+    },
+    {
+      "topic": "World Map visibility boundary",
+      "status": "OPEN",
+      "reason": "Developer atlas versus visitor-facing route policy remains unresolved."
+    },
+    {
+      "topic": "WoGL source licensing",
+      "status": "OPEN_EXTERNAL",
+      "reason": "Toolkit/community permissions for commercial modification and redistribution are unverified."
+    }
+  ],
+  "nextImplementationQueue": [
+    {
+      "priority": 1,
+      "item": "Configure production Engine journal path, origin, bearer token, and apply return-hub provenance migration",
+      "blockedBy": "Deployment environment values and D1 migration execution.",
+      "expectedArtifact": "Failing contract tests converted to implementation target."
+    },
+    {
+      "priority": 2,
+      "item": "Run the persistent journey against configured production infrastructure",
+      "blockedBy": "Priority 1.",
+      "expectedArtifact": "Observable, deterministic world-state transition with prior-state and event provenance."
+    },
+    {
+      "priority": 3,
+      "item": "Define and implement one persistence/replay boundary for that transition",
+      "blockedBy": "Priority 2 output schema.",
+      "expectedArtifact": "Refresh-safe state and replay test."
+    },
+    {
+      "priority": 4,
+      "item": "Connect Seed contribution evidence to that authoritative event without changing Hubs",
+      "blockedBy": "Priority 3 plus contribution validation contract.",
+      "expectedArtifact": "Server-backed contribution journey test."
+    },
+    {
+      "priority": 5,
+      "item": "Project accepted world/return state into protected Hubs only after a presentation contract is accepted",
+      "blockedBy": "Priorities 1-4 and explicit Hub authorization.",
+      "expectedArtifact": "Hub reactivity tests with no invented knowledge."
+    }
+  ],
+  "verification": {
+    "pythonEngine": "276 passed, 0 xfailed.",
+    "collapse": "91 relevant tests passed.",
+    "seedJourney": "23 focused tests passed.",
+    "mainHubRuntime": "40 passed, 4 todo.",
+    "shaderLab": "5 browser tests and 3 registration tests passed.",
+    "reflectionPrototype": "4 browser tests passed.",
+    "connectedJourney": "Persistent Playwright journey passed; 38 connected journey/Worker/interface tests passed; Python 279 passed; Hub ownership 40 passed, 4 todo.",
+    "configuredStack": "Authenticated FastAPI journal mode started, emitted a real dialogues transition, replayed it after process restart without duplicate transition; 279 Python tests, 39 journey/Worker/interface tests, persistent Playwright journey, 40 Hub ownership tests.",
+    "authoritativeProjection": "API state lookup, Worker proxy, browser projection, stale-transition rejection, and persistent Playwright journey passed."
+  },
+  "deploymentConfiguration": [
+    {
+      "name": "THRESHOLD_ENGINE_JOURNAL",
+      "scope": "FastAPI environment",
+      "requiredFor": "durable Engine replay",
+      "status": "implemented, not deployed"
+    },
+    {
+      "name": "THRESHOLD_ENGINE_API_TOKEN",
+      "scope": "FastAPI environment",
+      "requiredFor": "Engine request authentication",
+      "status": "implemented, not deployed"
+    },
+    {
+      "name": "ENGINE_API_ORIGIN",
+      "scope": "Cloudflare Worker secret/var",
+      "requiredFor": "same-origin Engine proxy",
+      "status": "implemented, not deployed"
+    },
+    {
+      "name": "ENGINE_API_TOKEN",
+      "scope": "Cloudflare Worker secret",
+      "requiredFor": "upstream Engine authorization",
+      "status": "implemented, not deployed"
+    },
+    {
+      "name": "RETURN_HUB_ENGINE_PROVENANCE",
+      "scope": "Cloudflare Worker var",
+      "requiredValue": "enabled after D1 migration 0002",
+      "status": "implemented, not deployed"
+    },
+    {
+      "name": "migrations/0002_return_hub_engine_provenance.sql",
+      "scope": "Cloudflare D1",
+      "requiredFor": "persist Engine transition provenance",
+      "status": "created, not deployed"
+    }
+  ]
+}

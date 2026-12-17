@@ -61,6 +61,74 @@ test("requires Shimmer for contributions and returns a Seed only to the Hub", ()
   assert.deepEqual(state.returnedSeeds, ["dialogue"]);
 });
 
+test("bridges an actual Seed return into Return Hub session evidence", async () => {
+  const { bridgeSeedReturnEvidence } = await import("../scripts/seed-return-evidence.js");
+  const before = createAccessState({
+    completed: ["hub", "house-garden", "herb-room", "basin", "dialogue"],
+    shimmer: true,
+    seed: { chamber: "dialogue" },
+    history: [{ type: "seed-acquired", stage: "dialogue" }]
+  });
+  const after = returnSeedToHub(stages[0], before);
+  const writes = new Map();
+  const storage = {
+    setItem(key, value) {
+      writes.set(key, JSON.parse(value));
+    }
+  };
+
+  const evidence = bridgeSeedReturnEvidence(before, after, {
+    storage,
+    createSubmissionId: () => "11111111-1111-4111-8111-111111111111",
+    now: () => 1234
+  });
+
+  assert.deepEqual(evidence, {
+    origin: "Seed Return",
+    value: "dialogue",
+    detail: "A Seed reached the Hub with its acquisition and return lineage intact. Its contribution remains awaiting validation.",
+    submissionId: "11111111-1111-4111-8111-111111111111",
+    updatedAt: 1234
+  });
+  assert.deepEqual(writes.get("threshold-return-state"), evidence);
+});
+
+test("does not manufacture return evidence from absent or unchanged Seed state", async () => {
+  const { bridgeSeedReturnEvidence } = await import("../scripts/seed-return-evidence.js");
+  const unchanged = createAccessState();
+  const writes = [];
+  const storage = { setItem(...args) { writes.push(args); } };
+
+  assert.equal(bridgeSeedReturnEvidence(unchanged, unchanged, { storage }), null);
+  assert.deepEqual(writes, []);
+});
+
+test("reports an unavailable receipt channel without throwing away the Seed return", async () => {
+  const { bridgeSeedReturnEvidence } = await import("../scripts/seed-return-evidence.js");
+  const before = createAccessState({
+    completed: ["dialogue"],
+    shimmer: true,
+    seed: { chamber: "dialogue" }
+  });
+  const after = returnSeedToHub(stages[0], before);
+  const storage = {
+    setItem() {
+      throw new Error("storage unavailable");
+    }
+  };
+  const previousWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    assert.equal(bridgeSeedReturnEvidence(before, after, { storage }), null);
+  } finally {
+    console.warn = previousWarn;
+  }
+  assert.equal(warnings.length, 1);
+  assert.equal(after.seed, null);
+  assert.deepEqual(after.returnedSeeds, ["dialogue"]);
+});
+
 test("rejects contradictory state and distinguishes endpoints from broken branches", () => {
   assert.throws(() => createAccessState({ seed: { chamber: "dialogue" }, returnedSeeds: ["dialogue"] }),
     (error) => error.code === INVARIANT_FAILURE.TRUTH_CONTRADICTION);

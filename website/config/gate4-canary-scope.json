@@ -43,6 +43,10 @@
       "reason": "Isolated presentation-only Hub relationship prototype; it has no production integration, persistence, or Engine behavior."
     },
     {
+      "id": "shader-laboratory",
+      "reason": "Isolated WebGL/GLSL visual laboratory with original local presets and no production, persistence, Engine, or third-party shader dependency."
+    },
+    {
       "id": "workshop-proximity-pass-02",
       "reason": "Preserved standalone pointer-proximity prototype; separate from production behavior and excluded from Gate 4 runtime scope."
     },
@@ -61,6 +65,26 @@
     {
       "id": "conversations-coming-soon",
       "reason": "Static archive placeholder served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
+    },
+    {
+      "id": "the-court",
+      "reason": "Static unpublished conversation branch served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
+    },
+    {
+      "id": "doug-entire-vault",
+      "reason": "Static unpublished conversation branch served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
+    },
+    {
+      "id": "kesh-is-working",
+      "reason": "Static unpublished conversation branch served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
+    },
+    {
+      "id": "ten-second-visit-to-the-ethyl",
+      "reason": "Static unpublished conversation branch served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
+    },
+    {
+      "id": "please-stop-clicking-the-button",
+      "reason": "Static unpublished conversation branch served directly; Gate 4's runtime lane guards Portal shell delivery identity, a different failure class."
     },
     {
       "id": "lantern",

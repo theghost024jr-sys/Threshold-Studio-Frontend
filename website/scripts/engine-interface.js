@@ -8,6 +8,12 @@ import {
 
 const DEFAULT_ENDPOINT = "http://127.0.0.1:8000";
 
+export function resolveEngineEndpoint(configuredEndpoint) {
+  const hostname = window.location?.hostname || "";
+  const local = hostname === "127.0.0.1" || hostname === "localhost";
+  return normalizeEndpoint(local ? configuredEndpoint || DEFAULT_ENDPOINT : "/api/engine");
+}
+
 function normalizeEndpoint(endpoint) {
   return String(endpoint || DEFAULT_ENDPOINT).replace(/\/$/, "");
 }

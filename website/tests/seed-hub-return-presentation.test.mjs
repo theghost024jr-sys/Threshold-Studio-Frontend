@@ -29,7 +29,7 @@ test("presents the existing Seed journey without inventing authority", async () 
   assert.equal(state.shimmer, true);
 
   state = contribute(stage("dialogue"), state);
-  assert.deepEqual(state.seed, { chamber: "dialogue" });
+  assert.deepEqual(state.seed, { chamber: "dialogue", engineNodeId: "dialogues" });
   state = returnSeedToHub(stage("hub"), state);
   assert.equal(state.seed, null);
   assert.deepEqual(state.returnedSeeds, ["dialogue"]);

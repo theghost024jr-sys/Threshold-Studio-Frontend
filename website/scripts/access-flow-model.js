@@ -30,7 +30,14 @@ export function createAccessState(value = {}) {
     : [];
   const shimmer = Boolean(value.shimmer);
   const seed = value.seed && typeof value.seed.chamber === "string"
-    ? { chamber: value.seed.chamber }
+    ? {
+        chamber: value.seed.chamber,
+        ...(typeof value.seed.engineNodeId === "string" ? { engineNodeId: value.seed.engineNodeId } : {}),
+        ...(typeof value.seed.transitionId === "string" ? { transitionId: value.seed.transitionId } : {}),
+        ...(Array.isArray(value.seed.sourceEventIds)
+          ? { sourceEventIds: value.seed.sourceEventIds.filter((id) => typeof id === "string") }
+          : {})
+      }
     : null;
   const returnedSeeds = Array.isArray(value.returnedSeeds)
     ? [...new Set(value.returnedSeeds.filter((chamber) => typeof chamber === "string"))]
@@ -80,7 +87,7 @@ export function lockedRequirements(stage, state) {
   return stage.requiresShimmer && !normalized.shimmer ? [...missing, "Shimmer"] : missing;
 }
 
-export function contribute(stage, state) {
+export function contribute(stage, state, engineTransition = null) {
   const normalized = createAccessState(state);
   requireEarnedEffect(
     stage.kind === "contribution",
@@ -98,7 +105,18 @@ export function contribute(stage, state) {
   return createAccessState({
     ...withTransition(normalized, "seed-acquired", stage.id),
     completed: [...normalized.completed, stage.id],
-    seed: { chamber: stage.id }
+    seed: {
+      chamber: stage.id,
+      ...(typeof engineTransition?.nodeId === "string"
+        ? { engineNodeId: engineTransition.nodeId }
+        : { engineNodeId: stage.topologyId }),
+      ...(typeof engineTransition?.transitionId === "string"
+        ? { transitionId: engineTransition.transitionId }
+        : {}),
+      ...(Array.isArray(engineTransition?.sourceEventIds)
+        ? { sourceEventIds: [...engineTransition.sourceEventIds] }
+        : {})
+    }
   });
 }
 

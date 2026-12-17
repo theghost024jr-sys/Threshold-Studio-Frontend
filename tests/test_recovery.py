@@ -322,14 +322,15 @@ def test_failed_topology_transaction_is_atomic() -> None:
     node = TopologicalNode("node-a", "flower-a", 1, NodeLifecycle.ACTIVE)
     flower = FlowerTopology("flower-a", (1,), ("node-a",))
     prior = TopologyState(0, 0, (node,), (), (flower,))
-    collapse = StructuralProposal(
-        "proposal:collapse",
-        ProposalType.COLLAPSE_CANDIDATE,
+    anchor = StructuralProposal(
+        "proposal:anchor",
+        ProposalType.STRENGTHEN_TO_ANCHOR,
         "node-a",
         .9,
         3,
         ("evidence-1",),
         1,
+        relationship_id="missing-relationship",
     )
     structural = StructuralResult(
         "node-a",
@@ -338,7 +339,7 @@ def test_failed_topology_transaction_is_atomic() -> None:
         StructuralRegime.STABLE,
         (),
         (),
-        (collapse,),
+        (anchor,),
         None,
     )
 

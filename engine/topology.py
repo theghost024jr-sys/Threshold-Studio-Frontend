@@ -67,6 +67,7 @@ def _validate(p:StructuralProposal,s:TopologyState)->str|None:
         r=rels.get(p.relationship_id or ""); return None if r and r.kind is RelationshipKind.ORDINARY and p.node_id in (r.node_a,r.node_b) else "invalid anchor relationship"
     if p.proposal_type is ProposalType.CHANGE_ORBIT:return None if n.flower_id and p.target_orbit in dict((f.flower_id,f) for f in s.flowers)[n.flower_id].orbit_ids else "invalid target orbit"
     if p.proposal_type is ProposalType.CROSS_FLOWER_CAPTURE:return None if n.flower_id==p.source_flower_id and p.target_flower_id in flowers and p.target_flower_id!=n.flower_id else "invalid capture"
+    if p.proposal_type is ProposalType.COLLAPSE_CANDIDATE:return None if n.flower_id in flowers and n.node_id in flowers[n.flower_id].node_ids else "invalid collapse membership"
     return None
 def _groups(ps:list[StructuralProposal])->dict[str,list[StructuralProposal]]:
     out={}
@@ -85,7 +86,11 @@ def _apply(s:TopologyState,ps:tuple[StructuralProposal,...],tick:int)->TopologyS
         elif p.proposal_type is ProposalType.CHANGE_ORBIT:nodes[n.node_id]=replace(n,orbit_id=p.target_orbit)
         elif p.proposal_type is ProposalType.CROSS_FLOWER_CAPTURE:
             old=flowers[n.flower_id]; new=flowers[p.target_flower_id]; flowers[old.flower_id]=replace(old,node_ids=tuple(i for i in old.node_ids if i!=n.node_id)); flowers[new.flower_id]=replace(new,node_ids=tuple(sorted(new.node_ids+(n.node_id,)))); nodes[n.node_id]=replace(n,flower_id=new.flower_id,orbit_id=p.target_orbit)
-        elif p.proposal_type is ProposalType.COLLAPSE_CANDIDATE:nodes[n.node_id]=replace(n,lifecycle=NodeLifecycle.COLLAPSED,orbit_id=None,flower_id=None)
+        elif p.proposal_type is ProposalType.COLLAPSE_CANDIDATE:
+            flower_id=n.flower_id
+            old=flowers[flower_id]
+            flowers[flower_id]=replace(old,node_ids=tuple(i for i in old.node_ids if i!=n.node_id))
+            nodes[n.node_id]=replace(n,lifecycle=NodeLifecycle.COLLAPSED,orbit_id=None,flower_id=None)
     return TopologyState(s.version,s.world_tick,tuple(nodes.values()),tuple(rels.values()),tuple(flowers.values()),s.committed_event_ids)
 def _invariants(s:TopologyState)->tuple[str,...]:
     nodes={n.node_id:n for n in s.nodes}; issues=[]

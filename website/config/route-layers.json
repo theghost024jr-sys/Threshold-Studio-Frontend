@@ -261,6 +261,18 @@
       }
     },
     {
+      "route": "/return-reflection-prototype.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Return Reflection Prototype",
+      "node": "return-reflection-prototype",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/portal/lantern",
       "layer": "portal",
       "status": "experimental",

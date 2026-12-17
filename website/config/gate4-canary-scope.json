@@ -39,6 +39,10 @@
       "reason": "Isolated frontend perception experiment; does not alter Workshop persistence, ontology, Engine, or backend behavior."
     },
     {
+      "id": "return-reflection-prototype",
+      "reason": "Isolated presentation-only Hub relationship prototype; it has no production integration, persistence, or Engine behavior."
+    },
+    {
       "id": "workshop-proximity-pass-02",
       "reason": "Preserved standalone pointer-proximity prototype; separate from production behavior and excluded from Gate 4 runtime scope."
     },

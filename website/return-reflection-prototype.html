@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1717">
+  <meta name="description" content="An isolated visual study of the Hub, slit, and Return Hub relationship.">
+  <title>Return Reflection Prototype · Threshold</title>
+  <link rel="stylesheet" href="/styles/return-reflection-prototype.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="masthead__brand" href="/world-map.html" aria-label="Return to the World Map">
+      <span class="masthead__sigil" aria-hidden="true"></span>
+      <span>Threshold</span>
+    </a>
+    <p>Workshop / reflection study</p>
+    <p class="masthead__boundary">Local visual state only</p>
+  </header>
+
+  <main class="prototype" data-reflection-prototype>
+    <section class="intro" aria-labelledby="prototype-title">
+      <p class="eyebrow">Hub / slit / Return Hub</p>
+      <h1 id="prototype-title">What crosses<br><em>changes phase.</em></h1>
+      <p class="intro__copy">
+        A horizontal hourglass for a proposed relationship: the Hub holds living soil,
+        the slit carries a trace, and the Return Hub reflects what arrives.
+      </p>
+      <p class="prototype-boundary">
+        Presentation-only. This prototype does not record decay, create compost, restore nodes,
+        contact either Hub, or claim Engine authority.
+      </p>
+    </section>
+
+    <section class="instrument" aria-label="Interactive Hub and Return Hub reflection instrument">
+      <div class="instrument__wash" aria-hidden="true"></div>
+      <canvas class="filament-field" data-filament-field aria-hidden="true"></canvas>
+
+      <section class="chamber chamber--hub" aria-labelledby="hub-chamber-title">
+        <p class="chamber__index">01 / soil</p>
+        <h2 id="hub-chamber-title">Hub</h2>
+        <p>Living structure<br>and held relations</p>
+        <button class="filament-node filament-node--a" type="button" data-node="root" aria-label="Trace a root relation in the Hub"></button>
+        <button class="filament-node filament-node--b" type="button" data-node="strand" aria-label="Trace a strand relation in the Hub"></button>
+        <button class="filament-node filament-node--c" type="button" data-node="memory" aria-label="Trace a memory relation in the Hub"></button>
+        <div class="soil" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="slit" data-slit aria-label="The slit is idle">
+        <span class="slit__light" aria-hidden="true"></span>
+        <span class="slit__label">Slit</span>
+        <span class="slit__reading" data-slit-reading aria-live="polite">No trace</span>
+      </div>
+
+      <section class="chamber chamber--return" aria-labelledby="return-chamber-title">
+        <p class="chamber__index">02 / reflection</p>
+        <h2 id="return-chamber-title">Return Hub</h2>
+        <p>Held signal<br>and possible material</p>
+        <div class="return-nodes" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="compost-field" aria-hidden="true" data-compost-field></div>
+      </section>
+
+      <p class="trace-reading" data-trace-reading aria-live="polite">
+        Select a relation in the Hub, then move it through the slit.
+      </p>
+    </section>
+
+    <section class="controls" aria-labelledby="controls-title">
+      <div>
+        <p class="eyebrow">Local controls</p>
+        <h2 id="controls-title">Move one trace.</h2>
+      </div>
+      <div class="controls__actions">
+        <button class="action action--primary" type="button" data-start>
+          Trace fading relation
+        </button>
+        <button class="action" type="button" data-cross disabled>
+          Reflect through slit
+        </button>
+        <button class="action" type="button" data-reset disabled>
+          Clear visual trace
+        </button>
+      </div>
+      <p class="controls__help" id="prototype-help">
+        Move the pointer across the field, tap a Hub relation, or use Tab and Enter.
+        Arrow keys adjust the current trace. Home resets the instrument.
+      </p>
+    </section>
+
+    <section class="reading-strip" aria-label="Current visualization reading">
+      <article>
+        <span>Hub</span>
+        <strong data-hub-reading>Three relations held in soil</strong>
+      </article>
+      <article>
+        <span>Slit</span>
+        <strong data-reflection-reading>Unresolved reflection</strong>
+      </article>
+      <article>
+        <span>Return</span>
+        <strong data-return-reading>No visual material received</strong>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Prototype / no persistence / no Engine integration</p>
+    <a href="/world-map.html">World Map <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <script type="module" src="/scripts/return-reflection-prototype.js"></script>
+</body>
+</html>

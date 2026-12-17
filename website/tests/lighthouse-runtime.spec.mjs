@@ -162,6 +162,22 @@ test("the sailor's boat, swells, and water share one sea phase", async ({ page }
   expect(scene.swellOnWave).not.toBe(scene.swellAtLowTide);
 });
 
+test("the sailor atmosphere is CSS-driven and settles under reduced motion", async ({ page }) => {
+  await page.goto(`${base}/Lighthouse.html`);
+  const sailor = page.getByRole("button", { name: "Explore the sailor's boat" });
+  const atmosphere = page.locator(".sailor-atmosphere");
+  await expect(atmosphere).toHaveCSS("animation-name", "threshold-sky-drift");
+  await expect(atmosphere).toHaveCSS("opacity", "0.12");
+  await sailor.click();
+  await sailor.click();
+  await sailor.click();
+  await sailor.click();
+  await expect(atmosphere).toHaveCSS("opacity", "0.2");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(atmosphere).toHaveCSS("animation-name", "none");
+  await expect(atmosphere).toHaveCSS("opacity", "0.18");
+});
+
 test("movement shapes the sound and stillness silences it", async ({ page }) => {
     await page.addInitScript(() => {
       const NativeAudioContext = window.AudioContext || window.webkitAudioContext;

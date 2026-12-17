@@ -184,6 +184,47 @@
             mask-image: linear-gradient(transparent, #000 20%, #000);
             transition: opacity 1.4s ease;
         }
+        .sailor-atmosphere {
+            position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none;
+            opacity: .12; mix-blend-mode: screen;
+            background:
+                radial-gradient(circle at 8% 17%, #dcece4b8 0 1px, transparent 1.7px),
+                radial-gradient(circle at 21% 29%, #f5dcae8c 0 1px, transparent 1.6px),
+                radial-gradient(circle at 38% 11%, #c9e7df99 0 .8px, transparent 1.5px),
+                radial-gradient(circle at 63% 21%, #f0e8d08c 0 1px, transparent 1.7px),
+                radial-gradient(circle at 79% 8%, #b9ddd4a8 0 .8px, transparent 1.5px),
+                radial-gradient(circle at 91% 34%, #d8e8e09c 0 1px, transparent 1.7px),
+                radial-gradient(ellipse at 54% 34%, rgba(112, 183, 162, .13), transparent 31%),
+                linear-gradient(180deg, rgba(11, 27, 33, .08), rgba(65, 93, 91, .08) 43%, transparent 69%);
+            background-size: 31rem 18rem, 27rem 16rem, 23rem 14rem, 29rem 17rem, 25rem 15rem, 34rem 20rem, 100% 100%, 100% 100%;
+            mask-image: linear-gradient(#000 0 42%, #0000 73%);
+            transition: opacity 1.4s ease;
+            animation: threshold-sky-drift 42s linear infinite alternate;
+        }
+        .sailor-atmosphere::before,
+        .sailor-atmosphere::after {
+            content: ""; position: absolute; pointer-events: none;
+        }
+        .sailor-atmosphere::before {
+            inset: -20% -8% 32%; opacity: calc(.18 + var(--storm-strength) * .32);
+            background:
+                radial-gradient(ellipse at 36% 58%, #b7cfc63d, transparent 36%),
+                radial-gradient(ellipse at 72% 34%, #e9d5a42e, transparent 26%);
+            filter: blur(18px); animation: threshold-haze 17s ease-in-out infinite alternate;
+        }
+        .sailor-atmosphere::after {
+            left: 18%; right: 8%; top: 44%; height: 7rem;
+            background: linear-gradient(100deg, transparent, #d9d1b31c 42%, #b8d8cc1a 58%, transparent);
+            border-radius: 50%; filter: blur(14px);
+            opacity: calc(.12 + var(--storm-strength) * .18);
+            transform: translate3d(calc(var(--depth-x) * -.35), 0, 0);
+        }
+        .place--sailor[data-step="3"] .sailor-atmosphere { opacity: .2; }
+        .place--sailor[data-step="4"] .sailor-atmosphere,
+        .place--sailor[data-step="5"] .sailor-atmosphere,
+        .place--sailor[data-step="6"] .sailor-atmosphere { opacity: .34; }
+        .place--sailor[data-step="7"] .sailor-atmosphere { opacity: .24; }
+        .place--sailor[data-step="8"] .sailor-atmosphere { opacity: .18; }
         /* Uses only the lower wave band from theghost's Fractal Sea asset. */
         .fractal-sea {
             position: absolute; z-index: 3; inset: 72% -4% -4%;
@@ -255,6 +296,14 @@
         @keyframes forge-breathe { from { transform: scale(.96); } to { transform: scale(1.04); } }
         @keyframes molten-flow { from { transform: translateX(-8px) scale(.96); opacity: .35; } to { transform: translateX(8px) scale(1.04); opacity: .8; } }
         @keyframes distant-lightning { 0%, 17%, 19%, 54%, 56%, 100% { opacity: 0; } 18%, 55% { opacity: .15; } }
+        @keyframes threshold-sky-drift {
+            from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, center, center; }
+            to { background-position: 7rem 1rem, -5rem 2rem, 4rem -1rem, -6rem 1rem, 5rem 2rem, -4rem -1rem, center, center; }
+        }
+        @keyframes threshold-haze {
+            from { transform: translate3d(-2%, 0, 0) scale(1); }
+            to { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
+        }
         @keyframes local-sweep { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(18deg); } }
         @keyframes sea-cycle { to { --sea-phase: 360deg; } }
         @keyframes rain { to { transform: translate(calc(-12px * var(--storm-strength)), calc(36px * var(--storm-strength))); } }
@@ -283,6 +332,7 @@
             *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
             .world.has-convergence .shared-light { transform: rotate(var(--light-sailor)); opacity: .45; }
             .place--sailor { --storm-strength: 0 !important; --depth-x: 0px !important; --depth-y: 0px !important; --water-tilt: 0deg !important; }
+            .sailor-atmosphere { opacity: .18 !important; }
         }
     </style>
 </head>
@@ -486,6 +536,7 @@
                         <path d="M565 242v74m-37-37h74m-37-34l7 34-7 34-7-34z" fill="#40524a" stroke="#40524a"/>
                     </g>
                 </svg>
+                <div class="sailor-atmosphere" aria-hidden="true"></div>
                 <div class="sailor-water"><canvas></canvas><div class="sailor-water-plane"><i></i><i></i><i></i><i></i><i></i></div></div>
                 <canvas class="sea-tesseract" aria-hidden="true"></canvas>
                 <div class="fractal-sea" aria-hidden="true"></div>

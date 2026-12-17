@@ -66,6 +66,9 @@ export const PAGE_ECHOES = Object.freeze([
   ]),
   pageEcho("workshop-proximity-pass-02", "home", "Workshop Proximity Pass 02", "/Threshold%20Workshop%20%E2%80%94%20Impossible%20Repair%20Shop%20Experiment.html", "Threshold Workshop — Impossible Repair Shop Experiment.html"),
   pageEcho("workshop-field-experiment", "home", "Workshop Field Experiment", "/workshop-field-experiment.html", "workshop-field-experiment.html"),
+  pageEcho("return-reflection-prototype", "home", "Return Reflection Prototype", "/return-reflection-prototype.html", "return-reflection-prototype.html", [
+    "styles/return-reflection-prototype.css"
+  ]),
   pageEcho("legacy-index", "home", "Legacy Constructs", "/legacy/index.html", "legacy/index.html"),
   pageEcho("legacy-hub2", "home", "Legacy Hub", "/hub2.html", "hub2.html", ["styles/styles.css"]),
   pageEcho("legacy-index2", "home", "Fibonacci Flower Constellation Wheel", "/index2.html", "index2.html"),

@@ -15,7 +15,8 @@ export const PAGE_ECHOES = Object.freeze([
     "styles/complexity-layers.css"
   ]),
   pageEcho("hub", "rootSigil", "Hub", "/hub.html", "hub.html", [
-    "styles/complexity-layers.css"
+    "styles/complexity-layers.css",
+    "styles/return-hub.css"
   ]),
   pageEcho("node-field", "rootSigil", "Node Field", "/node-field.html", "node-field.html", [
     "styles/complexity-layers.css",

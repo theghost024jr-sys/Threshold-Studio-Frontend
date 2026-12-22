@@ -5,3 +5,8 @@ pages_build_output_dir = "./website"
 [[r2_buckets]]
 binding = "NODE_BUNDLES"
 bucket_name = "threshold-node-bundles"
+
+[[d1_databases]]
+binding = "RETURN_HUB_DB"
+database_name = "threshold-return-hub"
+database_id = "94058c71-1d98-4f0c-8db7-e61fb1ddd9bd"

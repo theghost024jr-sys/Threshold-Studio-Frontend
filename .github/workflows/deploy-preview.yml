@@ -1,0 +1,85 @@
+name: Deploy Frontend Preview
+
+on:
+  workflow_run:
+    workflows: ["Validate Frontend"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Validated commit, branch, or tag to preview
+        required: true
+        default: main
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  deployments: write
+
+concurrency:
+  group: frontend-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Checkout preview candidate
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref }}
+
+      - name: Download validated pull request artifact
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-pages-site
+          path: website/
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Build manually selected preview candidate
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm ci
+          npm ci --prefix website/portal
+          npm run build:ci
+
+      - name: Select preview-only Wrangler configuration
+        run: |
+          cp wrangler.preview.toml wrangler.toml
+          if grep -q '94058c71-1d98-4f0c-8db7-e61fb1ddd9bd' wrangler.toml; then
+            echo "::error::Preview configuration references the production D1 database."
+            exit 1
+          fi
+
+      - name: Publish isolated preview
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy website --project-name=threshold-studio-frontend-preview --branch=${{ github.event.workflow_run.head_branch || 'preview-manual' }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Report missing Cloudflare credentials
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: |
+          echo "::error::Cloudflare preview deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets."
+          exit 1

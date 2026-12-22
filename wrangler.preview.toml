@@ -1,0 +1,15 @@
+name = "threshold-studio-frontend-preview"
+compatibility_date = "2026-09-13"
+pages_build_output_dir = "./website"
+
+[vars]
+RETURN_HUB_ENGINE_PROVENANCE = "enabled"
+
+[[r2_buckets]]
+binding = "NODE_BUNDLES"
+bucket_name = "threshold-node-bundles"
+
+[[d1_databases]]
+binding = "RETURN_HUB_DB"
+database_name = "threshold-return-hub-preview"
+database_id = "62123312-fa1a-421e-9831-1b1b852438be"

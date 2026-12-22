@@ -23,6 +23,27 @@ test("configures the canonical project as Cloudflare Pages advanced mode", async
   assert.match(wrangler, /bucket_name = "threshold-node-bundles"/);
 });
 
+test("isolates preview delivery from the production Pages project and D1 database", async () => {
+  const [production, preview, previewWorkflow] = await Promise.all([
+    readFile(new URL("wrangler.toml", root), "utf8"),
+    readFile(new URL("wrangler.preview.toml", root), "utf8"),
+    readFile(new URL(".github/workflows/deploy-preview.yml", root), "utf8")
+  ]);
+
+  assert.match(production, /^name = "threshold-studio-frontend"$/m);
+  assert.match(production, /database_id = "94058c71-1d98-4f0c-8db7-e61fb1ddd9bd"/);
+  assert.match(preview, /^name = "threshold-studio-frontend-preview"$/m);
+  assert.match(preview, /database_name = "threshold-return-hub-preview"/);
+  assert.match(preview, /database_id = "62123312-fa1a-421e-9831-1b1b852438be"/);
+  assert.doesNotMatch(preview, /94058c71-1d98-4f0c-8db7-e61fb1ddd9bd/);
+  assert.match(previewWorkflow, /cp wrangler\.preview\.toml wrangler\.toml/);
+  assert.match(
+    previewWorkflow,
+    /pages deploy website --project-name=threshold-studio-frontend-preview/
+  );
+  assert.match(previewWorkflow, /head_repository\.full_name == github\.repository/);
+});
+
 test("build emits the canonical Worker into the Pages output directory", async () => {
   const source = await readFile(new URL("worker.js", root), "utf8");
   const output = await readFile(new URL("_worker.js", new URL("../", import.meta.url)), "utf8");

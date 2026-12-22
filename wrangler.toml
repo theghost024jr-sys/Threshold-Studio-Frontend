@@ -2,6 +2,9 @@ name = "threshold-studio-frontend"
 compatibility_date = "2026-09-13"
 pages_build_output_dir = "./website"
 
+[vars]
+RETURN_HUB_ENGINE_PROVENANCE = "enabled"
+
 [[r2_buckets]]
 binding = "NODE_BUNDLES"
 bucket_name = "threshold-node-bundles"

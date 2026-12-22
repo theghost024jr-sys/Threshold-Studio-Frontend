@@ -75,7 +75,7 @@ jobs:
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy website --project-name=threshold-studio-frontend-preview --branch=${{ github.event.workflow_run.head_branch || 'preview-manual' }}
+          command: pages deploy website --project-name=threshold-studio-frontend-preview --branch=preview
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Report missing Cloudflare credentials

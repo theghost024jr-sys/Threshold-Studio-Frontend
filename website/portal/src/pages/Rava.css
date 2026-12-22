@@ -1,0 +1,386 @@
+.rava-page {
+  min-height: 100svh;
+  color: #f6e8d5;
+  background:
+    radial-gradient(circle at 73% 44%, rgba(229, 96, 39, 0.24), transparent 27rem),
+    linear-gradient(138deg, #100d0b, #23130e 54%, #08090b);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.92fr);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+
+.rava-page::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  content: "";
+  mask-image: linear-gradient(90deg, #000, transparent 82%);
+  pointer-events: none;
+}
+
+.rava-copy {
+  align-content: center;
+  display: grid;
+  gap: 1.15rem;
+  min-height: 100svh;
+  max-width: 47rem;
+  padding: clamp(3rem, 7vw, 7rem) clamp(1.5rem, 7vw, 8rem);
+  position: relative;
+  z-index: 3;
+}
+
+.rava-copy__kicker {
+  margin: 0;
+  color: #e8a06f;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.rava-copy h1 {
+  max-width: 9ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 7vw, 7.4rem);
+  font-weight: 400;
+  line-height: 0.82;
+}
+
+.rava-copy__introduction {
+  max-width: 42ch;
+  margin: 0;
+  color: #ddc4ae;
+  font-size: 1.04rem;
+  line-height: 1.65;
+}
+
+.rava-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.rava-actions legend {
+  width: 100%;
+  margin-bottom: 0.2rem;
+  color: #bda18e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rava-actions button {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.72rem 0.9rem;
+  border: 1px solid rgba(238, 156, 97, 0.48);
+  color: #ffe4ca;
+  background: rgba(61, 29, 18, 0.72);
+  cursor: pointer;
+  font: inherit;
+}
+
+.rava-actions button span {
+  color: #c77d54;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.rava-actions button:hover,
+.rava-actions button:focus-visible,
+.rava-actions button.is-active {
+  border-color: #ffb17a;
+  color: #130b07;
+  background: #dc7643;
+}
+
+.rava-actions button.is-active span {
+  color: #48200f;
+}
+
+.rava-reading {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem 1.1rem;
+  border-left: 2px solid #e77e49;
+  background: linear-gradient(90deg, rgba(78, 35, 22, 0.7), transparent);
+}
+
+.rava-reading > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.rava-reading span,
+.rava-reading small {
+  color: #c49e82;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rava-reading strong {
+  color: #ffc28e;
+  font-family: var(--display);
+  font-size: 1.65rem;
+  font-weight: 400;
+}
+
+.rava-reading p {
+  max-width: 43ch;
+  margin: 0;
+  color: #dbc2ad;
+  line-height: 1.55;
+}
+
+.rava-copy blockquote {
+  max-width: 25ch;
+  margin: 0.25rem 0;
+  color: #f0b27b;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.rava-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rava-nav a {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(238, 156, 97, 0.44);
+  color: #ffe5cb;
+  background: rgba(43, 25, 20, 0.65);
+  text-decoration: none;
+}
+
+.rava-nav a:hover,
+.rava-nav a:focus-visible {
+  background: #b95231;
+}
+
+.rava-field {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  width: min(47vw, 44rem);
+  aspect-ratio: 0.92;
+  position: relative;
+  z-index: 2;
+}
+
+.rava-field__halo {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid rgba(241, 123, 59, 0.5);
+  border-radius: 46% 54% 48% 52%;
+  box-shadow:
+    0 0 3rem rgba(214, 78, 31, 0.08) inset,
+    0 0 5rem rgba(214, 78, 31, 0.1);
+  transform: rotate(-13deg);
+  transition: border-radius 700ms ease, opacity 700ms ease, transform 700ms ease;
+}
+
+.rava-field__strata {
+  position: absolute;
+  inset: 18%;
+  transform: rotate(-9deg);
+  transition: transform 700ms ease;
+}
+
+.rava-field__strata i {
+  position: absolute;
+  inset: var(--inset);
+  border: 1px solid rgba(237, 143, 90, var(--opacity));
+  border-radius: 48% 52% 57% 43%;
+  transform: rotate(var(--rotation));
+  transition: transform 700ms ease, border-color 700ms ease;
+}
+
+.rava-field__strata i:nth-child(1) { --inset: 0; --opacity: 0.52; --rotation: 4deg; }
+.rava-field__strata i:nth-child(2) { --inset: 11%; --opacity: 0.44; --rotation: -8deg; }
+.rava-field__strata i:nth-child(3) { --inset: 22%; --opacity: 0.37; --rotation: 13deg; }
+.rava-field__strata i:nth-child(4) { --inset: 33%; --opacity: 0.3; --rotation: -16deg; }
+.rava-field__strata i:nth-child(5) { --inset: 43%; --opacity: 0.24; --rotation: 5deg; }
+
+.rava-field__stone {
+  position: absolute;
+  top: 39%;
+  left: 39%;
+  display: grid;
+  width: 22%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 56% 44% 48% 52% / 43% 58% 42% 57%;
+  background:
+    radial-gradient(circle at 38% 28%, #ffcd8b 0 2%, #d65b2a 4%, #4b231c 40%, #130f10 78%);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.62), 0 0 2.8rem rgba(234, 91, 35, 0.34);
+  transform: rotate(-12deg);
+  transition: transform 700ms ease, filter 700ms ease;
+}
+
+.rava-field__stone span {
+  color: #ffd8a5;
+  font-family: var(--display);
+  font-size: clamp(0.65rem, 1.3vw, 1rem);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  transform: rotate(12deg);
+}
+
+.rava-field__fault {
+  position: absolute;
+  top: 22%;
+  left: 48%;
+  width: 4px;
+  height: 58%;
+  filter: drop-shadow(0 0 0.45rem #f57a3e);
+  transform: rotate(24deg);
+  transform-origin: center;
+  transition: transform 700ms ease, opacity 700ms ease;
+}
+
+.rava-field__fault i {
+  position: absolute;
+  width: 2px;
+  height: 38%;
+  background: #ffad73;
+}
+
+.rava-field__fault i:nth-child(1) { top: 0; }
+.rava-field__fault i:nth-child(2) { top: 28%; left: 0.7rem; transform: rotate(-18deg); }
+.rava-field__fault i:nth-child(3) { bottom: 0; left: -0.4rem; transform: rotate(13deg); }
+
+.rava-field__water {
+  position: absolute;
+  right: 5%;
+  bottom: 22%;
+  width: 45%;
+  height: 25%;
+  border-bottom: 1px solid rgba(126, 190, 194, 0.55);
+  border-left: 1px solid rgba(126, 190, 194, 0.3);
+  border-radius: 0 0 0 82%;
+  transform: rotate(-18deg);
+  transition: width 700ms ease, transform 700ms ease, opacity 700ms ease;
+}
+
+.rava-field__caption {
+  position: absolute;
+  right: 6%;
+  bottom: 7%;
+  margin: 0;
+  color: #a97860;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.rava-state-1 .rava-field__halo {
+  border-radius: 52% 48% 57% 43%;
+  transform: rotate(8deg) scale(1.03);
+}
+
+.rava-state-1 .rava-field__strata {
+  transform: rotate(3deg) translate(-2%, -2%);
+}
+
+.rava-state-1 .rava-field__fault {
+  opacity: 1;
+  transform: rotate(9deg) scaleY(1.2);
+}
+
+.rava-state-1 .rava-field__water {
+  width: 56%;
+  transform: rotate(-31deg) translateY(-8%);
+}
+
+.rava-state-1 .rava-field__stone {
+  transform: translate(-5%, 8%) rotate(2deg);
+}
+
+.rava-state-2 .rava-field__halo {
+  opacity: 0.42;
+  transform: rotate(-2deg) scale(0.92);
+}
+
+.rava-state-2 .rava-field__strata {
+  transform: rotate(-5deg) scale(0.94);
+}
+
+.rava-state-2 .rava-field__fault {
+  opacity: 0.22;
+  transform: rotate(28deg) scaleY(0.78);
+}
+
+.rava-state-2 .rava-field__water {
+  opacity: 0.8;
+  width: 61%;
+  transform: rotate(-12deg) translateY(12%);
+}
+
+.rava-state-2 .rava-field__stone {
+  filter: saturate(0.58);
+  transform: translate(4%, 12%) rotate(-5deg);
+}
+
+@media (max-width: 860px) {
+  .rava-page {
+    grid-template-columns: 1fr;
+  }
+
+  .rava-copy {
+    min-height: auto;
+    padding-bottom: 3.5rem;
+  }
+
+  .rava-field {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(82vw, 31rem);
+    margin-top: 2rem;
+  }
+
+  .rava-copy {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .rava-copy h1 {
+    font-size: clamp(3.15rem, 16vw, 4.6rem);
+  }
+
+  .rava-actions button {
+    flex: 1 1 calc(50% - 0.65rem);
+  }
+
+  .rava-nav a {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rava-field *,
+  .rava-field *::before,
+  .rava-field *::after {
+    transition: none;
+  }
+}

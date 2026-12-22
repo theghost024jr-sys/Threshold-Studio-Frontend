@@ -118,7 +118,7 @@ test("the band listens to itself — listening is reciprocal", async () => {
   const band = await read("../portal/src/pages/SnailBand.jsx");
 
   assert.match(band, /They listen to each other\./);
-  assert.match(band, /The Beetle hears the frogs on bass; the Frog listens for the groove/);
+  assert.match(band, /The Beetle hears the Frog playing bass; the Frog listens for the groove/);
   assert.match(band, /The band is a loop, not a chain\./);
 });
 

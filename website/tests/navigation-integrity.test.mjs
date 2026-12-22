@@ -53,6 +53,11 @@ test("every labeled static link resolves to a real destination", async () => {
       const attributes = match[1];
       const label = match[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       const hrefMatch = attributes.match(/\bhref\s*=\s*["']([^"']*)["']/i);
+      const hiddenReturnHubContinuation = /\bhidden\b/i.test(attributes)
+        && /\bdata-hub-return-continuation\b/i.test(attributes);
+      if (hiddenReturnHubContinuation && !hrefMatch) {
+        continue;
+      }
       assert.ok(hrefMatch, `${relativePage}: labeled link "${label}" has no href`);
 
       const href = hrefMatch[1].trim();

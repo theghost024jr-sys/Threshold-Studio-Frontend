@@ -57,3 +57,24 @@ test("preserves the former alignment prototype as a connected branch", async () 
   assert.match(prototype, /<Link className="cave-nav__return" to="\/cave-corridor">Return to Cave Corridor<\/Link>/);
   assert.match(stylesheet, /cave-opening--meadow/);
 });
+
+test("returns from the Canyon to its declared Crystal Verge echo", async () => {
+  const [canyon, stylesheet, topology, layers] = await Promise.all([
+    readFile(new URL("../portal/src/pages/Canyon.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../portal/src/App.css", import.meta.url), "utf8"),
+    readFile(new URL("../config/world-topology.json", import.meta.url), "utf8"),
+    readFile(new URL("../config/route-layers.json", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(canyon, /<Link to="\/cave-corridor-prototype">Return to Crystal Verge<\/Link>/);
+  assert.doesNotMatch(canyon, /to="\/cave-corridor">Back to the Cave Corridor/);
+
+  const place = JSON.parse(topology).places.find((candidate) => candidate.id === "canyon");
+  const route = JSON.parse(layers).routes.find((candidate) => candidate.route === "/portal/canyon");
+  assert.equal(place.returnsTo, "crystal-verge");
+  assert.equal(route.echo, "/portal/cave-corridor-prototype");
+  assert.match(stylesheet, /\.canyon-art\s*\{[^}]*pointer-events:\s*none;/s);
+  assert.match(stylesheet, /\.canyon-darkness\s*\{[^}]*pointer-events:\s*none;/s);
+  assert.match(stylesheet, /\.canyon-end\s*\{[^}]*pointer-events:\s*none;/s);
+  assert.doesNotMatch(stylesheet, /\.canyon-reveal\s*\{[^}]*pointer-events:\s*none;/s);
+});

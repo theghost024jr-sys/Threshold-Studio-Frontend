@@ -2046,12 +2046,14 @@
 .canyon-art {
   filter: contrast(1.15) saturate(1.15) brightness(calc(0.7 + var(--canyon-progress) * 0.35));
   object-fit: cover;
+  pointer-events: none;
   transform: scale(calc(1.35 + var(--canyon-progress) * 0.18)) translateX(calc(var(--canyon-progress) * -22%));
   transform-origin: 50% 50%;
 }
 
 .canyon-darkness {
   background: linear-gradient(90deg, rgba(4, 4, 8, 0.8), transparent 55%), linear-gradient(0deg, rgba(4, 4, 8, 0.68), transparent 62%);
+  pointer-events: none;
 }
 
 .canyon-index,
@@ -2094,13 +2096,13 @@
   font-size: clamp(2.5rem, 7vw, 7rem);
   max-width: 8ch;
   opacity: clamp(0, calc((var(--canyon-progress) - 0.9) * 8), 1);
+  pointer-events: none;
 }
 
 .canyon-reveal {
   bottom: 14vh;
   max-width: min(38rem, calc(100vw - 48px));
   opacity: clamp(0, calc((var(--canyon-progress) - 0.48) * 5), 1);
-  pointer-events: none;
   transform: translateY(calc((1 - var(--canyon-progress)) * 34px));
   transition: background-color 240ms ease, border-color 240ms ease;
 }
@@ -2112,11 +2114,6 @@
   pointer-events: none;
   position: absolute;
   z-index: -1;
-}
-
-.canyon-reveal.is-chosen,
-.canyon-reveal:focus-within {
-  pointer-events: auto;
 }
 
 .canyon-reveal-label {

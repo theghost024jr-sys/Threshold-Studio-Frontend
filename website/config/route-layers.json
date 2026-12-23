@@ -321,6 +321,18 @@
       }
     },
     {
+      "route": "/workshop-not-yet.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Not-Yet",
+      "node": "workshop-not-yet",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/return-reflection-prototype.html",
       "layer": "configured",
       "status": "experimental",

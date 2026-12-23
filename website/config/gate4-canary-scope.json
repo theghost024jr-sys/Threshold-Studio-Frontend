@@ -39,6 +39,10 @@
       "reason": "Isolated frontend perception experiment; does not alter Workshop persistence, ontology, Engine, or backend behavior."
     },
     {
+      "id": "workshop-not-yet",
+      "reason": "Presentation-only relationship instrument; its turn modes do not represent Engine state, persistence, history, or world physics."
+    },
+    {
       "id": "return-reflection-prototype",
       "reason": "Isolated presentation-only Hub relationship prototype; it has no production integration, persistence, or Engine behavior."
     },

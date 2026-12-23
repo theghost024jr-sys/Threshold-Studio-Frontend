@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171815">
+  <title>Not-Yet · Threshold Workshop</title>
+  <link rel="stylesheet" href="/styles/workshop-not-yet.css">
+</head>
+<body>
+  <main class="workshop" data-relation="invitation">
+    <header class="workshop__header">
+      <p>Threshold / Workshop</p>
+      <a href="/world-map.html">World Map</a>
+    </header>
+
+    <section class="bench" aria-labelledby="scene-title">
+      <div class="bench__copy">
+        <p class="eyebrow">A relationship instrument</p>
+        <h1 id="scene-title">Not-Yet</h1>
+        <p class="lede">
+          The screw does not change the message. It changes how much history the
+          message carries into what comes next.
+        </p>
+      </div>
+
+      <div class="instrument">
+        <article class="book" aria-label="The Workshop book">
+          <section class="page page--message">
+            <p class="page__label">The message</p>
+            <p class="message">We left room for what has not met us yet.</p>
+            <span class="page__number" aria-hidden="true">12</span>
+          </section>
+
+          <section class="page page--relation" aria-labelledby="relation-label">
+            <p class="page__label" id="relation-label">The relationship</p>
+            <p class="relation__name" id="relation-name">Invitation</p>
+            <p class="relation__text" id="relation-text">
+              Related, but not yet consequential.
+            </p>
+            <p class="relation__consequence" id="relation-consequence">
+              The next page may encounter this. It does not inherit an obligation.
+            </p>
+            <span class="page__number" aria-hidden="true">13</span>
+          </section>
+        </article>
+
+        <div class="screw-rail">
+          <div class="thread-line" aria-hidden="true">
+            <span class="thread-line__mark thread-line__mark--left">Left</span>
+            <span class="thread-line__mark thread-line__mark--center">Center</span>
+            <span class="thread-line__mark thread-line__mark--right">Right</span>
+          </div>
+
+          <div class="screw" id="screw" aria-hidden="true">
+            <span class="screw__head"><span></span></span>
+            <span class="screw__shaft"></span>
+            <span class="screw__point"></span>
+          </div>
+
+          <label class="control">
+            <span class="control__label">Turn the bent screw</span>
+            <input
+              id="relationship-turn"
+              type="range"
+              min="-1"
+              max="1"
+              step="1"
+              value="0"
+              aria-describedby="turn-help"
+            >
+          </label>
+          <p class="visually-hidden" id="turn-help">
+            Left presents the message as a fragment. Center presents it as an
+            invitation. Right presents it as a promise.
+          </p>
+          <output class="turn-status" id="turn-status" aria-live="polite">Invitation</output>
+        </div>
+
+        <aside class="drawer" aria-label="A remembered approach">
+          <span class="drawer__pull" aria-hidden="true"></span>
+          <p class="drawer__label">The drawer remembers approach</p>
+          <p id="drawer-memory">No turn selected yet. The hinge is listening.</p>
+        </aside>
+      </div>
+
+      <footer class="bench__note">
+        <p>
+          <strong>Presentation rule:</strong> this is a Workshop relationship study.
+          It does not assert Engine state, persistence, physics, or history.
+        </p>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="/scripts/workshop-not-yet.js"></script>
+</body>
+</html>

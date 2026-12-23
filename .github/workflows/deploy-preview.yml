@@ -69,13 +69,19 @@ jobs:
             exit 1
           fi
 
+      - name: Package isolated preview artifact
+        run: |
+          npm run package:preview -- \
+            --output "${{ runner.temp }}/threshold-preview-package" \
+            --manifest "${{ runner.temp }}/threshold-preview-package.manifest.json"
+
       - name: Publish isolated preview
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy website --project-name=threshold-studio-frontend-preview --branch=preview
+          command: pages deploy ${{ runner.temp }}/threshold-preview-package --project-name=threshold-studio-frontend-preview --branch=preview
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Report missing Cloudflare credentials

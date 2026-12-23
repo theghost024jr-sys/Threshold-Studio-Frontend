@@ -37,9 +37,10 @@ test("isolates preview delivery from the production Pages project and D1 databas
   assert.match(preview, /database_id = "62123312-fa1a-421e-9831-1b1b852438be"/);
   assert.doesNotMatch(preview, /94058c71-1d98-4f0c-8db7-e61fb1ddd9bd/);
   assert.match(previewWorkflow, /cp wrangler\.preview\.toml wrangler\.toml/);
+  assert.match(previewWorkflow, /npm run package:preview/);
   assert.match(
     previewWorkflow,
-    /pages deploy website --project-name=threshold-studio-frontend-preview/
+    /pages deploy \$\{\{ runner\.temp \}\}\/threshold-preview-package --project-name=threshold-studio-frontend-preview/
   );
   assert.match(previewWorkflow, /head_repository\.full_name == github\.repository/);
 });

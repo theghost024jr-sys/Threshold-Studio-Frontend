@@ -30,6 +30,11 @@ let frame = 0;
 let lastTime = 0;
 let width = 0;
 let height = 0;
+let crossingStartedAt = 0;
+let crossingFrom = 0;
+
+const enterDuration = 600;
+const emergeDuration = 900;
 
 function clamp(value, minimum, maximum) {
   return Math.min(maximum, Math.max(minimum, value));
@@ -38,11 +43,14 @@ function clamp(value, minimum, maximum) {
 function setState(next) {
   state = next;
   instrument.dataset.state = next;
-  slit.dataset.phase = next === "tracing" ? "active" : next === "reflected" ? "reflected" : "idle";
+  slit.dataset.phase = next === "tracing" || next === "crossing" ? "active" : next === "reflected" ? "reflected" : "idle";
   crossButton.disabled = next !== "tracing";
   resetButton.disabled = next === "idle";
-  startButton.disabled = next === "reflected";
-  nodes.forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.node === selectedNode && next !== "idle")));
+  startButton.disabled = next === "reflected" || next === "crossing";
+  nodes.forEach((node) => {
+    node.setAttribute("aria-pressed", String(node.dataset.node === selectedNode && next !== "idle"));
+    node.setAttribute("aria-disabled", String(next === "crossing"));
+  });
 
   if (next === "idle") {
     slit.setAttribute("aria-label", "The slit is idle");
@@ -64,6 +72,16 @@ function setState(next) {
     return;
   }
 
+  if (next === "crossing") {
+    slit.setAttribute("aria-label", `The ${nodeNames[selectedNode]} trace is crossing the slit`);
+    slitReading.textContent = "Crossing";
+    traceReading.textContent = `A visual trace of ${nodeNames[selectedNode]} is crossing. The original relation remains in place.`;
+    hubReading.textContent = "Original relation remains in place";
+    reflectionReading.textContent = "Trace crossing the slit";
+    returnReading.textContent = "No visual material received";
+    return;
+  }
+
   slit.setAttribute("aria-label", `The Return Hub reflects the ${nodeNames[selectedNode]} as visual material`);
   slitReading.textContent = "Reflected";
   traceReading.textContent = `A visual trace of ${nodeNames[selectedNode]} arrives as proposed compost-like material. No node or world state changed.`;
@@ -73,7 +91,9 @@ function setState(next) {
 }
 
 function selectNode(name, announce = true) {
+  if (state === "crossing") return;
   selectedNode = name;
+  compostField.replaceChildren();
   nodes.forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.node === name)));
   progress = 0;
   setState("tracing");
@@ -94,11 +114,26 @@ function seedCompost() {
   }
 }
 
-function reflectTrace() {
-  if (state !== "tracing") return;
+function finishReflection() {
   progress = 1;
   seedCompost();
   setState("reflected");
+  queueDraw();
+}
+
+function reflectTrace() {
+  if (state !== "tracing") return;
+  if (reducedMotion.matches) {
+    finishReflection();
+    return;
+  }
+  crossingFrom = clamp(progress, 0.08, 0.92);
+  crossingStartedAt = performance.now();
+  setState("crossing");
+  const bounds = instrument.getBoundingClientRect();
+  if (bounds.top + bounds.height * 0.5 < 0 || bounds.top + bounds.height * 0.7 > window.innerHeight) {
+    instrument.scrollIntoView({ block: "center", behavior: "instant" });
+  }
   queueDraw();
 }
 
@@ -179,21 +214,38 @@ function draw(time) {
   });
 
   if (state !== "idle") {
-    const visualProgress = state === "reflected" ? 1 : clamp(progress, 0.08, 0.92);
-    const x = source.x + (slitPoint.x - source.x) * visualProgress;
-    const t = visualProgress;
-    const y = source.y + (slitPoint.y - source.y) * t + Math.sin(t * Math.PI) * (reducedMotion.matches ? 0 : 28);
+    let visualProgress = clamp(progress, 0.08, 0.92);
+    let emergence = 0;
+    if (state === "crossing") {
+      const elapsed = Math.max(0, time - crossingStartedAt);
+      const entering = clamp(elapsed / enterDuration, 0, 1);
+      visualProgress = crossingFrom + (1 - crossingFrom) * entering;
+      emergence = clamp((elapsed - enterDuration) / emergeDuration, 0, 1);
+      if (entering === 1) slit.dataset.phase = "crossing";
+      if (emergence === 1) finishReflection();
+    } else if (state === "reflected") {
+      visualProgress = 1;
+      emergence = 1;
+    }
+
+    const x = source.x + (slitPoint.x - source.x) * visualProgress + width * 0.22 * emergence;
+    const y = source.y + (slitPoint.y - source.y) * visualProgress
+      + Math.sin(visualProgress * Math.PI) * (reducedMotion.matches ? 0 : 28)
+      + height * 0.2 * emergence;
     const light = context.createRadialGradient(x, y, 0, x, y, 34);
     light.addColorStop(0, "rgba(255, 232, 188, 0.98)");
-    light.addColorStop(0.18, "rgba(143, 227, 208, 0.58)");
-    light.addColorStop(1, "rgba(143, 227, 208, 0)");
+    const red = Math.round(143 + 69 * emergence);
+    const green = Math.round(227 - 64 * emergence);
+    const blue = Math.round(208 - 101 * emergence);
+    light.addColorStop(0.18, `rgba(${red}, ${green}, ${blue}, 0.58)`);
+    light.addColorStop(1, `rgba(${red}, ${green}, ${blue}, 0)`);
     context.fillStyle = light;
     context.beginPath();
     context.arc(x, y, 34, 0, Math.PI * 2);
     context.fill();
   }
 
-  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+  if (!reducedMotion.matches) queueDraw();
 }
 
 function resize() {
@@ -265,6 +317,7 @@ if ("ResizeObserver" in window) {
 }
 
 reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches && state === "crossing") finishReflection();
   lastTime = 0;
   cancelAnimationFrame(frame);
   frame = 0;

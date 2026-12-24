@@ -273,6 +273,12 @@ footer {
   filter: blur(5px);
 }
 
+.slit[data-phase="crossing"] .slit__light {
+  width: 2.4rem;
+  opacity: 1;
+  filter: blur(6px);
+}
+
 .slit[data-phase="reflected"] .slit__light {
   width: 3rem;
   opacity: 1;
@@ -568,6 +574,8 @@ footer a { color: var(--paper); text-underline-offset: 0.35em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .compost-field i { animation: none; }
+
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;

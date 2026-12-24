@@ -75,6 +75,29 @@ for (const viewport of [
   });
 }
 
+test("idle readings agree on initial load and after reset", async ({ page }) => {
+  await page.goto(`${base}/return-reflection-prototype.html`);
+
+  const expectIdleReadings = async () => {
+    await expect(page.locator(".instrument")).toHaveAttribute("data-state", "idle");
+    await expect(page.locator("[data-slit]")).toHaveAttribute("data-phase", "idle");
+    await expect(page.locator("[data-slit]")).toHaveAttribute("aria-label", "The slit is idle");
+    await expect(page.locator("[data-slit-reading]")).toHaveText("No trace");
+    await expect(page.locator("[data-trace-reading]")).toHaveText("Select a relation in the Hub, then move it through the slit.");
+    await expect(page.locator("[data-hub-reading]")).toHaveText("Three relations held in soil");
+    await expect(page.locator("[data-reflection-reading]")).toHaveText("Unresolved reflection");
+    await expect(page.locator("[data-return-reading]")).toHaveText("No visual material received");
+  };
+
+  await expectIdleReadings();
+  await page.getByRole("button", { name: "Trace a strand relation in the Hub" }).click();
+  await expect(page.locator(".instrument")).toHaveAttribute("data-state", "tracing");
+  await page.getByRole("button", { name: "Reflect through slit" }).click();
+  await expect(page.locator(".instrument")).toHaveAttribute("data-state", "reflected");
+  await page.getByRole("button", { name: "Clear visual trace" }).click();
+  await expectIdleReadings();
+});
+
 test("keyboard can trace, reflect, and reset without persistence", async ({ page }) => {
   await page.addInitScript(() => {
     const originalSetItem = Storage.prototype.setItem;

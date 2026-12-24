@@ -51,6 +51,7 @@ function setState(next) {
     hubReading.textContent = "Three relations held in soil";
     reflectionReading.textContent = "Unresolved reflection";
     returnReading.textContent = "No visual material received";
+    return;
   }
 
   if (next === "tracing") {

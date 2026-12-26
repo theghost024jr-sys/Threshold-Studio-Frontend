@@ -88,6 +88,9 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("return-reflection-prototype", "home", "Return Reflection Prototype", "/return-reflection-prototype.html", "return-reflection-prototype.html", [
     "styles/return-reflection-prototype.css"
   ]),
+  pageEcho("living-foundation", "home", "Living Foundation", "/living-foundation.html", "living-foundation.html", [
+    "styles/living-foundation.css"
+  ]),
   pageEcho("shader-laboratory", "home", "Threshold Shader Laboratory", "/shader-laboratory.html", "shader-laboratory.html", [
     "styles/shader-laboratory.css"
   ]),

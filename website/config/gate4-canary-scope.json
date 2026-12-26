@@ -47,6 +47,10 @@
       "reason": "Isolated presentation-only Hub relationship prototype; it has no production integration, persistence, or Engine behavior."
     },
     {
+      "id": "living-foundation",
+      "reason": "Frontend material study with a passive page echo but no scene-level Engine access or persistence; does not exercise Portal shell delivery."
+    },
+    {
       "id": "shader-laboratory",
       "reason": "Isolated WebGL/GLSL visual laboratory with original local presets and no production, persistence, Engine, or third-party shader dependency."
     },

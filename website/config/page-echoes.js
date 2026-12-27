@@ -42,6 +42,9 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("rain-loom", "home", "Rain Loom", "/rain-loom.html", "rain-loom.html", [
     "styles/rain-loom.css"
   ]),
+  pageEcho("living-foundation", "home", "Living Foundation", "/living-foundation.html", "living-foundation.html", [
+    "styles/living-foundation.css"
+  ]),
   pageEcho("lighthouse", "home", "The Lighthouse That Got Tired of Being Right", "/Lighthouse.html", "Lighthouse.html"),
   pageEcho("spiral-reflection", "home", "Spiral Reflection", "/spiral-reflection.html", "spiral-reflection.html", [
     "styles/spiral-reflection.css"

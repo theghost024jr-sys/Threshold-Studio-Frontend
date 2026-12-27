@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071012">
+  <title>Living Foundation · Threshold Workshop</title>
+  <link rel="stylesheet" href="/styles/living-foundation.css">
+</head>
+<body>
+  <main class="experience">
+    <section class="foundation" data-foundation data-state="ready" data-interactions="0"
+      tabindex="0" role="group" aria-label="Living foundation cave" aria-describedby="scene-help">
+      <canvas data-material aria-hidden="true"></canvas>
+      <canvas data-fallback aria-hidden="true" hidden></canvas>
+      <div class="veil" aria-hidden="true"></div>
+      <div class="reticle" aria-hidden="true"></div>
+      <div class="carried-wood" data-carried-wood aria-hidden="true" hidden></div>
+      <button type="button" class="scene-object" data-wood aria-label="Loose wood"><span>Wood</span></button>
+      <button type="button" class="scene-object scene-object--hearth" data-hearth aria-label="A hollow in the ground"><span>Hollow</span></button>
+    </section>
+    <header class="masthead">
+      <a href="/world-map.html" aria-label="Return to the World Map">← <span>THRESHOLD</span></a>
+      <span class="edition">FIELD STUDY / 01</span>
+    </header>
+    <div class="identity">
+      <p class="eyebrow">A place still becoming</p>
+      <h1>UNDER<br><span>GROWTH</span></h1>
+    </div>
+    <div class="scene-footer">
+      <p id="scene-help">MOVE TO STIR POLLEN <span>·</span> DRAG TO LOOK <span>·</span> TOUCH TO GROW<br>ARROWS TO LOOK <span>·</span> W/S TO MOVE <span>·</span> ENTER TO GROW</p>
+      <div class="controls">
+        <button type="button" data-back aria-label="Move back">−</button>
+        <button type="button" data-forward aria-label="Move forward">+</button>
+        <button type="button" data-sound aria-label="Pollen sound" aria-pressed="false">SOUND OFF</button>
+        <button type="button" data-reset disabled>RESET <span aria-hidden="true">↺</span></button>
+      </div>
+    </div>
+    <p class="render-status" data-render-status role="status"></p>
+    <p class="sound-status" data-sound-status role="status"></p>
+    <p class="sr-only" data-announcement aria-live="polite"></p>
+    <p class="boundary">WORKSHOP EXPERIMENT <span>·</span> NO SAVED STATE</p>
+  </main>
+  <script type="module" src="/scripts/living-foundation.js"></script>
+</body>
+</html>

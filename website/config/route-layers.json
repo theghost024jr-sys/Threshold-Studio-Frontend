@@ -70,6 +70,18 @@
   },
   "routes": [
     {
+      "route": "/living-foundation.html",
+      "layer": "configured",
+      "status": "experimental",
+      "title": "Living Foundation",
+      "node": "living-foundation",
+      "echo": "/world-map.html",
+      "containedBy": "world-map",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/Lighthouse.html",
       "layer": "configured",
       "status": "experimental",

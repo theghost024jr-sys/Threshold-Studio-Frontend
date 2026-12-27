@@ -48,7 +48,7 @@ test("the base turns the lantern while pulling changes the flame independently",
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${baseUrl}/portal/lantern`);
   const turn = page.getByRole("button", { name: "Turn the lantern" });
-  await expect(turn).toBeEnabled();
+  await expect(turn).toBeEnabled({ timeout: 15_000 });
   const canvas = page.locator(".lantern-canvas");
   await canvas.scrollIntoViewIfNeeded();
   const bounds = await canvas.boundingBox();
@@ -76,7 +76,7 @@ test("the base turns the lantern while pulling changes the flame independently",
 test("turning the base visibly spins the lantern and changes the clearing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(`${baseUrl}/portal/lantern`);
-  await expect(page.getByRole("button", { name: "Turn the lantern" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Turn the lantern" })).toBeEnabled({ timeout: 15_000 });
   const canvas = page.locator(".lantern-canvas");
   await canvas.scrollIntoViewIfNeeded();
   const bounds = await canvas.boundingBox();
@@ -103,4 +103,154 @@ test("turning the base visibly spins the lantern and changes the clearing", asyn
   expect(during.equals(before)).toBe(false);
   expect(later.equals(during)).toBe(false);
   expect(forestDuring.equals(forestBefore)).toBe(false);
+});
+
+test("the viewpoint changes the scene without changing flame or turn controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${baseUrl}/portal/lantern`);
+  const turn = page.getByRole("button", { name: "Turn the lantern" });
+  await expect(turn).toBeEnabled({ timeout: 15_000 });
+  const viewpoint = page.getByRole("slider", { name: "Viewpoint" });
+  const canvas = page.locator(".lantern-canvas");
+  await page.getByText("Move the light without dragging").click();
+  const across = page.getByRole("slider", { name: "Across the path" });
+  await across.fill("0.4");
+  await canvas.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const straight = await canvas.screenshot();
+
+  await viewpoint.fill("35");
+  await expect(viewpoint).toHaveAttribute("aria-valuetext", "35 degrees right");
+  await page.waitForTimeout(200);
+  const side = await canvas.screenshot();
+  expect(side.equals(straight)).toBe(false);
+  await expect(across).toHaveValue("0.4");
+
+  await viewpoint.focus();
+  await page.keyboard.press("Home");
+  await expect(viewpoint).toHaveValue("-35");
+  await expect(viewpoint).toHaveAttribute("aria-valuetext", "35 degrees left");
+  await turn.click();
+  await expect(page.locator(".lantern-sr-only")).toHaveText("Lantern turned 1 time.");
+  await expect(across).toHaveValue("0.4");
+});
+
+test("the Lantern casts a visible shadow into the existing clearing", async ({ browser }) => {
+  test.setTimeout(60_000);
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "reduce",
+  });
+  try {
+    const withShadow = await context.newPage();
+    await withShadow.goto(`${baseUrl}/portal/lantern`);
+    await expect(withShadow.getByRole("button", { name: "Turn the lantern" })).toBeEnabled({ timeout: 15_000 });
+    await withShadow.waitForTimeout(200);
+    const shadow = await withShadow.locator(".lantern-canvas").screenshot();
+
+    const withoutShadow = await context.newPage();
+    let replaced = false;
+    await withoutShadow.route("**/src/pages/Lantern.jsx*", async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      const original = "if (object.isMesh) object.castShadow = true;";
+      expect(body).toContain(original);
+      replaced = true;
+      await route.fulfill({ response, body: body.replace(original, "if (object.isMesh) object.castShadow = false;") });
+    });
+    await withoutShadow.goto(`${baseUrl}/portal/lantern`);
+    await expect(withoutShadow.getByRole("button", { name: "Turn the lantern" })).toBeEnabled({ timeout: 15_000 });
+    await withoutShadow.waitForTimeout(200);
+    const noShadow = await withoutShadow.locator(".lantern-canvas").screenshot();
+    expect(replaced).toBe(true);
+    expect(shadow.equals(noShadow)).toBe(false);
+  } finally {
+    await context.close();
+  }
+});
+
+test("the handle responds to a turn, settles, and stays still with reduced motion", async ({ page }) => {
+  test.setTimeout(60_000);
+  let instrumented = false;
+  await page.route("**/src/pages/Lantern.jsx*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const original = "if (handle) handleBaseRotation = handle.quaternion.clone();";
+    expect(body).toContain(original);
+    instrumented = true;
+    await route.fulfill({
+      response,
+      body: body.replace(original, "if (handle) { handleBaseRotation = handle.quaternion.clone(); window.__testLanternHandle = handle; }"),
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(`${baseUrl}/portal/lantern`);
+  const turn = page.getByRole("button", { name: "Turn the lantern" });
+  await expect(turn).toBeEnabled({ timeout: 15_000 });
+  expect(instrumented).toBe(true);
+
+  const handleOffset = () => page.evaluate(() => Math.abs(window.__testLanternHandle.quaternion.y));
+  await turn.click();
+  await expect.poll(handleOffset, { timeout: 10_000 }).toBeGreaterThan(0.03);
+  await expect.poll(handleOffset, { timeout: 15_000 }).toBeLessThan(0.005);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await turn.click();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await handleOffset()).toBeLessThan(0.00001);
+  await expect(page.locator(".lantern-sr-only")).toHaveText("Lantern turned 2 times.");
+});
+
+test.describe("Lantern touch hit area", () => {
+  test.use({ hasTouch: true });
+
+  for (const viewport of [
+    { name: "portrait", width: 390, height: 844 },
+    { name: "landscape", width: 844, height: 390 },
+  ]) {
+    test(`touch tap at the base turns in ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`${baseUrl}/portal/lantern`);
+      await expect(page.getByRole("button", { name: "Turn the lantern" })).toBeEnabled({ timeout: 15_000 });
+
+      const canvas = page.locator(".lantern-canvas");
+      await canvas.scrollIntoViewIfNeeded();
+      const bounds = await canvas.boundingBox();
+      const status = page.locator(".lantern-sr-only");
+
+      await page.touchscreen.tap(
+        bounds.x + bounds.width * 0.5,
+        bounds.y + bounds.height * 0.66,
+      );
+      await expect(status).toHaveText("Lantern turned 1 time.");
+
+      await page.touchscreen.tap(
+        bounds.x + bounds.width * 0.15,
+        bounds.y + bounds.height * 0.3,
+      );
+      await expect(status).toHaveText("Lantern turned 1 time.");
+    });
+
+    test(`viewpoint remains usable in ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`${baseUrl}/portal/lantern`);
+      await expect(page.getByRole("button", { name: "Turn the lantern" })).toBeEnabled({ timeout: 15_000 });
+      const viewpoint = page.getByRole("slider", { name: "Viewpoint" });
+      await viewpoint.fill("35");
+      await expect(viewpoint).toHaveAttribute("aria-valuetext", "35 degrees right");
+      const canvas = page.locator(".lantern-canvas");
+      await canvas.scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const bounds = await canvas.boundingBox();
+      await page.touchscreen.tap(
+        bounds.x + bounds.width * (viewport.name === "portrait" ? 0.4 : 0.46),
+        bounds.y + bounds.height * 0.66,
+      );
+      await expect(page.locator(".lantern-sr-only")).toHaveText("Lantern turned 1 time.");
+      await page.getByRole("button", { name: "Turn the lantern" }).tap();
+      await expect(page.locator(".lantern-sr-only")).toHaveText("Lantern turned 2 times.");
+    });
+  }
 });

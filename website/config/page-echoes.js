@@ -59,6 +59,9 @@ export const PAGE_ECHOES = Object.freeze([
   pageEcho("architecture-problem-story", "home", "When a Simple Question Becomes an Architecture Problem", "/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem.html", "When a Simple Question Becomes an Architecture Problem.html", [
     "Story CSS.css"
   ]),
+  pageEcho("interaction-state-model", "home", "Threshold Interaction State Model", "/interaction-state-model.html", "interaction-state-model.html", [
+    "styles/conversations-with-ai.css"
+  ]),
   pageEcho("chickpeas-and-greens", "home", "Chickpeas & Greens", "/Chickpeas%20%26%20Greens%20HTML.html", "Chickpeas & Greens HTML.html", [
     "Chickpeas & Greens CSS.css"
   ]),

@@ -225,6 +225,18 @@
       }
     },
     {
+      "route": "/interaction-state-model.html",
+      "layer": "configured",
+      "status": "canonical",
+      "title": "Threshold Interaction State Model",
+      "node": "interaction-state-model",
+      "echo": "/conversations-with-ai.html",
+      "containedBy": "conversations-with-ai",
+      "passage": {
+        "mode": "open"
+      }
+    },
+    {
       "route": "/conversations-coming-soon.html",
       "layer": "configured",
       "status": "canonical",

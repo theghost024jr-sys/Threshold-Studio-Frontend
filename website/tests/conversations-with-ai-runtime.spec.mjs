@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 const assets = new Map([
   ["/conversations-with-ai.html", "text/html"],
   ["/naming-of-kaelen.html", "text/html"],
+  ["/interaction-state-model.html", "text/html"],
+  ["/assets/conversations/threshold-interaction-state-model.png", "image/png"],
   ["/When%20a%20Simple%20Question%20Becomes%20an%20Architecture%20Problem.html", "text/html"],
   ["/Story%20CSS.css", "text/css"],
   ["/Chickpeas%20%26%20Greens%20HTML.html", "text/html"],
@@ -43,6 +45,25 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
+
+for (const width of [390, 1280]) {
+  test(`the interaction model opens, survives refresh, and returns at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`${base}/conversations-with-ai.html`);
+    await page.getByRole("button", { name: "Architecture" }).click();
+    await page.getByRole("link", { name: "View the diagram" }).click();
+    await expect(page).toHaveURL(`${base}/interaction-state-model.html`);
+    await expect(page.getByRole("heading", { name: "Threshold \u2013 Interaction State Model" })).toBeVisible();
+    const diagram = page.locator(".model-image img");
+    await expect(diagram).toBeVisible();
+    expect(await diagram.evaluate((image) => image.complete && image.naturalWidth === 1152)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.reload();
+    await expect(diagram).toBeVisible();
+    await page.getByRole("link", { name: "Conversations With AI" }).click();
+    await expect(page).toHaveURL(`${base}/conversations-with-ai.html`);
+  });
+}
 
 for (const width of [390, 1280]) {
   test(`the Chickpeas thumbnail filters, opens its story, and returns at ${width}px`, async ({ page }) => {

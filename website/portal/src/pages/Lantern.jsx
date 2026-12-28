@@ -75,10 +75,12 @@ export default function Lantern() {
   const canvasRef = useRef(null)
   const lightRef = useRef({ x: 0, y: 0 })
   const turnRef = useRef(0)
+  const viewpointRef = useRef(0)
   const hitBaseRef = useRef(() => false)
   const dragRef = useRef(null)
   const [light, setLight] = useState({ x: 0, y: 0 })
   const [turns, setTurns] = useState(0)
+  const [viewpoint, setViewpoint] = useState(0)
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
@@ -156,6 +158,8 @@ export default function Lantern() {
     }
 
     let disposed = false
+    let handle = null
+    let handleBaseRotation = null
     new GLTFLoader().load(lanternModel, (gltf) => {
       if (disposed) {
         gltf.scene.traverse((object) => {
@@ -164,6 +168,12 @@ export default function Lantern() {
         })
         return
       }
+      gltf.scene.traverse((object) => {
+        if (object.isMesh) object.castShadow = true
+      })
+      handle = gltf.scene.getObjectByName('Handle')
+      if (handle) handleBaseRotation = handle.quaternion.clone()
+      else console.error('Lantern model is missing its handle.')
       lantern.add(gltf.scene)
       setStatus('ready')
     }, undefined, (error) => {
@@ -185,14 +195,29 @@ export default function Lantern() {
     const clock = new THREE.Clock()
     const lightPosition = new THREE.Vector3()
     const lightTarget = new THREE.Vector3()
+    const handleAxis = new THREE.Vector3(0, 1, 0)
+    const handleRotation = new THREE.Quaternion()
+    let handleOffset = 0
     let frame
     const render = () => {
       const delta = Math.min(clock.getDelta(), 0.1)
       const rate = reducedMotion.matches ? 1 : 1 - Math.exp(-delta * 3)
       const { x, y } = lightRef.current
+      const angle = THREE.MathUtils.degToRad(viewpointRef.current)
+      camera.position.set(Math.sin(angle) * 10.5, 3.9, -1 + Math.cos(angle) * 10.5)
+      camera.lookAt(0, 1.15, -1)
+      const previousTurn = lantern.rotation.y
       lantern.rotation.y = reducedMotion.matches
         ? turnRef.current
         : Math.min(turnRef.current, lantern.rotation.y + delta * Math.PI)
+      if (handle && handleBaseRotation) {
+        const turnSpeed = delta > 0 ? (lantern.rotation.y - previousTurn) / delta : 0
+        const targetOffset = reducedMotion.matches ? 0 : -turnSpeed * 0.09
+        handleOffset = reducedMotion.matches
+          ? 0
+          : handleOffset + (targetOffset - handleOffset) * (1 - Math.exp(-delta * 6))
+        handle.quaternion.copy(handleRotation.setFromAxisAngle(handleAxis, handleOffset)).multiply(handleBaseRotation)
+      }
       const forestX = x * 3.5 + Math.sin(lantern.rotation.y) * 2
       const forestZ = -1 + y * 3 - (1 - Math.cos(lantern.rotation.y)) * 1.5
       clearingLight.position.lerp(lightPosition.set(forestX, 4.5, forestZ), rate)
@@ -290,6 +315,23 @@ export default function Lantern() {
       <section className="lantern-guidance" aria-label="Move the light">
         <p>Where the light falls, the forest answers.</p>
         <button type="button" onClick={turnLantern} disabled={status !== 'ready'}>Turn the lantern</button>
+        <label>
+          Viewpoint
+          <input
+            type="range"
+            min="-35"
+            max="35"
+            step="1"
+            value={viewpoint}
+            disabled={status !== 'ready'}
+            aria-valuetext={viewpoint === 0 ? 'Straight on' : `${Math.abs(viewpoint)} degrees ${viewpoint < 0 ? 'left' : 'right'}`}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              viewpointRef.current = next
+              setViewpoint(next)
+            }}
+          />
+        </label>
         <span className="lantern-sr-only" aria-live="polite">
           {turns > 0 && `Lantern turned ${turns} ${turns === 1 ? 'time' : 'times'}.`}
         </span>

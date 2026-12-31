@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Thera's Desk</title>
+  <link rel="stylesheet" href="desk.css">
+  <script src="desk.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="shelf" aria-label="Conversation history">
+      <a class="wordmark" href="index.html"><span class="wordmark-mark" aria-hidden="true">t.</span><span>thera's<br>desk</span></a>
+      <div class="shelf-intro">A little room<br>for thinking together.</div>
+      <button class="new-conversation" id="new-conversation" type="button"><span aria-hidden="true">+</span> New conversation</button>
+      <div class="shelf-heading"><span>YOUR CONVERSATIONS</span><span id="conversation-count">00</span></div>
+      <nav class="history" id="history" aria-label="Previous conversations"></nav>
+      <div class="shelf-foot">
+        <span class="small-star" aria-hidden="true">✳</span>
+        <div><strong>Kept on this browser.</strong><br>Export a copy to keep elsewhere.</div>
+        <button id="export" class="text-button" type="button">Export history ↗</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div><span class="eyebrow">A PRIVATE WORKSPACE</span><span class="topbar-separator"> / </span><span>Conversation</span></div>
+        <div class="connection"><span class="status-dot" aria-hidden="true"></span> Ollama <strong>not checked</strong></div>
+      </header>
+      <div class="mock-banner"><strong>Prototype · mock mode</strong><span>Not connected to Thera or the vault. Responses and example sources are fictional.</span></div>
+      <div class="workspace-inner">
+        <section class="conversation" aria-label="Conversation">
+          <div class="conversation-heading">
+            <div><span class="eyebrow">A SPACE TO BEGIN</span><h1>Pull up a chair<span>.</span></h1><p>Take your time. There's room to think here.</p></div>
+            <span class="heading-ornament" aria-hidden="true">✳</span>
+          </div>
+          <div class="thread" id="thread" role="log" aria-label="Messages" aria-live="polite">
+            <div class="empty-thread" id="empty-thread"><span class="empty-symbol" aria-hidden="true">✧</span><p>A conversation starts with a thought.</p><span>This prototype uses a clearly labeled sample reply.</span></div>
+          </div>
+          <div class="composer-wrap">
+            <div class="activity" id="activity" role="status" aria-live="polite"><span class="activity-dot"></span><span id="activity-text">Ready in mock mode</span></div>
+            <div id="error" class="error" role="alert" hidden></div>
+            <form id="composer" class="composer">
+              <label class="sr-only" for="message">Your message</label>
+              <textarea id="message" rows="2" placeholder="What's on your mind?" required></textarea>
+              <div class="composer-bottom"><span>Enter to send · Shift + Enter for a new line</span><div class="composer-actions"><button id="stop" type="button" class="stop-button" hidden>Stop request</button><button id="send" type="submit" class="send-button">Send <span aria-hidden="true">↗</span></button></div></div>
+            </form>
+            <p class="composer-note">A quiet reminder: mock replies are not Thera's words.</p>
+          </div>
+        </section>
+
+        <aside class="evidence" aria-label="Evidence">
+          <div class="evidence-top"><span class="eyebrow">THE OPEN NOTEBOOK</span><span class="evidence-number">01 / 01</span></div>
+          <h2>Alongside<br>the conversation<span>.</span></h2>
+          <p class="evidence-intro">A place for the pieces a response draws from, and the questions that remain.</p>
+          <div class="rule"></div>
+          <div class="evidence-label"><span>RETRIEVED EVIDENCE</span><span class="sample-tag">EXAMPLE ONLY</span></div>
+          <div class="source" id="source">
+            <span class="source-icon" aria-hidden="true">▤</span>
+            <div><strong>No vault documents retrieved</strong><p>Send a mock message to see how a fictional source reference would appear.</p></div>
+          </div>
+          <div class="rule"></div>
+          <p class="evidence-note"><span aria-hidden="true">✳</span> Retrieved excerpts are a limited selection, not the whole vault or automatic authority. A generated response is interpretation, separate from its sources.</p>
+          <div class="evidence-bottom"><span>NOTES FROM THE DESK</span><span>Take it one thought at a time.</span></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

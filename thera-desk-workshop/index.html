@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Thera's Desk — workshop simulation</title>
+  <link rel="stylesheet" href="desk.css">
+  <script src="desk.js" defer></script>
+</head>
+<body>
+  <div class="room" aria-hidden="true"></div>
+  <aside class="instrument-board" aria-label="Workshop instruments">
+    <img src="../thera-desk-composition-2/thera-reference.png" alt="">
+    <button class="hotspot pendant" type="button" data-instrument="pendant" data-label="Pendant: processing" aria-label="Pendant: processing">✳</button>
+    <button class="hotspot bracelet" type="button" data-instrument="bracelet" data-label="Bracelet: evidence" aria-label="Bracelet: evidence">✳</button>
+    <button class="hotspot mug" type="button" data-instrument="mug" data-label="Mug: conversation context" aria-label="Mug: conversation context">✳</button>
+    <button class="hotspot tree" type="button" data-instrument="tree" data-label="Blue tree: mock relationships" aria-label="Blue tree: mock relationships">✳</button>
+    <button class="hotspot screen screen-a" type="button" data-instrument="model-monitor" data-label="Model monitor" aria-label="Model monitor">A</button>
+    <button class="hotspot screen screen-b" type="button" data-instrument="evidence-monitor" data-label="Evidence monitor" aria-label="Evidence monitor">B</button>
+    <button class="hotspot screen screen-c" type="button" data-instrument="conversation-monitor" data-label="Conversation monitor" aria-label="Conversation monitor">C</button>
+  </aside>
+  <header class="topbar">
+    <div class="brand"><span aria-hidden="true">✳</span> THERA'S DESK <span class="divider">/</span> WORKSHOP SIMULATION</div>
+    <div class="connection"><span aria-hidden="true"></span> Ollama: <strong>not checked</strong></div>
+  </header>
+  <div class="notice"><strong>Simulation only.</strong> No model, bridge, or vault connection. All sample responses and evidence are fictional.</div>
+  <main class="workspace">
+    <nav class="tool-strip" aria-label="Workshop instruments and monitors">
+      <button type="button" data-instrument="pendant" data-label="Pendant: processing" aria-label="Pendant: processing">✳ Pendant <small>processing</small></button>
+      <button type="button" data-instrument="bracelet" data-label="Bracelet: evidence" aria-label="Bracelet: evidence">✳ Bracelet <small>evidence</small></button>
+      <button type="button" data-instrument="mug" data-label="Mug: conversation context" aria-label="Mug: conversation context">✳ Mug <small>continuity</small></button>
+      <button type="button" data-instrument="tree" data-label="Blue tree: mock relationships" aria-label="Blue tree: mock relationships">✳ Tree <small>relationships</small></button>
+      <button type="button" data-instrument="model-monitor" data-label="Model monitor" aria-label="Model monitor">▤ Model</button>
+      <button type="button" data-instrument="evidence-monitor" data-label="Evidence monitor" aria-label="Evidence monitor">▤ Evidence</button>
+      <button type="button" data-instrument="conversation-monitor" data-label="Conversation monitor" aria-label="Conversation monitor">▤ Conversation</button>
+    </nav>
+    <div class="heading">
+      <div><p class="eyebrow">THE ILLUMINATED TABLETOP</p><h1>At the desk<span>.</span></h1></div>
+      <details class="history" id="history-panel">
+        <summary>▤ &nbsp; Conversations</summary>
+        <div class="history-inner">
+          <div class="history-actions"><button type="button" id="new-conversation">New conversation</button><button type="button" id="export">Export history</button></div>
+          <p>Saved in this browser. Displayed history is not model memory.</p>
+          <nav id="history-list" aria-label="Previous conversations"></nav>
+        </div>
+      </details>
+    </div>
+    <section class="notebook" aria-label="Conversation notebook">
+      <div class="notebook-top"><span>TABLETOP · CONVERSATION</span><span>MOCK MODE</span></div>
+      <section id="table-evidence" class="table-evidence" aria-label="Mock evidence on the tabletop"></section>
+      <div id="thread" class="thread" role="log" aria-label="Messages" aria-live="off">
+        <div class="empty"><span aria-hidden="true">✧</span><p>A place for a conversation.</p><small>The demonstration is simulated, not Thera's words.</small></div>
+      </div>
+      <div class="composer-area">
+        <div class="activity" role="status" aria-live="polite"><span class="activity-dot" aria-hidden="true"></span><span id="activity">Ready · mock mode</span><time id="elapsed" aria-live="off" hidden>00:00</time></div>
+        <div class="error" id="error" role="alert" hidden></div>
+        <form id="composer">
+          <label for="message">Your message</label>
+          <textarea id="message" rows="3" placeholder="What's on your mind?" required></textarea>
+          <div class="composer-bottom">
+            <div class="scenario"><label for="scenario">Simulated outcome</label><select id="scenario"><option value="complete">Completed response</option><option value="timeout">Timeout after partial output</option><option value="connection">Connection unavailable</option><option value="no-match">No matching evidence</option></select></div>
+            <div class="actions"><button type="button" id="example">Use Fib Flower example</button><button type="button" id="stop" hidden>Stop request</button><button type="submit" id="send" class="primary">Send ↗</button></div>
+          </div>
+        </form>
+        <p class="footnote">Enter sends · Shift+Enter adds a line. No earlier messages are sent to a model in this simulation.</p>
+      </div>
+    </section>
+    <p class="desk-note">The illustration's lights are not evidence. Inspect the clearly labeled mock source from a simulated request.</p>
+  </main>
+  <dialog id="inspector" aria-labelledby="inspector-title">
+    <div class="dialog-header"><div><p class="eyebrow">SIMULATED REQUEST</p><h2 id="inspector-title">Request details</h2></div><button id="close-inspector" type="button" aria-label="Close details">✕</button></div>
+    <div id="inspector-content"></div>
+  </dialog>
+</body>
+</html>

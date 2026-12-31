@@ -1,0 +1,33 @@
+:root{font-family:Georgia,"Times New Roman",serif;color:#f5e7d2;background:#211b19}
+*{box-sizing:border-box}
+body{margin:0;min-width:0}
+.scene{position:relative;min-height:100vh;overflow:hidden;isolation:isolate;background:#2c231f}
+.room{position:absolute;inset:0;z-index:-3;background:linear-gradient(90deg,#28211f 0%,#3e2e27 58%,#302824 100%)}
+.room:before{content:"";position:absolute;left:0;top:15%;width:48%;height:34%;opacity:.25;background:repeating-linear-gradient(90deg,#171311 0 7px,transparent 7px 24%),repeating-linear-gradient(0deg,#171311 0 8px,transparent 8px 91px);box-shadow:0 12px 30px #1a1412}
+.workshop-image{position:absolute;z-index:-2;top:0;right:0;height:100%;width:auto;max-width:76%;object-fit:contain;object-position:right center;mask-image:linear-gradient(to right,transparent 0%,#000 25%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 25%)}
+.desk-surface{position:absolute;z-index:-1;left:-15%;bottom:-38%;width:75%;height:66%;background:#3d2c24;border-top:2px solid #6b4c37;transform:rotate(-7deg);box-shadow:0 -20px 70px #1c1513;opacity:.94}
+.scene-header{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 38px;background:#201b19dd;border-bottom:1px solid #b598742e}
+.brand,.study-status,.eyebrow,.page-heading,.page-foot,footer{font:700 9px/1.5 Arial,sans-serif;letter-spacing:1.55px}
+.brand{color:#e6d3b8}.brand>span:first-child{font-size:21px;color:#d4a970;vertical-align:-2px;margin-right:8px}.divider{color:#9e816a;padding:0 9px}
+.study-status{color:#dfcfbc;text-align:right}.study-status span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d3a573;margin-right:7px}
+main{min-height:calc(100vh - 106px);position:relative;padding:1px 5vw 110px}
+.welcome{margin-top:5vh;position:relative;z-index:1;text-shadow:0 2px 12px #160f0c}
+.eyebrow{color:#e4ba83;margin:0}
+h1,h2,p{margin:0}h1{font-size:clamp(35px,3.8vw,56px);font-weight:normal;line-height:1.04;letter-spacing:-1.6px;margin-top:12px}h1 span,.table-note h2 span{color:#daa471}
+.welcome>p:last-child{font-size:15px;line-height:1.5;color:#e2cdb5;margin-top:12px}
+.open-notebook{position:relative;z-index:1;width:min(760px,68%);min-height:345px;display:grid;grid-template-columns:1fr 1fr;margin:5vh 0 0 2%;background:#8c7054;border:7px solid #6a4b36;border-radius:7px 6px 12px 9px;box-shadow:0 22px 40px #120e0cba,0 3px 0 #b39470;transform:rotate(-2deg);color:#403329}
+.notebook-binding{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:18px;transform:translateX(-50%);background:linear-gradient(90deg,#a9947766,#59493655,#f6ead200);pointer-events:none}
+.page{min-width:0;position:relative;background:#e8ddc8;padding:26px 26px 34px}.page-left{border-radius:1px 0 0 5px;background:#e5d7bf}.page-right{border-radius:0 2px 5px 0;background:#eee3cf}
+.page-heading{display:flex;justify-content:space-between;gap:8px;color:#806b54;font-size:9px;letter-spacing:1px}.page-heading span:last-child{color:#a5754b}
+.page-content{padding:53px 8px 10px;text-align:center}.page-star{font-size:25px;color:#aa7952}.page-content h2{font-size:25px;font-weight:normal;letter-spacing:-.4px;margin-top:11px}.page-content p{font-size:13px;line-height:1.5;color:#766354;margin:10px auto 0;max-width:185px}
+.page-foot{position:absolute;bottom:19px;left:26px;right:20px;font-size:8px;letter-spacing:.65px;color:#87715d}
+.writing-lines{height:170px;margin-top:24px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 32px,#d7c8b0 33px,#d7c8b0 34px)}
+.message-sketch{border-bottom:1px solid #aa9174;padding:10px 0;color:#78695b;display:flex;justify-content:space-between;gap:10px;font-size:13px}.message-sketch span:last-child{color:#4b7783;font-size:19px}
+.history-note{position:relative;z-index:1;display:flex;gap:10px;align-items:center;width:max-content;max-width:65%;margin:27px 0 0 4%;color:#e8d2b8;text-shadow:0 2px 5px #1e1512}
+.history-symbol{font-size:25px;color:#d1a26d}.history-note strong{display:block;font-size:13px;font-weight:normal}.history-note small{display:block;font:10px/1.5 Arial,sans-serif;color:#d5c0a9;margin-top:3px}
+.table-note{position:absolute;right:4%;bottom:6%;width:min(310px,27%);padding:15px 17px;border-left:1px solid #98c2c6;background:#1a2222e8;box-shadow:0 8px 25px #0f1414a6;color:#e4ece6}
+.table-note .eyebrow{color:#abd2d8}.table-note h2{font-weight:normal;font-size:21px;line-height:1.2;margin-top:8px}.table-note p{font:11px/1.55 Arial,sans-serif;color:#d1dedd;margin-top:9px}
+footer{position:absolute;left:0;bottom:0;right:0;min-height:40px;padding:11px 38px;display:flex;justify-content:space-between;gap:12px;background:#201b19e8;color:#d3c0aa;font-size:9px;letter-spacing:.65px}
+@media(max-width:900px){.open-notebook{width:73%;margin-left:0}.page{padding-left:20px;padding-right:20px}.page-foot{left:20px}.table-note{right:3%;width:25%}}
+@media(max-width:650px){.scene{display:flex;flex-direction:column;min-height:100vh}.room{background:#302521}.workshop-image{position:relative;order:1;top:auto;right:auto;display:block;width:100%;max-width:none;height:380px;object-fit:cover;object-position:50% 33%;mask-image:none;-webkit-mask-image:none}.scene-header{order:0;padding:14px 20px;align-items:flex-start;flex-direction:column}.desk-surface{z-index:-1;left:-30%;bottom:0;width:150%;height:60%;transform:rotate(-4deg)}main{order:2;min-height:0;padding:28px 20px 40px}.welcome{margin:0}.open-notebook{width:100%;min-height:300px;margin:28px 0 0;transform:rotate(-1deg)}.page{padding:19px 16px 38px}.page-heading{font-size:8px}.page-content{padding:38px 2px 10px}.page-content h2{font-size:21px}.page-content p{font-size:12px}.page-foot{left:16px;right:10px}.writing-lines{height:135px}.history-note{max-width:100%;margin:25px 0}.table-note{position:relative;right:auto;bottom:auto;width:100%;margin-top:30px;background:#1d2828e8}footer{order:3;position:relative;padding:12px 20px;flex-direction:column}}
+@media(max-width:360px){.brand .divider{padding:0 3px}.open-notebook{grid-template-columns:1fr;transform:none}.notebook-binding{display:none}.page{min-height:235px}.page-right{border-top:2px solid #bca88e}.page-content{padding-top:25px}.writing-lines{height:110px}.page-foot{bottom:15px}}

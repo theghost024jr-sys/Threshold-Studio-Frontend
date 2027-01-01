@@ -6,6 +6,12 @@ let moduleSequence = 0;
 
 async function loadReturnHub({ state, fetch }) {
   const reading = { textContent: "initial reading" };
+  const field = {
+    attributes: {},
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    }
+  };
   const continuation = {
     href: "/portal/motion",
     textContent: "Enter the Motion Field",
@@ -22,7 +28,8 @@ async function loadReturnHub({ state, fetch }) {
   );
   const elements = new Map([
     ["[data-hub-return-reading]", reading],
-    ["[data-hub-return-continuation]", continuation]
+    ["[data-hub-return-continuation]", continuation],
+    ["[data-return-field]", field]
   ]);
   const replaceGlobal = (key, value) => Object.defineProperty(globalThis, key, {
     configurable: true,
@@ -59,7 +66,7 @@ async function loadReturnHub({ state, fetch }) {
     }
   }
 
-  return { reading, continuation };
+  return { reading, continuation, field };
 }
 
 function confirmedReceipt(submissionId) {
@@ -92,6 +99,7 @@ test("reveals only D1-confirmed evidence and fails closed for unknown origins", 
   assert.equal(known.continuation.href, "/portal/ocean");
   assert.match(known.continuation.textContent, /Suggested passage/);
   assert.equal(known.continuation.hidden, false);
+  assert.equal(known.field.attributes["data-receipt-confirmed"], "true");
 
   const unknown = await loadReturnHub({
     state: {
@@ -117,6 +125,7 @@ test("does not reveal a pending session signal when D1 confirmation fails", asyn
   assert.match(result.reading.textContent, /D1 confirmation failed/);
   assert.equal(result.continuation.hidden, true);
   assert.equal("href" in result.continuation, false);
+  assert.equal(result.field.attributes["data-receipt-confirmed"], undefined);
 });
 
 test("restores only a server-confirmed receipt when session detail is absent", async () => {
@@ -133,6 +142,7 @@ test("restores only a server-confirmed receipt when session detail is absent", a
   assert.match(result.reading.textContent, /receipt is recorded for this session/);
   assert.match(result.reading.textContent, /detail is unavailable/);
   assert.equal(result.continuation.hidden, true);
+  assert.equal(result.field.attributes["data-receipt-confirmed"], "true");
 });
 
 test("reports the server as unavailable instead of treating absent D1 as empty state", async () => {
@@ -143,6 +153,17 @@ test("reports the server as unavailable instead of treating absent D1 as empty s
 
   assert.match(result.reading.textContent, /could not be confirmed/);
   assert.equal(result.continuation.hidden, true);
+  assert.equal(result.field.attributes["data-receipt-confirmed"], undefined);
+});
+
+test("does not show a field trace when the server has no receipt", async () => {
+  const result = await loadReturnHub({
+    state: null,
+    fetch: async () => ({ ok: true, json: async () => ({ state: null }) })
+  });
+
+  assert.match(result.reading.textContent, /No return evidence is recorded/);
+  assert.equal(result.field.attributes["data-receipt-confirmed"], undefined);
 });
 
 test("receipts a bridged Seed return without validating or routing its content", async () => {

@@ -3,74 +3,77 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#d8d2c4" />
+  <meta name="theme-color" content="#101c1b" />
   <meta name="description" content="The Threshold Return Hub holds return signals pending server confirmation." />
   <title>Return Hub · Threshold</title>
   <link rel="stylesheet" href="/styles/complexity-layers.css" />
   <link rel="stylesheet" href="/styles/return-hub.css" />
 </head>
 <body class="return-hub" data-return-hub data-complexity="foundation atmosphere interaction" data-motion="bounded">
-  <header class="return-header">
-    <div class="return-brand">
-      <img src="/assets/entry/threshold-logo.svg" alt="" width="38" height="38" />
-      <span>THRESHOLD <small>RETURN HUB</small></span>
-    </div>
-    <p class="return-coordinate">RETURN <span>FIELD</span></p>
-    <a class="return-map" href="/world-map.html">World Map <span aria-hidden="true">↗</span></a>
-  </header>
-
+  <a class="return-skip" href="#return-record">Skip arrival</a>
   <main id="return-hub-main">
-    <section class="return-intro" aria-labelledby="return-title">
-      <p class="return-eyebrow"><span>THRESHOLD</span><span>RETURN / RECEIPT</span></p>
-      <h1 id="return-title">Return<br /><em>Hub</em></h1>
-      <p class="return-intro__copy">
-        A session signal may arrive before its status is known. This surface keeps that signal
-        separate from a server-confirmed receipt.
-      </p>
+    <section class="return-arrival" aria-labelledby="return-title">
+      <h1 class="return-visually-hidden" id="return-title">Arrival</h1>
+      <div class="return-arrival__viewport">
+        <div class="return-field" data-return-field aria-hidden="true">
+          <div class="return-field__light"></div>
+          <div class="return-chamber">
+            <div class="return-chamber__wall"></div>
+            <div class="return-depth return-depth--far"></div>
+            <svg class="return-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+              <path class="return-contours__horizon" d="M0 530 Q330 470 720 510 T1440 500" />
+              <g class="return-contours__ground">
+                <path d="M-120 925 Q720 320 1560 925" />
+                <path d="M-120 850 Q720 350 1560 850" />
+                <path d="M-120 785 Q720 380 1560 785" />
+                <path d="M-120 725 Q720 410 1560 725" />
+                <path d="M-120 675 Q720 438 1560 675" />
+                <path d="M-120 632 Q720 460 1560 632" />
+                <path d="M-120 595 Q720 480 1560 595" />
+                <path d="M-120 565 Q720 495 1560 565" />
+              </g>
+              <path class="return-contours__trace" d="M310 720 C450 677 510 577 625 570 C718 564 756 624 856 602 C923 588 1013 533 1115 541" />
+            </svg>
+            <div class="return-depth return-depth--middle"></div>
+            <div class="return-depth return-depth--near"></div>
+            <div class="return-chamber__landmark">
+              <img src="/assets/entry/threshold-logo.svg" alt="" width="256" height="256" />
+            </div>
+          </div>
+          <div class="return-gateway"></div>
+          <div class="return-field__haze"></div>
+          <div class="return-threshold return-threshold--left"></div>
+          <div class="return-threshold return-threshold--right"></div>
+          <div class="return-crossing"></div>
+        </div>
+      </div>
     </section>
 
-    <section class="return-scene" aria-label="Return signal and receipt state">
-      <div class="return-field" data-return-field aria-hidden="true">
-        <svg class="return-contours" viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet">
-          <ellipse cx="378" cy="260" rx="348" ry="206" />
-          <ellipse cx="378" cy="260" rx="316" ry="184" />
-          <ellipse cx="378" cy="260" rx="282" ry="163" />
-          <ellipse cx="378" cy="260" rx="248" ry="142" />
-          <ellipse cx="378" cy="260" rx="214" ry="121" />
-          <ellipse cx="378" cy="260" rx="180" ry="100" />
-          <ellipse cx="378" cy="260" rx="146" ry="79" />
-          <ellipse cx="378" cy="260" rx="112" ry="58" />
-          <path d="M30 260H281M475 260h255" />
-          <path d="M378 54v152m0 108v152" />
-          <path class="return-contours__trace" d="M30 260c112 0 169-44 245-44 64 0 68 88 126 88 63 0 112-44 186-44h143" />
-        </svg>
-        <span class="return-field__pivot"></span>
-        <span class="return-field__index">SIGNAL / HELD</span>
+    <section class="return-record" id="return-record" aria-labelledby="return-record-title">
+      <div class="return-record__intro">
+        <p class="return-record__eyebrow">THRESHOLD / RETURN HUB</p>
+        <h2 id="return-record-title">A quiet<br /><em>record.</em></h2>
+        <p>A receipt can remain, even when its meaning is not yet known.</p>
       </div>
-
-      <div class="return-record">
-        <p class="return-record__eyebrow"><span class="return-record__mark" aria-hidden="true"></span> CURRENT RECEIPT</p>
-        <h2>Session state</h2>
+      <div class="return-record__body">
+        <p class="return-record__label"><span class="return-record__mark" aria-hidden="true"></span> SESSION RECEIPT</p>
         <p class="return-record__reading" data-hub-return-reading aria-live="polite">
           Checking for a server-confirmed receipt.
         </p>
         <a class="return-record__continuation" data-hub-return-continuation hidden>
           Suggested passage
         </a>
-        <p class="return-record__note">A confirmed receipt does not validate the session details.</p>
+        <p class="return-record__note">A confirmed receipt does not validate the session details. The field’s single trace represents only that receipt—not its contents or a history of encounters.</p>
       </div>
-    </section>
-
-    <section class="return-rule" aria-label="Record boundary">
-      <span class="return-rule__index">01</span>
-      <p>Session evidence is not a confirmed record.</p>
-      <span class="return-rule__detail">Unconfirmed signals stay pending.</span>
     </section>
   </main>
 
   <footer class="return-footer">
     <p>THRESHOLD <span>/</span> RETURN HUB</p>
-    <a href="/index.html">Hub Entry <span aria-hidden="true">↗</span></a>
+    <nav aria-label="Passages">
+      <a href="/world-map.html">World Map <span aria-hidden="true">↗</span></a>
+      <a href="/index.html">Hub Entry <span aria-hidden="true">↗</span></a>
+    </nav>
   </footer>
 
   <script type="module" src="/scripts/hub-return-state.js"></script>

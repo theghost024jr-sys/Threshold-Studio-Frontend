@@ -2,6 +2,7 @@ import { confirmJourneyTransition } from "./journey-authority.js";
 
 const reading = document.querySelector("[data-hub-return-reading]");
 const continuation = document.querySelector("[data-hub-return-continuation]");
+const field = document.querySelector("[data-return-field]");
 const seamsByOrigin = new Map([
   ["Ocean", ["/portal/deepwater", "Continue into Deepwater"]],
   ["Deepwater", ["/portal/first-door", "Let the First Door open"]],
@@ -122,6 +123,7 @@ async function initializeReturnHub() {
       throw new Error("Return Hub commit did not confirm this session's evidence");
     }
     reading.textContent = "A receipt was recorded for this session. Its signal details remain unvalidated.";
+    field?.setAttribute("data-receipt-confirmed", "true");
     showContinuation(state.origin);
     return;
   }
@@ -143,6 +145,7 @@ async function initializeReturnHub() {
     throw new Error("Return Hub returned an unsupported state");
   }
   reading.textContent = "A return receipt is recorded for this session. Its detail is unavailable in this tab, and it remains awaiting validation.";
+  field?.setAttribute("data-receipt-confirmed", "true");
 }
 
 export const returnHubReady = initializeReturnHub().catch((error) => {

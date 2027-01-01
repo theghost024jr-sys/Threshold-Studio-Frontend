@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threshold / seeing the membrane yield</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.6 Georgia, serif; background: #10171d; color: #d8dfe2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: auto; padding: 36px 28px; }
+    h1, h2 { font-weight: normal; line-height: 1.2; }
+    h1 { font-size: clamp(30px, 5vw, 52px); }
+    h2 { margin-top: 42px; }
+    a { color: #b8d5df; text-underline-offset: 4px; }
+    .label, button, select, output, dl, figcaption, table, .note { font-family: system-ui, sans-serif; }
+    .label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #a6b5bf; }
+    .note { font-size: 13px; color: #a6b5bf; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select { color: inherit; background: #1c2a33; border: 1px solid #526c79; padding: 8px; font-size: 14px; }
+    select { max-width: 100%; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .45; }
+    input[type=range] { width: 100%; accent-color: #b8d5df; }
+    .stage { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 20px; }
+    figure { margin: 0; min-width: 0; }
+    img { display: block; width: 100%; height: auto; background: #151d24; }
+    figcaption { font-size: 12px; color: #a6b5bf; padding: 10px 0; }
+    dl { font-size: 14px; margin: 0; }
+    dt { color: #a6b5bf; margin-top: 14px; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; font-size: 21px; }
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    svg text { font: 14px system-ui, sans-serif; fill: #a6b5bf; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 8px 5px; border-bottom: 1px solid #36434b; }
+    th { font-weight: normal; color: #a6b5bf; }
+    td small { display: block; color: #a6b5bf; }
+    details { margin: 32px 0; }
+    summary { cursor: pointer; margin-bottom: 16px; }
+    [role=alert] { color: #f2b9a1; }
+    @media(max-width: 650px) { .stage { grid-template-columns: 1fr; gap: 10px; } .pair { grid-template-columns: 1fr; } main { padding: 26px 18px; } }
+    @media(max-width: 360px) { main { padding: 20px 12px; } table { font-size: 11px; } th, td { padding: 6px 2px; } }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../index.html#membrane">Back to preserved studies</a>
+  <p class="label">06 / a separate, controlled comparison</p>
+  <h1>Seeing the membrane yield.</h1>
+  <p>Less glare. The same recorded charge history. A measured cross-section makes the quiet deformation readable without adding another effect.</p>
+  <div class="controls">
+    <label for="condition">View</label>
+    <select id="condition">
+      <option value="actual">Recorded history</option>
+      <option value="zero">Zero-pressure control</option>
+      <option value="before">Accumulated / pre-release probe</option>
+      <option value="after">Post-release / held-pressure probe</option>
+    </select>
+    <button id="play" type="button">Play samples</button>
+    <button id="pause" type="button" disabled>Pause</button>
+    <button id="previous" type="button">Previous</button>
+    <button id="next" type="button">Next</button>
+  </div>
+  <label class="note" for="timeline">Recorded rendered samples, including individual discharge frames</label>
+  <input id="timeline" type="range" min="0" max="27" value="9" step="1">
+  <p id="status" class="note" role="status">Loading local comparison record.</p>
+  <p class="note">Playback shows up to 4 rendered samples per second, not real time. Sample gaps vary; omitted frames are not invented. The image and readings always belong to the same displayed sample.</p>
+  <div class="stage">
+    <figure>
+      <img id="scene" width="420" height="540" alt="Selected membrane scene render">
+      <figcaption id="caption">No sample loaded.</figcaption>
+    </figure>
+    <div>
+      <p id="identity" class="label">No source loaded</p>
+      <dl>
+        <dt>Source vertex 5 / charge</dt><dd id="charge">Not loaded</dd>
+        <dt>Source vertex 5 / Engine pressure</dt><dd id="pressure">Not loaded</dd>
+        <dt>Mean pressure / six sources</dt><dd id="mean-pressure">Not loaded</dd>
+        <dt>Measured added center flex / scene units</dt><dd id="deflection">Not loaded</dd>
+      </dl>
+      <p id="event" class="note"></p>
+      <svg viewBox="0 0 640 230" role="img" aria-label="Added membrane flex across the local X diameter">
+        <path d="M24 110H616" stroke="#52636d" fill="none"/>
+        <text x="24" y="95">Zero added flex</text>
+        <path id="section" stroke="#b8d5df" stroke-width="3" fill="none"/>
+        <text x="24" y="225">Rim</text><text x="292" y="225">Center</text><text x="588" y="225">Rim</text>
+      </svg>
+      <p class="note">Measured added flex across the membrane's local X diameter. Fixed vertical scale: +/-0.8 scene units. Original curvature and billow are excluded, not erased.</p>
+    </div>
+  </div>
+
+  <h2>One pose. Three conditions.</h2>
+  <p>Assembly pose, source origins, camera, lighting and original billow are held at <strong>frame 146</strong>. Vertex 5 releases <strong>0.632358</strong> charge there.</p>
+  <table>
+    <thead><tr><th>Condition / source charge</th><th>Vertex 5 pressure</th><th>Added center flex</th></tr></thead>
+    <tbody id="case-table"></tbody>
+  </table>
+  <p class="note">Zero is an explicit zero-pressure, zero-deflection control, not a reset of the recorded run. Accumulated uses the actual preceding baked deflection (frame 145) and pre-release charge at pose 146. Post-release carries that deflection while holding frame 146's post-release pressure for 24 response steps (1 second). These are controlled probes, not newly recorded future history.</p>
+  <p class="note"><a href="case-zero.png">Zero-pressure render</a> &middot; <a href="case-before.png">Accumulated render</a> &middot; <a href="case-after.png">Post-release render</a></p>
+
+  <h2>Removing pressure is not erasing state.</h2>
+  <p>A separate diagnostic removes <em>all six</em> pressure inputs after the held post-release probe. The existing deflection carries forward and relaxes toward zero; it does not reset instantly.</p>
+  <svg viewBox="0 0 640 230" role="img" aria-label="Retained center flex relaxing after all pressure is removed">
+    <path d="M24 110H616" stroke="#52636d" fill="none"/>
+    <text x="24" y="95">Zero added flex</text>
+    <path id="relaxation" stroke="#b8d5df" stroke-width="3" fill="none"/>
+    <text x="24" y="225">0 seconds</text><text x="539" y="225">1 second</text>
+  </svg>
+  <p id="relaxation-reading" class="note">Diagnostic not loaded.</p>
+  <p class="note">A real discharge removes only one source's charge, not every source's pressure. Aggregate pressure can also change with alignment. A full return to zero is not claimed for the actual recorded discharge.</p>
+
+  <details>
+    <summary>Compare the reflected glare at the same frame and camera</summary>
+    <div class="pair">
+      <figure><img src="reflection-before.png" alt="Original membrane with broad bright reflections"><figcaption>Study 05 material, frame 146.</figcaption></figure>
+      <figure><img src="reflection-after-v2.png" alt="Retuned transmissive membrane revealing the lower assembly"><figcaption>Lower interface IOR and specular, no coat. Real transmission remains; no Alpha workaround.</figcaption></figure>
+    </div>
+    <p class="note">Inside the same projected membrane-rim mask, neutral bright pixels (every RGB channel &gt;=180, channel spread &lt;=35) fell from 2,110 to 0. This measures bright glare pixels, not the elimination of all reflected light. The first retune achieved only 34% reduction and was not accepted. <a href="visibility-result.json">Measurement</a>.</p>
+    <p><a href="through-top.png">See through it from above</a> &middot; <a href="through-bottom.png">From below</a></p>
+  </details>
+  <p class="note">Existing Engine pressure primitives are unchanged. Orientation-to-alignment and pressure-to-height remain declared presentation mappings, not gravity or a new Threshold force law. No upper-sphere charge is invented. No feedback changes the assemblies.</p>
+  <p><a href="clear-study-v2.blend">Retuned recorded-history Blender study</a> &middot; <a href="controlled-probe.blend">Separate held-state probe</a> &middot; <a href="verification.json">Verification</a> &middot; <a href="invariants.json">Saved-geometry invariants</a> &middot; <a href="../05-pressure-membrane/pressure-ledger.json">Unchanged source ledger</a> &middot; <a href="../../EXPERIMENT-RECORD.md">Full experiment record</a></p>
+</main>
+<script src="comparison-data.js"></script>
+<script src="comparison.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three outcomes — diamond charge</title>
+  <style>
+    :root { color-scheme: dark; font-family: Georgia, serif; background: #17191f; color: #e8e3dc; }
+    body { max-width: 1160px; margin: auto; padding: 3rem 1.5rem 5rem; }
+    h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: normal; margin: .5rem 0 1.2rem; }
+    h2 { font-size: 1.8rem; font-weight: normal; }
+    p { line-height: 1.65; color: #c7c3c0; max-width: 52rem; }
+    .eyebrow, .reading, button { font: .85rem/1.7 system-ui, sans-serif; }
+    .eyebrow { color: #b0cbd3; letter-spacing: .12em; text-transform: uppercase; }
+    .reading { color: #acbdce; }
+    .notice { border-left: 2px solid #a294b5; padding-left: 1rem; }
+    article { display: grid; grid-template-columns: minmax(0,480px) minmax(0,1fr); gap: 2rem; align-items: center; padding: 2.5rem 0; border-top: 1px solid #44424c; }
+    img { width: 100%; height: auto; display: block; }
+    button { background: #282b36; color: #e9e3dc; border: 1px solid #717b8a; border-radius: 3px; padding: .4rem 1rem; margin-top: .8rem; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #bbddea; outline-offset: 3px; }
+    a { color: #b2d6e4; text-underline-offset: .22em; }
+    @media(max-width:700px) { article { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">One invented model · three different conditions</div>
+    <h1>Gather.<br>Approach.<br>Sometimes release.</h1>
+    <p>These are three independent comparisons—not new Threshold physics. The charge rules are identical. Geometry changes whether a path develops, withdraws or conducts.</p>
+    <p class="notice">Play the moving previews below. They show selected, labeled frames at an altered viewing speed, not real-time simulation. The saved Blender studies contain the full calculated 720-frame record.</p>
+    <p><a href="README.md">Rules, conditions and limitations</a> · <a href="moving-evidence.json">Moving-preview evidence</a> · <a href="../../rings-independent-z.blend">Live-scene copy with independent ring Z rotations</a></p>
+  </header>
+  <article>
+    <div>
+      <img id="blocked" src="blocked/poster.png" width="480" height="540" alt="Blocked geometry: charge accumulates at the diamond tips without conduction.">
+      <button type="button" data-target="blocked" data-folder="blocked" aria-pressed="false" aria-controls="blocked">Play blocked comparison</button>
+    </div>
+    <div>
+      <div class="eyebrow">01 · No discharge</div>
+      <h2>Charge without a release.</h2>
+      <p>The destination frames are moved five units away. Violet tip contours become stronger as charge gathers, but nothing conducts.</p>
+      <p class="reading">Zero discharges. All vertices eventually reach charge 1.0. Frames 1–720 are sampled to compress the wait; destinations are outside this close-up.</p>
+      <p><a href="blocked/study-z.blend">Blender study</a> · <a href="blocked/charge-ledger.json">Charge ledger</a></p>
+    </div>
+  </article>
+  <article>
+    <div>
+      <img id="partial" src="partial/poster.png" width="480" height="540" alt="A focused dark path at vertex 3 approaches a frame and then retreats without conducting.">
+      <button type="button" data-target="partial" data-folder="partial" aria-pressed="false" aria-controls="partial">Play withdrawal comparison</button>
+    </div>
+    <div>
+      <div class="eyebrow">02 · Partial development</div>
+      <h2>A possibility that withdraws.</h2>
+      <p>The frames are larger and farther from the diamond. Vertex 3 develops a dark path, but changing proximity and orientation make development collapse. Its charge remains full.</p>
+      <p class="reading">Zero discharges across the entire study. Development drops from 0.98 to zero in the selected interval. Only vertex 3's filament is shown in this preview; all six remain in the saved study.</p>
+      <p><a href="partial/study-z.blend">Blender study</a> · <a href="partial/charge-ledger.json">Charge ledger</a></p>
+    </div>
+  </article>
+  <article>
+    <div>
+      <img id="complete" src="complete/poster.png" width="480" height="540" alt="A calculated complete path briefly lights and the remaining vertex charge drops.">
+      <button type="button" data-target="complete" data-folder="complete" aria-pressed="false" aria-controls="complete">Play discharge comparison</button>
+    </div>
+    <div>
+      <div class="eyebrow">03 · Completed discharge</div>
+      <h2>The event leaves less behind.</h2>
+      <p>With the original frame geometry, vertex 3 reaches the model's discharge conditions. A small blue-white connection completes, charge drops, and its tip darkens.</p>
+      <p class="reading">Frame 176: charge 0.965 → 0.290. The clip is slowed to expose the event and its consequence. A different vertex discharges at 177. The full study calculates 26 events on 22 frames.</p>
+      <p><a href="complete/study-z.blend">Blender study</a> · <a href="complete/discharges.csv">Discharge log</a></p>
+    </div>
+  </article>
+  <footer>
+    <p class="notice">Calculated: charge history, geometric suitability, development, discharge and charge loss. Designed: branching shape, colors, contours and glow. No scheduled flashes, no new Engine law, no live solver installed.</p>
+    <p class="reading">All three studies include the added independent Z rotations for the upper doughnuts. Original ring actions remain intact.</p>
+  </footer>
+  <script>
+    for (const button of document.querySelectorAll('button[data-target]')) {
+      const label = button.textContent;
+      button.addEventListener('click', () => {
+        const image = document.getElementById(button.dataset.target);
+        const playing = button.getAttribute('aria-pressed') === 'true';
+        image.src = `${button.dataset.folder}/${playing ? 'poster.png' : 'motion.gif'}`;
+        button.setAttribute('aria-pressed', String(!playing));
+        button.textContent = playing ? label : 'Stop and reset';
+      });
+    }
+  </script>
+</body>
+</html>

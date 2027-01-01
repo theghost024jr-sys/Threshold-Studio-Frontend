@@ -1,0 +1,1335 @@
+{
+  "frames": 2160,
+  "counts": {
+    "dormant": 1275,
+    "partial": 11601,
+    "discharge": 84
+  },
+  "events_per_cycle": [
+    26,
+    29,
+    29
+  ],
+  "exact_checkpoint_resume": [
+    720,
+    1440
+  ],
+  "final_checkpoint_ready_for_frame": 2161,
+  "preserved_original_channels": 29,
+  "boundary_readings": [
+    [
+      {
+        "frame": 719,
+        "vertex": 0,
+        "origin": [
+          0.5157595872879028,
+          0.1273985207080841,
+          -2.492645025253296
+        ],
+        "destination": [
+          0.7297886610031128,
+          0.1807674616575241,
+          -2.5885307788848877
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24052186468731931,
+        "orientation": 0.9670506350721955,
+        "phase": "partial",
+        "charge_before": 0.3882324471795989,
+        "charge_after": 0.3882324471795989,
+        "development": 0.3392790769191104,
+        "released": 0.0,
+        "suitability": 0.7732199500766781,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 719,
+        "vertex": 1,
+        "origin": [
+          -0.5157595872879028,
+          -0.1273985207080841,
+          -2.207354784011841
+        ],
+        "destination": [
+          -0.7297886610031128,
+          -0.1807674616575241,
+          -2.111469030380249
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24052186468731931,
+        "orientation": 0.9670506350721955,
+        "phase": "partial",
+        "charge_before": 0.3994291433319524,
+        "charge_after": 0.3994291433319524,
+        "development": 0.3742542812873414,
+        "released": 0.0,
+        "suitability": 0.7732199500766781,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 719,
+        "vertex": 2,
+        "origin": [
+          -0.09117928147315979,
+          0.524369478225708,
+          -2.211353063583374
+        ],
+        "destination": [
+          -0.34242674708366394,
+          0.7497292160987854,
+          -2.2596874237060547
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.34095236227233766,
+        "orientation": 0.8456681852432048,
+        "phase": "partial",
+        "charge_before": 0.4971579066693756,
+        "charge_after": 0.4971579066693756,
+        "development": 0.22952811600587453,
+        "released": 0.0,
+        "suitability": 0.6053910473621785,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 719,
+        "vertex": 3,
+        "origin": [
+          0.09117928147315979,
+          -0.524369478225708,
+          -2.4886467456817627
+        ],
+        "destination": [
+          0.3424268364906311,
+          -0.7497291564941406,
+          -2.440312623977661
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.34095235032188126,
+        "orientation": 0.8234708578545724,
+        "phase": "partial",
+        "charge_before": 0.6304699397966299,
+        "charge_after": 0.6304699397966299,
+        "development": 0.30431238603410915,
+        "released": 0.0,
+        "suitability": 0.5895005875153289,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 719,
+        "vertex": 4,
+        "origin": [
+          0.16803348064422607,
+          -0.1063171774148941,
+          -1.837397813796997
+        ],
+        "destination": [
+          -0.24434645473957062,
+          -0.19360171258449554,
+          -1.3517121076583862
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6430912802309254,
+        "orientation": 0.730949294765224,
+        "phase": "partial",
+        "charge_before": 0.42075091544800985,
+        "charge_after": 0.42075091544800985,
+        "development": 0.248204382608572,
+        "released": 0.0,
+        "suitability": 0.3392266966365073,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 719,
+        "vertex": 5,
+        "origin": [
+          -0.16803348064422607,
+          0.1063171774148941,
+          -2.8626019954681396
+        ],
+        "destination": [
+          0.24434645473957062,
+          0.19360165297985077,
+          -3.34828782081604
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6430913530027981,
+        "orientation": 0.7309493346073007,
+        "phase": "partial",
+        "charge_before": 0.4404263467642127,
+        "charge_after": 0.4404263467642127,
+        "development": 0.2600028558456803,
+        "released": 0.0,
+        "suitability": 0.3392266707997141,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 720,
+        "vertex": 0,
+        "origin": [
+          0.5080457925796509,
+          0.15532495081424713,
+          -2.4923503398895264
+        ],
+        "destination": [
+          0.7189907431602478,
+          0.2198171466588974,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.2406399828639893,
+        "orientation": 0.9671193773193302,
+        "phase": "partial",
+        "charge_before": 0.3928280383804535,
+        "charge_after": 0.3928280383804535,
+        "development": 0.36965174413897095,
+        "released": 0.0,
+        "suitability": 0.7731797186647005,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 720,
+        "vertex": 1,
+        "origin": [
+          -0.5080457925796509,
+          -0.15532495081424713,
+          -2.2076494693756104
+        ],
+        "destination": [
+          -0.7189907431602478,
+          -0.219817116856575,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24063997512360816,
+        "orientation": 0.9671194913415546,
+        "phase": "partial",
+        "charge_before": 0.4043464046409816,
+        "charge_after": 0.4043464046409816,
+        "development": 0.4055175291638209,
+        "released": 0.0,
+        "suitability": 0.7731798160598977,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 720,
+        "vertex": 2,
+        "origin": [
+          -0.1200917586684227,
+          0.518817663192749,
+          -2.2124998569488525
+        ],
+        "destination": [
+          -0.3817475736141205,
+          0.7302384376525879,
+          -2.259716272354126
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969383283248417,
+        "orientation": 0.826180393038347,
+        "phase": "partial",
+        "charge_before": 0.502306700516595,
+        "charge_after": 0.502306700516595,
+        "development": 0.25928008040388245,
+        "released": 0.0,
+        "suitability": 0.5923067394364767,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 720,
+        "vertex": 3,
+        "origin": [
+          0.1200917586684227,
+          -0.518817663192749,
+          -2.487499952316284
+        ],
+        "destination": [
+          0.3817475438117981,
+          -0.7302384376525879,
+          -2.4402835369110107
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.339693799932648,
+        "orientation": 0.8479025552220848,
+        "phase": "partial",
+        "charge_before": 0.6358132002760084,
+        "charge_after": 0.6358132002760084,
+        "development": 0.34296218959666347,
+        "released": 0.0,
+        "suitability": 0.6078798544254249,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 720,
+        "vertex": 4,
+        "origin": [
+          0.17311112582683563,
+          -0.09592941403388977,
+          -1.8368428945541382
+        ],
+        "destination": [
+          -0.2341271936893463,
+          -0.2045591175556183,
+          -1.3515485525131226
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427706079412059,
+        "orientation": 0.7310191532213806,
+        "phase": "partial",
+        "charge_before": 0.4266459665777515,
+        "charge_after": 0.4266459665777515,
+        "development": 0.2626870704533132,
+        "released": 0.0,
+        "suitability": 0.3394544652774036,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 720,
+        "vertex": 5,
+        "origin": [
+          -0.17311112582683563,
+          0.09592941403388977,
+          -2.863156795501709
+        ],
+        "destination": [
+          0.2341271936893463,
+          0.2045591175556183,
+          -3.3484513759613037
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427707818114676,
+        "orientation": 0.7310192683886505,
+        "phase": "partial",
+        "charge_before": 0.44663423598633334,
+        "charge_after": 0.44663423598633334,
+        "development": 0.27516405207866546,
+        "released": 0.0,
+        "suitability": 0.33945441283746713,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 721,
+        "vertex": 0,
+        "origin": [
+          0.4992203116416931,
+          0.1817013919353485,
+          -2.4923503398895264
+        ],
+        "destination": [
+          0.7065008878707886,
+          0.25714534521102905,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.2406400051175836,
+        "orientation": 0.9671195192467189,
+        "phase": "partial",
+        "charge_before": 0.39741884250714055,
+        "charge_after": 0.39741884250714055,
+        "development": 0.40037936681973757,
+        "released": 0.0,
+        "suitability": 0.7731798141960144,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 721,
+        "vertex": 1,
+        "origin": [
+          -0.4992203116416931,
+          -0.1817013919353485,
+          -2.2076494693756104
+        ],
+        "destination": [
+          -0.7065008878707886,
+          -0.25714534521102905,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.2406400051175836,
+        "orientation": 0.9671195192467189,
+        "phase": "partial",
+        "charge_before": 0.4092585438028139,
+        "charge_after": 0.4092585438028139,
+        "development": 0.43716057364938,
+        "released": 0.0,
+        "suitability": 0.7731798141960144,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 721,
+        "vertex": 2,
+        "origin": [
+          -0.14708027243614197,
+          0.5118213891983032,
+          -2.2124998569488525
+        ],
+        "destination": [
+          -0.4194425940513611,
+          0.7092581391334534,
+          -2.259716272354126
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969382734917836,
+        "orientation": 0.8261801797944189,
+        "phase": "partial",
+        "charge_before": 0.5074501310368902,
+        "charge_after": 0.5074501310368902,
+        "development": 0.2893366860917025,
+        "released": 0.0,
+        "suitability": 0.5923065903324202,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 721,
+        "vertex": 3,
+        "origin": [
+          0.14708027243614197,
+          -0.5118213891983032,
+          -2.487499952316284
+        ],
+        "destination": [
+          0.4194425046443939,
+          -0.7092582583427429,
+          -2.4402832984924316
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969385476570646,
+        "orientation": 0.8261800841608864,
+        "phase": "partial",
+        "charge_before": 0.6411508948590542,
+        "charge_after": 0.6411508948590542,
+        "development": 0.38093797403284924,
+        "released": 0.0,
+        "suitability": 0.5923065028948303,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 721,
+        "vertex": 4,
+        "origin": [
+          0.1778944879770279,
+          -0.08673791587352753,
+          -1.8368428945541382
+        ],
+        "destination": [
+          -0.2231004238128662,
+          -0.21653218567371368,
+          -1.3515485525131226
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.64277061663472,
+        "orientation": 0.7310191509623387,
+        "phase": "partial",
+        "charge_before": 0.432534877029233,
+        "charge_after": 0.432534877029233,
+        "development": 0.2773696597184509,
+        "released": 0.0,
+        "suitability": 0.33945445893246207,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 721,
+        "vertex": 5,
+        "origin": [
+          -0.1778944879770279,
+          0.08673791587352753,
+          -2.863156795501709
+        ],
+        "destination": [
+          0.22310040891170502,
+          0.21653224527835846,
+          -3.3484511375427246
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427706282260721,
+        "orientation": 0.731019122587075,
+        "phase": "partial",
+        "charge_before": 0.4528356586571809,
+        "charge_after": 0.4528356586571809,
+        "development": 0.29053575951171795,
+        "released": 0.0,
+        "suitability": 0.33945443869493647,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 722,
+        "vertex": 0,
+        "origin": [
+          0.48878318071365356,
+          0.2077103704214096,
+          -2.4926068782806396
+        ],
+        "destination": [
+          0.691989004611969,
+          0.29397040605545044,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24069629141793505,
+        "orientation": 0.9670390592880649,
+        "phase": "partial",
+        "charge_before": 0.4020048645461956,
+        "charge_after": 0.4020048645461956,
+        "development": 0.4314571621065517,
+        "released": 0.0,
+        "suitability": 0.7730701299322933,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 722,
+        "vertex": 1,
+        "origin": [
+          -0.48878318071365356,
+          -0.2077103704214096,
+          -2.207392930984497
+        ],
+        "destination": [
+          -0.691989004611969,
+          -0.2939704358577728,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24069630205846884,
+        "orientation": 0.9670391001925608,
+        "phase": "partial",
+        "charge_before": 0.4141655661530193,
+        "charge_after": 0.4141655661530193,
+        "development": 0.46917847745249486,
+        "released": 0.0,
+        "suitability": 0.7730701540573119,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 722,
+        "vertex": 2,
+        "origin": [
+          -0.17375588417053223,
+          0.5032821893692017,
+          -2.212503433227539
+        ],
+        "destination": [
+          -0.45599469542503357,
+          0.6862461566925049,
+          -2.2594754695892334
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33961880298512925,
+        "orientation": 0.8265583903556369,
+        "phase": "partial",
+        "charge_before": 0.51258820381706,
+        "charge_after": 0.51258820381706,
+        "development": 0.3197141707980682,
+        "released": 0.0,
+        "suitability": 0.5926294144140564,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 722,
+        "vertex": 3,
+        "origin": [
+          0.17375588417053223,
+          -0.5032821893692017,
+          -2.4874963760375977
+        ],
+        "destination": [
+          0.45599472522735596,
+          -0.6862460374832153,
+          -2.4405243396759033
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33961876459350704,
+        "orientation": 0.8482019718550022,
+        "phase": "partial",
+        "charge_before": 0.646483029343576,
+        "charge_after": 0.646483029343576,
+        "development": 0.4202536810966005,
+        "released": 0.0,
+        "suitability": 0.6081475503490251,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 722,
+        "vertex": 4,
+        "origin": [
+          0.18253867328166962,
+          -0.07719047367572784,
+          -1.8367812633514404
+        ],
+        "destination": [
+          -0.21138420701026917,
+          -0.22799460589885712,
+          -1.3515501022338867
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6429357620458475,
+        "orientation": 0.7304478602459136,
+        "phase": "partial",
+        "charge_before": 0.43841765319899423,
+        "charge_after": 0.43841765319899423,
+        "development": 0.29223590475752376,
+        "released": 0.0,
+        "suitability": 0.3390886505276093,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 722,
+        "vertex": 5,
+        "origin": [
+          -0.18253867328166962,
+          0.07719047367572784,
+          -2.8632185459136963
+        ],
+        "destination": [
+          0.21138420701026917,
+          0.22799460589885712,
+          -3.34844970703125
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6429357620458475,
+        "orientation": 0.7304478602459136,
+        "phase": "partial",
+        "charge_before": 0.4590306215127463,
+        "charge_after": 0.4590306215127463,
+        "development": 0.30610096691167865,
+        "released": 0.0,
+        "suitability": 0.3390886505276093,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 1439,
+        "vertex": 0,
+        "origin": [
+          0.5157590508460999,
+          0.12740054726600647,
+          -2.492645025253296
+        ],
+        "destination": [
+          0.7297879457473755,
+          0.18077030777931213,
+          -2.5885307788848877
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.2405218840477741,
+        "orientation": 0.967050711838108,
+        "phase": "partial",
+        "charge_before": 0.37441690118864557,
+        "charge_after": 0.37441690118864557,
+        "development": 0.24899877134993378,
+        "released": 0.0,
+        "suitability": 0.7732199958539057,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1439,
+        "vertex": 1,
+        "origin": [
+          -0.5157590508460999,
+          -0.12740054726600647,
+          -2.207354784011841
+        ],
+        "destination": [
+          -0.7297879457473755,
+          -0.18077030777931213,
+          -2.111469030380249
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.2405218840477741,
+        "orientation": 0.967050711838108,
+        "phase": "partial",
+        "charge_before": 0.3945067545345926,
+        "charge_after": 0.3945067545345926,
+        "development": 0.34345118429741983,
+        "released": 0.0,
+        "suitability": 0.7732199958539057,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1439,
+        "vertex": 2,
+        "origin": [
+          -0.09118134528398514,
+          0.5243691802024841,
+          -2.211353063583374
+        ],
+        "destination": [
+          -0.3424297571182251,
+          0.7497278451919556,
+          -2.2596871852874756
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.34095231754348443,
+        "orientation": 0.8234708750821772,
+        "phase": "partial",
+        "charge_before": 0.5790682842492172,
+        "charge_after": 0.5790682842492172,
+        "development": 0.27794775628539803,
+        "released": 0.0,
+        "suitability": 0.5895006223414859,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1439,
+        "vertex": 3,
+        "origin": [
+          0.09118134528398514,
+          -0.5243691802024841,
+          -2.4886467456817627
+        ],
+        "destination": [
+          0.3424296975135803,
+          -0.7497278451919556,
+          -2.440312385559082
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.34095230764167644,
+        "orientation": 0.8234706928126881,
+        "phase": "partial",
+        "charge_before": 0.6264264274512648,
+        "charge_after": 0.6264264274512648,
+        "development": 0.3029968533261395,
+        "released": 0.0,
+        "suitability": 0.5895004986545415,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1439,
+        "vertex": 4,
+        "origin": [
+          0.1680338978767395,
+          -0.10631651431322098,
+          -1.837397813796997
+        ],
+        "destination": [
+          -0.24434572458267212,
+          -0.19360266625881195,
+          -1.3517121076583862
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6430913142635435,
+        "orientation": 0.7309493196721863,
+        "phase": "partial",
+        "charge_before": 0.4180028353461773,
+        "charge_after": 0.4180028353461773,
+        "development": 0.2296813219509659,
+        "released": 0.0,
+        "suitability": 0.3392266874654952,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1439,
+        "vertex": 5,
+        "origin": [
+          -0.1680338978767395,
+          0.10631651431322098,
+          -2.8626019954681396
+        ],
+        "destination": [
+          0.2443457394838333,
+          0.19360260665416718,
+          -3.34828782081604
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6430913870354122,
+        "orientation": 0.7309494130177132,
+        "phase": "partial",
+        "charge_before": 0.4404263467642127,
+        "charge_after": 0.4404263467642127,
+        "development": 0.26000284489477654,
+        "released": 0.0,
+        "suitability": 0.3392266864591452,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 1440,
+        "vertex": 0,
+        "origin": [
+          0.5080457925796509,
+          0.1553249955177307,
+          -2.4923503398895264
+        ],
+        "destination": [
+          0.7189907431602478,
+          0.21981722116470337,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24063999060437016,
+        "orientation": 0.9671194294862877,
+        "phase": "partial",
+        "charge_before": 0.3790268835832407,
+        "charge_after": 0.3790268835832407,
+        "development": 0.27830436261577285,
+        "released": 0.0,
+        "suitability": 0.7731797541322176,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1440,
+        "vertex": 1,
+        "origin": [
+          -0.5080457925796509,
+          -0.1553249955177307,
+          -2.2076494693756104
+        ],
+        "destination": [
+          -0.7189907431602478,
+          -0.21981725096702576,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24063999931229832,
+        "orientation": 0.967119461034823,
+        "phase": "partial",
+        "charge_before": 0.3994291433319524,
+        "charge_after": 0.3994291433319524,
+        "development": 0.37433423770800467,
+        "released": 0.0,
+        "suitability": 0.7731797723362147,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1440,
+        "vertex": 2,
+        "origin": [
+          -0.12009181082248688,
+          0.518817663192749,
+          -2.2124998569488525
+        ],
+        "destination": [
+          -0.3817475736141205,
+          0.7302384972572327,
+          -2.259716510772705
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969384379909545,
+        "orientation": 0.8261801725056193,
+        "phase": "partial",
+        "charge_before": 0.5841317547864576,
+        "charge_after": 0.5841317547864576,
+        "development": 0.3125462641168478,
+        "released": 0.0,
+        "suitability": 0.5923065737814246,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1440,
+        "vertex": 3,
+        "origin": [
+          0.12009181082248688,
+          -0.518817663192749,
+          -2.487499952316284
+        ],
+        "destination": [
+          0.38174766302108765,
+          -0.7302383780479431,
+          -2.4402835369110107
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969383831578986,
+        "orientation": 0.8261801947407845,
+        "phase": "partial",
+        "charge_before": 0.6317738999226696,
+        "charge_after": 0.6317738999226696,
+        "development": 0.34041723797851997,
+        "released": 0.0,
+        "suitability": 0.5923065934974646,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1440,
+        "vertex": 4,
+        "origin": [
+          0.17311114072799683,
+          -0.09592939168214798,
+          -1.8368428945541382
+        ],
+        "destination": [
+          -0.23412716388702393,
+          -0.20455914735794067,
+          -1.3515485525131226
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427706173591796,
+        "orientation": 0.7310191441528852,
+        "phase": "partial",
+        "charge_before": 0.4239007490593584,
+        "charge_after": 0.4239007490593584,
+        "development": 0.24407082173952058,
+        "released": 0.0,
+        "suitability": 0.3394544553291109,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1440,
+        "vertex": 5,
+        "origin": [
+          -0.17311114072799683,
+          0.09592939168214798,
+          -2.863156795501709
+        ],
+        "destination": [
+          0.23412716388702393,
+          0.20455914735794067,
+          -3.3484513759613037
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427707912294388,
+        "orientation": 0.731019269510246,
+        "phase": "partial",
+        "charge_before": 0.44663423598633334,
+        "charge_after": 0.44663423598633334,
+        "development": 0.2751640408947775,
+        "released": 0.0,
+        "suitability": 0.33945440762102336,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 1441,
+        "vertex": 0,
+        "origin": [
+          0.4992203116416931,
+          0.1817014366388321,
+          -2.4923503398895264
+        ],
+        "destination": [
+          0.7065008878707886,
+          0.2571454346179962,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24064001963079618,
+        "orientation": 0.9671194735381,
+        "phase": "partial",
+        "charge_before": 0.3836320639128415,
+        "charge_after": 0.3836320639128415,
+        "development": 0.3079660175547392,
+        "released": 0.0,
+        "suitability": 0.7731797659568219,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1441,
+        "vertex": 1,
+        "origin": [
+          -0.4992203116416931,
+          -0.1817014366388321,
+          -2.2076494693756104
+        ],
+        "destination": [
+          -0.7065008878707886,
+          -0.2571454346179962,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24064001963079618,
+        "orientation": 0.9671194735381,
+        "phase": "partial",
+        "charge_before": 0.4043464046409816,
+        "charge_after": 0.4043464046409816,
+        "development": 0.4055974835585843,
+        "released": 0.0,
+        "suitability": 0.7731797659568219,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1441,
+        "vertex": 2,
+        "origin": [
+          -0.14708033204078674,
+          0.5118213891983032,
+          -2.2124998569488525
+        ],
+        "destination": [
+          -0.41944265365600586,
+          0.7092581391334534,
+          -2.259716272354126
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969382734917836,
+        "orientation": 0.8261801920975843,
+        "phase": "partial",
+        "charge_before": 0.5891899508752217,
+        "charge_after": 0.5891899508752217,
+        "development": 0.34744437372264025,
+        "released": 0.0,
+        "suitability": 0.5923065991528278,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1441,
+        "vertex": 3,
+        "origin": [
+          0.14708033204078674,
+          -0.5118213891983032,
+          -2.487499952316284
+        ],
+        "destination": [
+          0.4194425940513611,
+          -0.7092582583427429,
+          -2.4402832984924316
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969387669892737,
+        "orientation": 0.8261800989624752,
+        "phase": "partial",
+        "charge_before": 0.6371158021102502,
+        "charge_after": 0.6371158021102502,
+        "development": 0.3781540209612095,
+        "released": 0.0,
+        "suitability": 0.592306498405753,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1441,
+        "vertex": 4,
+        "origin": [
+          0.1778944879770279,
+          -0.08673789352178574,
+          -1.8368428945541382
+        ],
+        "destination": [
+          -0.22310037910938263,
+          -0.21653220057487488,
+          -1.3515485525131226
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427705992476915,
+        "orientation": 0.7310191398909538,
+        "phase": "partial",
+        "charge_before": 0.42979251911242156,
+        "charge_after": 0.42979251911242156,
+        "development": 0.2586603206766442,
+        "released": 0.0,
+        "suitability": 0.3394544643832534,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1441,
+        "vertex": 5,
+        "origin": [
+          -0.1778944879770279,
+          0.08673789352178574,
+          -2.863156795501709
+        ],
+        "destination": [
+          0.22310037910938263,
+          0.21653226017951965,
+          -3.3484511375427246
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.642770610839044,
+        "orientation": 0.7310191543429743,
+        "phase": "partial",
+        "charge_before": 0.4528356586571809,
+        "charge_after": 0.4528356586571809,
+        "development": 0.29053574947522387,
+        "released": 0.0,
+        "suitability": 0.3394544640329118,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 1442,
+        "vertex": 0,
+        "origin": [
+          0.4887831509113312,
+          0.2077104151248932,
+          -2.4926068782806396
+        ],
+        "destination": [
+          0.6919889450073242,
+          0.2939705550670624,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24069630592775376,
+        "orientation": 0.967039096887075,
+        "phase": "partial",
+        "charge_before": 0.3882324471795989,
+        "charge_after": 0.3882324471795989,
+        "development": 0.33797910910621215,
+        "released": 0.0,
+        "suitability": 0.7730701482967166,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1442,
+        "vertex": 1,
+        "origin": [
+          -0.4887831509113312,
+          -0.2077104151248932,
+          -2.207392930984497
+        ],
+        "destination": [
+          -0.6919889450073242,
+          -0.2939704656600952,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24069627303883012,
+        "orientation": 0.9670391235598155,
+        "phase": "partial",
+        "charge_before": 0.4092585438028139,
+        "charge_after": 0.4092585438028139,
+        "development": 0.43723604183087006,
+        "released": 0.0,
+        "suitability": 0.7730701961234951,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1442,
+        "vertex": 2,
+        "origin": [
+          -0.1737559288740158,
+          0.5032821297645569,
+          -2.212503433227539
+        ],
+        "destination": [
+          -0.4559948146343231,
+          0.6862460374832153,
+          -2.2594754695892334
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33961884686126365,
+        "orientation": 0.826558307085448,
+        "phase": "partial",
+        "charge_before": 0.5942428780097267,
+        "charge_after": 0.5942428780097267,
+        "development": 0.3826609492603597,
+        "released": 0.0,
+        "suitability": 0.5926293244888162,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1442,
+        "vertex": 3,
+        "origin": [
+          0.1737559288740158,
+          -0.5032821297645569,
+          -2.4874963760375977
+        ],
+        "destination": [
+          0.4559948742389679,
+          -0.6862459182739258,
+          -2.4405243396759033
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.3396188304077139,
+        "orientation": 0.8265581306067974,
+        "phase": "partial",
+        "charge_before": 0.6424521398163854,
+        "charge_after": 0.6424521398163854,
+        "development": 0.4162276113237875,
+        "released": 0.0,
+        "suitability": 0.5926292092895749,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1442,
+        "vertex": 4,
+        "origin": [
+          0.1825386881828308,
+          -0.07719045877456665,
+          -1.8367812633514404
+        ],
+        "destination": [
+          -0.21138417720794678,
+          -0.2279946208000183,
+          -1.3515501022338867
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6429357692885816,
+        "orientation": 0.7304478748707678,
+        "phase": "partial",
+        "charge_before": 0.4356781519050128,
+        "charge_after": 0.4356781519050128,
+        "development": 0.27343367243973865,
+        "released": 0.0,
+        "suitability": 0.33908865290806217,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 1442,
+        "vertex": 5,
+        "origin": [
+          -0.1825386881828308,
+          0.07719045877456665,
+          -2.8632185459136963
+        ],
+        "destination": [
+          0.21138417720794678,
+          0.2279946208000183,
+          -3.34844970703125
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6429357692885816,
+        "orientation": 0.7304478748707678,
+        "phase": "partial",
+        "charge_before": 0.4590306215127463,
+        "charge_after": 0.4590306215127463,
+        "development": 0.30610095698445466,
+        "released": 0.0,
+        "suitability": 0.33908865290806217,
+        "visual_phase": "partial"
+      }
+    ],
+    [
+      {
+        "frame": 2160,
+        "vertex": 0,
+        "origin": [
+          0.5080457925796509,
+          0.1553250253200531,
+          -2.4923503398895264
+        ],
+        "destination": [
+          0.7189907431602478,
+          0.21981723606586456,
+          -2.5885303020477295
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24063998673417974,
+        "orientation": 0.9671194294862877,
+        "phase": "partial",
+        "charge_before": 0.3790268835832407,
+        "charge_after": 0.3790268835832407,
+        "development": 0.27830435518050245,
+        "released": 0.0,
+        "suitability": 0.7731797572513313,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 2160,
+        "vertex": 1,
+        "origin": [
+          -0.5080457925796509,
+          -0.1553250253200531,
+          -2.2076494693756104
+        ],
+        "destination": [
+          -0.718990683555603,
+          -0.21981726586818695,
+          -2.1114695072174072
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.24063994029189006,
+        "orientation": 0.9671194632707099,
+        "phase": "partial",
+        "charge_before": 0.4043464046409816,
+        "charge_after": 0.4043464046409816,
+        "development": 0.4055175316517355,
+        "released": 0.0,
+        "suitability": 0.7731798216902195,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 2160,
+        "vertex": 2,
+        "origin": [
+          -0.12009186297655106,
+          0.5188176035881042,
+          -2.2124998569488525
+        ],
+        "destination": [
+          -0.3817477226257324,
+          0.7302383184432983,
+          -2.259716272354126
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969383831578986,
+        "orientation": 0.826180230627743,
+        "phase": "partial",
+        "charge_before": 0.6366698583609454,
+        "charge_after": 0.6366698583609454,
+        "development": 0.346675807930122,
+        "released": 0.0,
+        "suitability": 0.5923066192256076,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 2160,
+        "vertex": 3,
+        "origin": [
+          0.12009186297655106,
+          -0.5188176035881042,
+          -2.487499952316284
+        ],
+        "destination": [
+          0.3817477226257324,
+          -0.7302383184432983,
+          -2.4402835369110107
+        ],
+        "target": "Hex Study - Inner Frame",
+        "distance": 0.33969383831578986,
+        "orientation": 0.8261802346889228,
+        "phase": "partial",
+        "charge_before": 0.6345921174357546,
+        "charge_after": 0.6345921174357546,
+        "development": 0.34109680453365576,
+        "released": 0.0,
+        "suitability": 0.5923066221371558,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 2160,
+        "vertex": 4,
+        "origin": [
+          0.17311114072799683,
+          -0.09592937678098679,
+          -1.8368428945541382
+        ],
+        "destination": [
+          -0.23412716388702393,
+          -0.20455916225910187,
+          -1.3515485525131226
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427706224303962,
+        "orientation": 0.7310191152970257,
+        "phase": "partial",
+        "charge_before": 0.42822006268681,
+        "charge_after": 0.42822006268681,
+        "development": 0.26396611555651245,
+        "released": 0.0,
+        "suitability": 0.3394544388403701,
+        "visual_phase": "partial"
+      },
+      {
+        "frame": 2160,
+        "vertex": 5,
+        "origin": [
+          -0.17311114072799683,
+          0.09592937678098679,
+          -2.863156795501709
+        ],
+        "destination": [
+          0.23412716388702393,
+          0.20455916225910187,
+          -3.3484513759613037
+        ],
+        "target": "Hex Study - Middle Frame",
+        "distance": 0.6427707963006539,
+        "orientation": 0.7310192386996864,
+        "phase": "partial",
+        "charge_before": 0.44663423598633334,
+        "charge_after": 0.44663423598633334,
+        "development": 0.27516404583945736,
+        "released": 0.0,
+        "suitability": 0.33945439022460705,
+        "visual_phase": "partial"
+      }
+    ]
+  ]
+}

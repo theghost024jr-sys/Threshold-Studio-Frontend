@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threshold / material studies</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.6 Georgia, serif; background: #10171d; color: #d8dfe2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1200px; margin: auto; padding: 48px 28px; }
+    h1, h2 { font-weight: normal; line-height: 1.2; }
+    h1 { font-size: clamp(32px, 5vw, 58px); margin: 12px 0; }
+    h2 { font-size: 30px; }
+    a { color: #b8d5df; text-underline-offset: 4px; }
+    .label { font: 12px/1.6 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #9baab2; }
+    .intro { max-width: 760px; }
+    section { margin-top: 70px; padding-top: 20px; border-top: 1px solid #36434b; }
+    .images { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    figure { margin: 0; }
+    img { display: block; width: 100%; height: auto; background: #151d24; }
+    figcaption { font: 13px/1.5 system-ui, sans-serif; color: #a6b5bf; padding: 12px 0; }
+    .angles { display: flex; gap: 20px; flex-wrap: wrap; }
+    button { font: 14px/1.5 system-ui, sans-serif; padding: 8px 16px; background: #25333c; color: #d8dfe2; border: 1px solid #4c6470; cursor: pointer; }
+    .note { color: #a6b5bf; max-width: 850px; }
+    @media(max-width: 640px) { .images { grid-template-columns: 1fr; } main { padding: 30px 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="label">Local material workshop / separate preserved studies</div>
+    <h1>Metal, ceramic, membrane.</h1>
+    <p class="intro">Four material identities on the same corrected-motion baseline, plus a separate pressure-driven membrane. The upper rings reflect light; the lower frames remain dark; the sphere emits. Material comparison images use frame 91 with the same camera and 500 / 250 / 150 W lighting. Open an image for its full-size view.</p>
+    <p class="note">These are material and presentation studies, not new Threshold physics or recorded electrical events. Original mesh coordinates, animation curves and parent hierarchy are preserved. The newer pressure membrane has its own explicit input record.</p>
+    <p><a href="../EXPERIMENT-RECORD.md">Evidence and preservation record</a> &middot; <a href="../rotation-corrected-preview.webp">Opposing-rotation preview</a></p>
+    <section id="membrane">
+      <div class="label">05 / separate deformation study</div>
+      <h2>The membrane yields.</h2>
+      <p><a href="06-readable-membrane/index.html"><strong>Open the clearer membrane comparison</strong></a> &mdash; synchronized rendered samples and readings, fixed-pose zero / accumulated / post-release probes, and a measured cross-section. This earlier study remains unchanged below.</p>
+      <p>Actual mesh deformation responds to calculated charge and surface alignment through Threshold's existing pressure primitives. The rim stays fixed relative to the original billow. No arbitrary periodic ripple or mass-based gravity law was added.</p>
+      <div class="images">
+        <figure><img id="flex-preview" src="05-pressure-membrane/preview.webp" alt="The membrane flexes toward the lower assembly as calculated pressure changes"><figcaption>Frames 1-361, sampled at 4 fps, one playback. <button id="replay" type="button">Replay flex</button></figcaption></figure>
+        <figure><a href="05-pressure-membrane/frame-121.png"><img src="05-pressure-membrane/frame-121.png" alt="Membrane displaced downward at frame 121 while its perimeter stays fixed"></a><figcaption>Frame 121: center deflection approximately -0.4642 scene units. Maximum measured flex: 0.5059.</figcaption></figure>
+      </div>
+      <p class="angles"><a href="05-pressure-membrane/frame-001.png">Frame 1</a><a href="05-pressure-membrane/frame-181.png">Frame 181</a><a href="05-pressure-membrane/study.blend">Flexible Blender study</a><a href="05-pressure-membrane/verification.json">Deformation verification</a><a href="05-pressure-membrane/pressure-ledger.json">Fresh charge and pressure record</a></p>
+      <p class="note">This is a fresh corrected-geometry run, not a resumed browser branch. Surface orientation maps to alignment; intake and resonance are disabled. No charge was assigned to the upper sphere. Pressure-to-height, the local footprint, and visual relaxation are presentation choices, not a new Threshold force or cloth law. The sphere and assemblies keep their original motion.</p>
+    </section>
+    <section>
+      <div class="label">01 / first material experiment</div>
+      <h2>Titanium / graphite</h2>
+      <p>Machining marks and dark inner metal faces, a cool crystalline diamond, and a blue membrane. This first membrane reflects too heavily; its broad frame bevels are intentionally retained for comparison.</p>
+      <div class="images">
+        <figure><a href="04-specified-materials/comparison-01.png"><img src="04-specified-materials/comparison-01.png" alt="Titanium rings above a blue-gray membrane and dark lower frames"></a><figcaption>Whole installation, frame 91, controlled comparison lighting.</figcaption></figure>
+        <figure><a href="01-titanium-graphite/diamond.png"><img src="01-titanium-graphite/diamond.png" alt="Crystalline triangular diamond facets and dark vertex-rooted branching curves"></a><figcaption>Detail from the original brighter lighting study. Dormant branches do not imply conduction.</figcaption></figure>
+      </div>
+      <p class="angles"><a href="01-titanium-graphite/through-top.png">Through the membrane from above</a><a href="01-titanium-graphite/through-bottom.png">From below</a><a href="01-titanium-graphite/study.blend">Blender study</a></p>
+    </section>
+    <section>
+      <div class="label">02 / warmer, darker</div>
+      <h2>Aged brass / black ceramic</h2>
+      <p>Brass above, dark ceramic below, narrow metallic edge trim and a darker polished diamond. The membrane uses less reflective coating; the inner sphere carries a warm palette tint.</p>
+      <div class="images">
+        <figure><a href="04-specified-materials/comparison-02.png"><img src="04-specified-materials/comparison-02.png" alt="Warm brass and luminous sphere above a translucent amber membrane"></a><figcaption>Same frame, camera and lighting as the other whole-installation comparisons.</figcaption></figure>
+        <figure><a href="02-brass-ceramic/diamond.png"><img src="02-brass-ceramic/diamond.png" alt="Dark silver diamond within ceramic frames with thin brass-colored trim"></a><figcaption>Sharper facet response and narrower trim, original lighting.</figcaption></figure>
+      </div>
+      <p class="angles"><a href="02-brass-ceramic/through-top.png">From above</a><a href="02-brass-ceramic/through-bottom.png">From below</a><a href="02-brass-ceramic/study.blend">Blender study</a></p>
+    </section>
+    <section>
+      <div class="label">03 / restrained, cooler</div>
+      <h2>Satin alloy / opal membrane</h2>
+      <p>Softer metallic reflections, blue-black ceramic bodies and an opalescent membrane with the lightest coating. A translucent patterned shell surrounds the brighter inner sphere.</p>
+      <div class="images">
+        <figure><a href="04-specified-materials/comparison-03.png"><img src="04-specified-materials/comparison-03.png" alt="Cool satin rings, pale luminous core and violet translucent membrane"></a><figcaption>Same frame, camera and lighting as the other whole-installation comparisons.</figcaption></figure>
+        <figure><a href="03-satin-opal/diamond.png"><img src="03-satin-opal/diamond.png" alt="Satin silver crystalline facets surrounded by blue-black ceramic frames"></a><figcaption>Facet roughness varies without making the diamond glow; original lighting.</figcaption></figure>
+      </div>
+      <p class="angles"><a href="03-satin-opal/through-top.png">From above</a><a href="03-satin-opal/through-bottom.png">From below</a><a href="03-satin-opal/study.blend">Blender study</a></p>
+    </section>
+    <section>
+      <div class="label">04 / James's supplied starting values</div>
+      <h2>Specified titanium, brass and violet.</h2>
+      <p>Brushed titanium, aged brass, graphite ceramic, three crystalline silver facet roughnesses, true Principled transmission and layered violet emission. The supplied sRGB colors are converted to linear shader values.</p>
+      <div class="images">
+        <figure><a href="04-specified-materials/full.png"><img src="04-specified-materials/full.png" alt="Supplied titanium and brass specification with a violet sphere and reflective transmissive membrane"></a><figcaption>Frame 91, 500 / 250 / 150 W controlled lighting.</figcaption></figure>
+        <figure><a href="04-specified-materials/diamond.png"><img src="04-specified-materials/diamond.png" alt="Dark silver facets without emission and restrained graphite frames"></a><figcaption>Silver facets at roughness 0.08 / 0.16 / 0.30. The diamond remains non-emissive.</figcaption></figure>
+      </div>
+      <p class="angles"><a href="04-specified-materials/film-300.png">300 nm film</a><a href="04-specified-materials/full.png">450 nm film</a><a href="04-specified-materials/film-700.png">700 nm film</a><a href="04-specified-materials/through-top.png">From above</a><a href="04-specified-materials/through-bottom.png">From below</a><a href="04-specified-materials/study.blend">Blender study</a><a href="04-specified-materials/verification.json">Shader values</a></p>
+      <p class="note">The conducting material is prepared, not activated without event evidence. Inner emission follows the prior independent brightness curve, normalized to 2 at frame 91; no new pulse schedule was added. The membrane remains too reflection-heavy at this lighting angle to call the material treatment final.</p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('replay').addEventListener('click', () => {
+      document.getElementById('flex-preview').src = '05-pressure-membrane/preview.webp?replay=' + Date.now();
+    });
+  </script>
+</body>
+</html>

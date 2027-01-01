@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diamond / Charge Studio</title>
+  <style>
+    :root { color-scheme: dark; font: 14px/1.55 system-ui, sans-serif; background: #10151b; color: #dddfe2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 22px 32px 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #303840; }
+    h1 { font: 32px Georgia, serif; margin: 0; color: #f1eee7; }
+    .eyebrow { color: #aabebd; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+    .muted { color: #93a0ac; font-size: 12px; }
+    a { color: #b1cfda; text-underline-offset: 3px; }
+    button, select, input { font: inherit; color: inherit; }
+    button, select { background: #19232c; border: 1px solid #4c5a66; border-radius: 4px; min-height: 34px; padding: 5px 12px; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: #bdc7d1; }
+    button:disabled { opacity: .4; cursor: default; }
+    button[aria-pressed="true"] { background: #334858; border-color: #b8d5da; }
+    :focus-visible { outline: 2px solid #b4d7da; outline-offset: 3px; }
+    #error { margin: 12px 24px; padding: 12px; color: #ffcec1; border: 1px solid #a66655; }
+    .workspace { display: grid; grid-template-columns: minmax(0,1fr) 310px; min-height: 610px; }
+    .view { position: relative; min-height: 610px; background: #10151b; overflow: hidden; }
+    #surface, #labels { position: absolute; width: 100%; height: 100%; inset: 0; }
+    #labels { touch-action: none; cursor: grab; }
+    #labels:active { cursor: grabbing; }
+    .view-tools { position: absolute; top: 18px; left: 22px; right: 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .view-caption { position: absolute; bottom: 18px; left: 22px; right: 18px; pointer-events: none; }
+    #frame-caption { color: #eee8dc; font: 22px Georgia, serif; }
+    aside { padding: 24px 22px; border-left: 1px solid #303840; background: #141b22; }
+    h2 { font: 24px Georgia, serif; color: #eee8dc; margin: 4px 0 16px; }
+    .vertices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .vertices button { width: 35px; padding: 3px; }
+    .phase { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #a9c2c9; }
+    #phase { color: #cfbfdc; }
+    .readings { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 16px 0 22px; }
+    .readings dt { color: #99a7b1; }
+    .readings dd { margin: 0; font-variant-numeric: tabular-nums; }
+    #gates { list-style: none; padding: 0; margin: 14px 0; }
+    #gates li { padding: 7px 0; display: flex; justify-content: space-between; border-top: 1px solid #2b3540; font-size: 12px; }
+    #gates .open { color: #a8cbbb; }
+    #gates .closed { color: #bda594; }
+    #reason { font-size: 12px; color: #b3bdc7; line-height: 1.65; min-height: 68px; }
+    .transport { padding: 18px 24px 22px; border-top: 1px solid #303840; }
+    .transport-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    #timeline { width: 100%; margin: 16px 0 3px; accent-color: #b0c6c9; }
+    #event-strip { display: block; width: 100%; height: 13px; }
+    #frame-input { width: 76px; background: #19232c; border: 1px solid #4c5a66; padding: 5px; border-radius: 4px; }
+    #run { max-width: 250px; }
+    #status { margin-left: auto; color: #b5c4ce; font-size: 12px; }
+    .session { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 16px 24px; border-top: 1px solid #303840; }
+    .intervention { padding: 18px 24px; border-top: 1px solid #303840; }
+    .offsets { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0; }
+    .offsets label { display: grid; grid-template-columns: 18px minmax(70px,130px) 40px; align-items: center; gap: 6px; }
+    .offsets input { width: 100%; accent-color: #b0c6c9; }
+    #checkpoint-preview { padding: 0 24px 20px; }
+    #checkpoint-json { display: block; width: 100%; margin: 10px 0; padding: 12px; background: #141b22; border: 1px solid #4c5a66; font: 12px/1.5 monospace; }
+    footer { padding: 18px 24px 30px; color: #95a3af; font-size: 12px; max-width: 1000px; }
+    footer p { margin: 7px 0; }
+    @media(max-width:800px) { header { padding: 16px; flex-wrap: wrap; } .workspace { grid-template-columns: minmax(0,1fr); } .view { min-height: 480px; } aside { min-width: 0; border-left: 0; border-top: 1px solid #303840; } #status { margin-left: 0; } .transport-row label { max-width: 100%; } select, button, #run { max-width: 100%; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="eyebrow">Local workshop / independent experiment</div><h1>Diamond / Charge Studio</h1></div>
+    <div class="muted">Invented model. Not Threshold physics.<br><a href="report.html">Preserved report</a> &middot; <a href="README.md">Evidence &amp; limits</a></div>
+  </header>
+  <div id="error" role="alert" hidden></div>
+  <main>
+    <div class="workspace">
+      <section class="view" aria-label="Interactive 3D study">
+        <canvas id="surface" aria-label="Exported Blender geometry"></canvas>
+        <canvas id="labels" aria-label="Drag to orbit, scroll to zoom, click a vertex to inspect" tabindex="0"></canvas>
+        <div class="view-tools">
+          <button id="whole" aria-pressed="true">Whole installation</button>
+          <button id="reset-view">Reset view</button>
+          <button id="lens-trace" aria-pressed="true">Fabric afterimage</button>
+          <span class="muted">Drag to orbit &middot; scroll to zoom</span>
+        </div>
+        <div class="view-caption"><div class="eyebrow" id="source-caption">Recorded Python history</div><div id="frame-caption">Loading measured study...</div><div class="muted" id="lens-caption">Fabric afterimages are presentation, not simulated coupling.</div></div>
+      </section>
+      <aside aria-label="Vertex inspector">
+        <div class="eyebrow">Follow a vertex</div><h2 id="vertex-title">Vertex 3</h2>
+        <div class="vertices" aria-label="Selected vertex">
+          <button data-vertex="0" aria-pressed="false">0</button><button data-vertex="1" aria-pressed="false">1</button>
+          <button data-vertex="2" aria-pressed="false">2</button><button data-vertex="3" aria-pressed="true">3</button>
+          <button data-vertex="4" aria-pressed="false">4</button><button data-vertex="5" aria-pressed="false">5</button>
+        </div>
+        <div class="phase" id="phase">Loading</div>
+        <div class="muted" id="measurement-source"></div>
+        <dl class="readings">
+          <dt>Remaining charge</dt><dd id="charge">-</dd>
+          <dt>Path development</dt><dd id="development">-</dd>
+          <dt>Released this frame</dt><dd id="released">-</dd>
+          <dt>Distance</dt><dd id="distance">-</dd>
+          <dt>Orientation</dt><dd id="orientation">-</dd>
+          <dt>Cooldown</dt><dd id="cooldown">-</dd>
+        </dl>
+        <div class="eyebrow" id="gate-label">Discharge gates</div>
+        <ul id="gates"></ul><p id="reason"></p>
+        <div class="muted" id="destination"></div>
+      </aside>
+    </div>
+    <section class="transport" aria-label="Playback and history">
+      <div class="transport-row">
+        <button id="play" aria-pressed="false">Play</button>
+        <button id="previous-event">Previous event</button><button id="next-event">Next event</button>
+        <label>Speed <select id="speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+        <label>Frame <input id="frame-input" type="number" min="0" max="2160" value="771"></label>
+        <label>Run <select id="run"><option value="0">Recorded Python history</option></select></label>
+        <span id="status" role="status" aria-live="polite">Loading...</span>
+      </div>
+      <input id="timeline" type="range" min="0" max="2160" value="771" aria-label="Study frame">
+      <canvas id="event-strip" aria-label="Discharges for the selected vertex"></canvas>
+    </section>
+    <section class="intervention" aria-label="Change a condition">
+      <div class="transport-row"><div class="eyebrow">Change a condition</div>
+        <label>Frame assembly <select id="frame-target"><option value="0">Inner hexagon</option><option value="1">Middle hexagon</option><option value="2">Outer hexagon</option></select></label>
+        <button id="move-frame">Move &amp; recalculate</button><button id="reset-offsets">Reset offsets</button>
+        <button id="cancel-calculation" hidden>Cancel calculation</button>
+      </div>
+      <div class="offsets">
+        <label>X <input id="shift-x" type="range" min="-5" max="5" step=".05" value="0" aria-label="Frame X offset"><output id="value-x">0.00</output></label>
+        <label>Y <input id="shift-y" type="range" min="-5" max="5" step=".05" value="0" aria-label="Frame Y offset"><output id="value-y">0.00</output></label>
+        <label>Z <input id="shift-z" type="range" min="-5" max="5" step=".05" value="0" aria-label="Frame Z offset"><output id="value-z">0.00</output></label>
+      </div>
+      <div class="muted">World-space scene units. At frame T, apply beginning at T+1. Earlier geometry, charge and release traces stay recorded; previous runs remain available.</div>
+      <div class="muted" id="run-outcome">Moved surfaces get fresh closest-point and orientation calculations. A connection is not guaranteed.</div>
+    </section>
+    <section class="session" aria-label="Local checkpoint tools">
+      <button id="export">Export checkpoint</button>
+      <button id="resume">Calculate from selected state</button>
+      <button id="import">Open checkpoint</button>
+      <input id="checkpoint-file" type="file" accept=".json,application/json" hidden>
+      <span class="muted">Page-session history only. Checkpoint files save state and current offsets, not earlier events or the intervention timeline.</span>
+    </section>
+    <details id="checkpoint-preview" hidden>
+      <summary>Checkpoint JSON - copy if the browser blocks downloads</summary>
+      <textarea id="checkpoint-json" rows="10" readonly aria-label="Exported checkpoint JSON"></textarea>
+      <button id="select-checkpoint">Select JSON</button><span class="muted"> Copy and save as a .json file.</span>
+    </details>
+  </main>
+  <footer>
+    <p id="verification">Verifying browser/Python parity...</p>
+    <p>Charge, development, discharge and charge loss are calculated. Colors, lighting, tip marks and branching shapes are presentation.
+      Frame contacts and rendering use evaluated Blender surfaces; other meshes use exported base geometry.</p>
+    <p>Moved frames get fresh surface queries over their recorded independent motion through frame 2160. This is not electrostatics.
+      Checkpoints include changed geometry; see <a href="README.md">continuation limits</a>. Playback never silently resets charge.</p>
+  </footer>
+  <script src="workbench-data.js"></script><script src="geometry-data.js"></script><script src="charge-model.js"></script><script src="geometry.js"></script><script src="workbench.js"></script>
+</body>
+</html>

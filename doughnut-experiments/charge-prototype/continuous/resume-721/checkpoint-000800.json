@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "last_frame": 800,
+  "dt": 0.041666666666666664,
+  "model_sha256": "71b58f78daee21933849fb810d0b1c6444df4cadab127ea0cefe22d800bb96d2",
+  "supplies": [
+    0.12,
+    0.128,
+    0.136,
+    0.144,
+    0.152,
+    0.16
+  ],
+  "vertices": [
+    {
+      "vertex": 0,
+      "charge": 0.7453821602075189,
+      "development": 0.98,
+      "cooldown": 0.0,
+      "target": "Hex Study - Middle Frame"
+    },
+    {
+      "vertex": 1,
+      "charge": 0.781577682800933,
+      "development": 0.98,
+      "cooldown": 0.0,
+      "target": "Hex Study - Middle Frame"
+    },
+    {
+      "vertex": 2,
+      "charge": 0.8973001657616053,
+      "development": 0.98,
+      "cooldown": 0.0,
+      "target": "Hex Study - Inner Frame"
+    },
+    {
+      "vertex": 3,
+      "charge": 0.433757884577208,
+      "development": 0.5774849383301355,
+      "cooldown": 0.0,
+      "target": "Hex Study - Inner Frame"
+    },
+    {
+      "vertex": 4,
+      "charge": 0.8788891020823283,
+      "development": 0.98,
+      "cooldown": 0.0,
+      "target": "Hex Study - Outer Frame"
+    },
+    {
+      "vertex": 5,
+      "charge": 0.9228769733075829,
+      "development": 0.98,
+      "cooldown": 0.0,
+      "target": "Hex Study - Outer Frame"
+    }
+  ]
+}

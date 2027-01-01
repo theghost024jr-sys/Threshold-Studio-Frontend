@@ -1,0 +1,402 @@
+{
+  "source": "C:\\Threshold\\doughnut-experiments\\material-studies\\03-satin-opal\\study.blend",
+  "frame": 91,
+  "renderer": "Cycles CPU, 24 samples",
+  "colors": "Supplied sRGB hex converted to linear shader values",
+  "original_coordinates_curves_and_parents_preserved": true,
+  "charge_behavior_changed": false,
+  "lights_watts": [
+    500,
+    250,
+    150
+  ],
+  "materials": {
+    "Specified - aged brass - Torus.001": {
+      "Base Color": [
+        0.46207699179649353,
+        0.2541520893573761,
+        0.03560131415724754,
+        1.0
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.3199999928474426,
+      "IOR": 1.5,
+      "Anisotropic": 0.3499999940395355,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.05000000074505806,
+      "Coat Roughness": 0.18000000715255737,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - brushed titanium - Torus": {
+      "Base Color": [
+        0.2345505803823471,
+        0.26635560393333435,
+        0.31398871541023254,
+        1.0
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.2800000011920929,
+      "IOR": 1.5,
+      "Anisotropic": 0.6499999761581421,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.10000000149011612,
+      "Coat Roughness": 0.18000000715255737,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - brushed titanium - Torus.002": {
+      "Base Color": [
+        0.2345505803823471,
+        0.26635560393333435,
+        0.31398871541023254,
+        1.0
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.2800000011920929,
+      "IOR": 1.5,
+      "Anisotropic": 0.6499999761581421,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.10000000149011612,
+      "Coat Roughness": 0.18000000715255737,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - conducting filament": {
+      "Base Color": [
+        0.46207699179649353,
+        0.8069522380828857,
+        1.0,
+        1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.20000000298023224,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Color": [
+        0.18782077729701996,
+        0.68668532371521,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 5.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - dark crystalline silver": {
+      "Base Color": [
+        0.13013647496700287,
+        0.16513219475746155,
+        0.21223075687885284,
+        1.0
+      ],
+      "Metallic": 0.949999988079071,
+      "Roughness": 0.30000001192092896,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.20000000298023224,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - darker inner Torus": {
+      "Base Color": [
+        0.07036517560482025,
+        0.07990667968988419,
+        0.094196617603302,
+        1.0
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.2800000011920929,
+      "IOR": 1.5,
+      "Anisotropic": 0.6499999761581421,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.10000000149011612,
+      "Coat Roughness": 0.18000000715255737,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - darker inner Torus.001": {
+      "Base Color": [
+        0.13862310349941254,
+        0.07624562829732895,
+        0.010680394247174263,
+        1.0
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.3199999928474426,
+      "IOR": 1.5,
+      "Anisotropic": 0.3499999940395355,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.05000000074505806,
+      "Coat Roughness": 0.18000000715255737,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - darker inner Torus.002": {
+      "Base Color": [
+        0.07036517560482025,
+        0.07990667968988419,
+        0.094196617603302,
+        1.0
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.2800000011920929,
+      "IOR": 1.5,
+      "Anisotropic": 0.6499999761581421,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.10000000149011612,
+      "Coat Roughness": 0.18000000715255737,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - dormant filament": {
+      "Base Color": [
+        0.005181516520678997,
+        0.004024717025458813,
+        0.009721217676997185,
+        1.0
+      ],
+      "Metallic": 0.20000000298023224,
+      "Roughness": 0.3499999940395355,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - graphite ceramic": {
+      "Base Color": [
+        0.014443843625485897,
+        0.020288562402129173,
+        0.026241222396492958,
+        1.0
+      ],
+      "Metallic": 0.15000000596046448,
+      "Roughness": 0.47999998927116394,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.11999999731779099,
+      "Coat Roughness": 0.2199999988079071,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - polished crystalline silver": {
+      "Base Color": [
+        0.13013647496700287,
+        0.16513219475746155,
+        0.21223075687885284,
+        1.0
+      ],
+      "Metallic": 0.949999988079071,
+      "Roughness": 0.07999999821186066,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.20000000298023224,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - reflected blue metallic edge": {
+      "Base Color": [
+        0.10224173218011856,
+        0.26635560393333435,
+        0.3277781009674072,
+        1.0
+      ],
+      "Metallic": 0.8500000238418579,
+      "Roughness": 0.25,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - standard crystalline silver": {
+      "Base Color": [
+        0.13013647496700287,
+        0.16513219475746155,
+        0.21223075687885284,
+        1.0
+      ],
+      "Metallic": 0.949999988079071,
+      "Roughness": 0.1599999964237213,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.20000000298023224,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - transmission iridescent membrane": {
+      "Base Color": [
+        0.4793201684951782,
+        0.6172065734863281,
+        0.6653872728347778,
+        1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.07999999821186066,
+      "IOR": 1.4500000476837158,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.8500000238418579,
+      "Coat Weight": 0.15000000596046448,
+      "Coat Roughness": 0.05000000074505806,
+      "Emission Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.0,
+      "Thin Film Thickness": 450.0,
+      "Thin Film IOR": 1.399999976158142
+    },
+    "Specified - violet inner emission": {
+      "Base Color": [
+        0.024157632142305374,
+        0.008568125776946545,
+        0.07036009430885315,
+        1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3499999940395355,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.0,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Color": [
+        0.2622506618499756,
+        0.05448027700185776,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 2.0,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    },
+    "Specified - violet translucent shell": {
+      "Base Color": [
+        0.07036009430885315,
+        0.040915198624134064,
+        0.16202937066555023,
+        1.0
+      ],
+      "Metallic": 0.15000000596046448,
+      "Roughness": 0.2199999988079071,
+      "IOR": 1.5,
+      "Anisotropic": 0.0,
+      "Transmission Weight": 0.3499999940395355,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Color": [
+        0.2622506618499756,
+        0.05448027700185776,
+        1.0,
+        1.0
+      ],
+      "Emission Strength": 0.15000000596046448,
+      "Thin Film Thickness": 0.0,
+      "Thin Film IOR": 1.3300000429153442
+    }
+  },
+  "sphere": "Inner brightness normalized to 2 at frame 91 using the prior independent brightness curve; no new pulse schedule",
+  "filaments": "Dormant material assigned; conducting material prepared but not activated without calculated event evidence",
+  "lens": "Principled transmission, not an Alpha/Transparent shader mix"
+}

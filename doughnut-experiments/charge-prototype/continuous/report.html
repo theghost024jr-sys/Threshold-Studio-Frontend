@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charge that carries forward</title>
+  <style>
+    :root { color-scheme: dark; font-family: Georgia, serif; background: #17191f; color: #e8e3dc; }
+    body { max-width: 1100px; margin: auto; padding: 3rem 1.5rem 5rem; }
+    h1 { font-size: clamp(2.5rem,5vw,4rem); font-weight: normal; margin: .5rem 0 1.2rem; }
+    h2 { font-size: 1.8rem; font-weight: normal; }
+    p { line-height: 1.65; color: #c7c3c0; max-width: 52rem; }
+    .eyebrow, .reading, button, table { font: .85rem/1.7 system-ui, sans-serif; }
+    .eyebrow { color: #b0cbd3; letter-spacing: .12em; text-transform: uppercase; }
+    .reading { color: #acbdce; }
+    .notice { border-left: 2px solid #a294b5; padding-left: 1rem; }
+    article { display: grid; grid-template-columns: minmax(0,480px) minmax(0,1fr); gap: 2rem; align-items: center; padding: 2rem 0; border-top: 1px solid #44424c; }
+    img { width: 100%; height: auto; display: block; }
+    button { background: #282b36; color: #e9e3dc; border: 1px solid #717b8a; border-radius: 3px; padding: .4rem 1rem; margin-top: .8rem; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #bbddea; outline-offset: 3px; }
+    a { color: #b2d6e4; text-underline-offset: .22em; }
+    th, td { padding: .5rem .7rem; text-align: left; border-bottom: 1px solid #44424c; }
+    @media(max-width:700px) { article { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Independent experiment · three consecutive cycles</div>
+    <h1>The motion repeats.<br>The charge remembers.</h1>
+    <p>The diamond now runs for 2,160 frames without resetting its charge at the old cycle boundaries. Development, cooldown and destination identity carry forward too.</p>
+    <p class="notice">This is still an invented charge model—not Threshold physics. The saved scene is a calculated, baked record. Future segments continue through checkpoints, not by looping playback.</p>
+    <p><a href="continuous-charge.blend">Blender study</a> · <a href="README.md">Rules and continuation instructions</a> · <a href="discharges.csv">84 calculated events</a> · <a href="verification.json">Verification</a></p>
+  </header>
+  <article>
+    <div>
+      <img id="clip" src="poster.png" width="480" height="540" alt="Calculated charge carries through frame 720 and later discharges at frame 771.">
+      <button id="play" type="button" aria-controls="clip" aria-pressed="false">Play through the old boundary</button>
+      <p class="reading">Selected frames at altered speed. Plays once and holds; replaying repeats the recorded clip.</p>
+    </div>
+    <div>
+      <div class="eyebrow">Frame 720 → 721</div>
+      <h2>No return to zero.</h2>
+      <p>Vertex 3 carries charge 0.635813 into the next cycle. At frame 721 it has 0.641151 after the next supply/leakage step—not the approximately 0.006 of a fresh start.</p>
+      <p>At frame 771, geometry and accumulated state allow a discharge. Charge drops from 0.901066 to 0.270320, affecting what can happen afterward.</p>
+      <p class="reading">The similar later event totals are an outcome of the model, not a prescribed flash rhythm.</p>
+    </div>
+  </article>
+  <section>
+    <h2>What carried across?</h2>
+    <table>
+      <caption>Calculated vertex-3 readings at cycle boundaries</caption>
+      <thead><tr><th scope="col">Frame</th><th scope="col">Remaining charge</th><th scope="col">Phase</th></tr></thead>
+      <tbody>
+        <tr><td>720</td><td>0.635813</td><td>Partial</td></tr>
+        <tr><td>721</td><td>0.641151</td><td>Partial</td></tr>
+        <tr><td>1440</td><td>0.631774</td><td>Partial</td></tr>
+        <tr><td>1441</td><td>0.637116</td><td>Partial</td></tr>
+        <tr><td>2160</td><td>0.634592</td><td>Partial</td></tr>
+      </tbody>
+    </table>
+    <p>Discharges per cycle: <strong>26 / 29 / 29</strong>. All original 29 animated channels were verified across 2,160 frames; the first 720 frames retain their original world transforms.</p>
+  </section>
+  <section>
+    <h2>A checkpoint, not a reset.</h2>
+    <p>Resuming from the checkpoints at 720 and 1440 reproduced all subsequent results exactly. An actual Blender rebuild of frames 721–800 independently reproduced 480 vertex/frame records, including the discharge.</p>
+    <p>A further segment was calculated beyond the end of the extended study, using the final saved state: <a href="beyond-2160/continuation.blend">frames 2161–2184</a>.</p>
+    <p><a href="checkpoint-000720.json">State at 720</a> · <a href="checkpoint-001440.json">State at 1440</a> · <a href="checkpoint-002160.json">State at 2160</a> · <a href="charge-ledger.json">Complete ledger</a></p>
+    <p class="notice">Checkpoint loading rejects mismatched model source, timestep, supplies, vertex identities, invalid values and gaps in the timeline. No live solver is installed, and the live Blender scene remains untouched.</p>
+  </section>
+  <p><a href="../three-outcomes/index.html">Back to the three-condition comparison</a></p>
+  <script>
+    const play = document.getElementById('play');
+    const clip = document.getElementById('clip');
+    play.addEventListener('click', () => {
+      const active = play.getAttribute('aria-pressed') === 'true';
+      clip.src = active ? 'poster.png' : 'continuity.gif';
+      play.setAttribute('aria-pressed', String(!active));
+      play.textContent = active ? 'Play through the old boundary' : 'Reset recorded clip';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "frame": 146,
+  "mask": "projected preserved membrane rim",
+  "criterion": "RGB channels >=180; spread <=35",
+  "before_bright_pixels": 2110,
+  "first_retune_bright_pixels": 1391,
+  "after_bright_pixels": 0,
+  "reduction_fraction": 1.0
+}

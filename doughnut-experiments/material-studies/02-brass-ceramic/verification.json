@@ -1,0 +1,23 @@
+{
+  "title": "Aged brass / black ceramic",
+  "baseline": "C:\\Threshold\\doughnut-experiments\\rotation-corrected.blend",
+  "frame": 91,
+  "original_base_coordinates_preserved": true,
+  "original_animation_curves_preserved": true,
+  "original_parent_hierarchy_preserved": true,
+  "counter_rotation_preserved": true,
+  "presentation_only": true,
+  "charge_model_or_history_changed": false,
+  "mesh_changes": "Copied mesh shading/material slots; narrower core bevel; one-segment metallic frame bevels. Base coordinates unchanged.",
+  "sphere": "Added inner child core. Emission driver reads existing shell emission strength, not scale. Cycles emission illuminates surfaces.",
+  "filaments": "New non-emissive vertex-rooted branching curves. Original scheduled filaments hidden in this study only. No new discharge events.",
+  "membrane": "Existing billow retained; thin-film shader, front/back tint, local bump, 88% transparent shader mix.",
+  "sphere_color": "Study palette tint; original brightness animation retained",
+  "assets": "Procedural local materials only; no vault assets or external services.",
+  "renders": [
+    "full.png",
+    "diamond.png",
+    "through-top.png",
+    "through-bottom.png"
+  ]
+}
